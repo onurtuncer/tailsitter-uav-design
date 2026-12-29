@@ -80,8 +80,8 @@ the battery disconnected whenever the propeller is fitted.**
 1. Fit the propeller with its lettered face forward, toward the motor. Add
    the washer and a **new** nyloc nut. Tighten to 2.5 N·m.
 2. Turn it by hand. Every tip must clear the duct by 2 mm or more.
-3. Set four inserts in the centerbody. Slide it into the duct with the fins
-   leading and push both stator tubes in from outside.
+3. Set four inserts in the centerbody. Slide it into the duct,
+   closed end leading, and push both stator tubes in from outside.
 4. Fit J20 from aft through the open centerbody, then J19 at the two pinned
    ends.
 5. Lead the servo wires out through the unpinned tube ends, along the blocks

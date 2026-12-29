@@ -16,7 +16,7 @@ is tagged.
   checks, torque table, BOM and A3 part drawings. Build it with
   `scripts/build_detail_design.py`; docs are in `docs/detail-design/`.
 
-- Swirl fins, larger vanes and a removable vane-drive cartridge (ADR-0023).
+- Larger vanes and a removable vane-drive cartridge (ADR-0023).
 
 ### Findings
 

@@ -192,13 +192,11 @@ class DetailModel:
             rec(f"saddle_pin_{sd}", "PIN", 4 + 2 * FIT, (self.x_pin, yl, self.z_pin), (0, 1, 0), "through")
 
     def _hover_design(self):
-        """Duct-exit flow the fins are cut for (fixed design mass, so geometry is stable)."""
-        from .vanes import hover_exit, solve_overturn
-        L, q, f = self.c["loads"], self.c["tail"], self.c["tail"]["fins"]
+        """Duct-exit flow in hover, used by the vane control check."""
+        from .vanes import hover_exit
+        L, q = self.c["loads"], self.c["tail"]
         self.exit_design = hover_exit(q["hover_T"], q["hover_Q"], L["rho"], self.c["hull"]["r_end"] / 1000,
                                       q["r_duct_in"] / 1000)
-        self.fins = dict(n=f["n"], chord=(f["x"][1] - f["x"][0]) / 1000, m_dev=f["m_dev"], overturn=0.0)
-        self.fin_overturn = self.fins["overturn"] = solve_overturn(self.exit_design, self.fins)
 
     # -- bookkeeping
     def add(self, name, solid, material, kind, fill=1.0, mass=None, note=""):
@@ -828,39 +826,6 @@ class DetailModel:
             hub = hub.union(rot(blade, 120 * k + 60).cut(keep_out))
         return hub.cut(cyl((x0 - 1, 0, 0), (1, 0, 0), 30, 5.0))
 
-    def _fins(self):
-        """Swirl fins: circular-arc camber, nose on the local swirl, tail overturned."""
-        from .vanes import fin_angles
-        q = self.c["tail"]
-        f = q["fins"]
-        x0, x1 = f["x"]
-        n = 14
-        wires = []
-        for r in (39.8, 48.0, 58.0, 70.0, 82.0, 94.0, f["r_tip"]):
-            a = fin_angles(self.exit_design, r / 1000, self.fin_overturn)
-            ang = [a["le"] + (a["te"] - a["le"]) * i / n for i in range(n + 1)]
-            dx = (x1 - x0) / n
-            t = [0.0]
-            for i in range(n):
-                t.append(t[-1] + math.tan(.5 * (ang[i] + ang[i + 1])) * dx)
-            mid = .5 * (max(t) + min(t))
-            up, lo = [], []
-            for i in range(n + 1):
-                h = f["t"] / 2 * (0.55 if i in (0, n) else 1.0)
-                s_, c_ = math.sin(ang[i]), math.cos(ang[i])
-                x, y = x0 + i * dx, t[i] - mid               # y counted along the swirl
-                up.append((-(x - h * s_), -(y + h * c_)))
-                lo.append((-(x + h * s_), -(y - h * c_)))
-            wires.append(cq.Workplane("XY", origin=(0, 0, r)).moveTo(*up[0])
-                         .spline(up[1:], includeCurrent=True).lineTo(*lo[-1])
-                         .spline(lo[::-1][1:], includeCurrent=True).close().wires().val())
-        fin = cq.Workplane(obj=cq.Solid.makeLoft(wires, False))
-        out = None
-        for k in range(f["n"]):
-            g = rot(fin, 360.0 * k / f["n"])
-            out = g if out is None else out.union(g)
-        return out
-
     def _centerbody(self):
         q, c = self.c["tail"], self.c["cots"]
         a, b = q["x_cb"]
@@ -903,7 +868,6 @@ class DetailModel:
             cart = cart.union(rot(arm, az))
             # open slot: the shaft enters the shell from aft with the cartridge
             cb = cb.cut(rot(box(xv - 3.8, b + 1, -3.8, 3.8, 20, 60), az))
-        cb = cb.union(self._fins())
         # clear bores through everything
         for x, az in zip(q["x_stator"], DIAG):
             cb = cb.cut(cyl(polar(x, 60, az + 180), radial(az), 120, q["d_stator"][0] + 2 * FIT))

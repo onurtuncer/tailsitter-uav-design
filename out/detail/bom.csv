@@ -1,6 +1,6 @@
 number,item,qty,kind,spec,unit_g,total_g
 TS-P01,"Lower shell, forward",1,print,"3D print, PETG",41.63,41.6
-TS-P02,"Lower shell, aft",1,print,"3D print, PETG",42.1,42.1
+TS-P02,"Lower shell, aft",1,print,"3D print, PETG",42.14,42.1
 TS-P03,"Lid, forward",1,print,"3D print, PETG",38.38,38.4
 TS-P04,"Lid, aft",1,print,"3D print, PETG",41.14,41.1
 TS-P05,Longeron,2,cut,"cut stock, AL6060",23.14,46.4
@@ -16,14 +16,14 @@ TS-C04,flight controller,1,cots,Holybro Pixhawk 6C,59.3,59.3
 TS-C05,isolator fc,4,cots,"M3 FF bobbin 8x8, 40-55 ShA",1.0,4.0
 TS-P11,GPS bridge,1,print,"3D print, PETG",7.77,7.8
 TS-C06,gps,1,cots,Holybro M9N,32.0,32.0
-TS-P12,Avionics shelf,1,print,"3D print, PETG",10.98,11.0
-TS-P13,Battery tray,1,print,"3D print, PETG",20.37,20.4
+TS-P12,Avionics shelf,1,print,"3D print, PETG",10.79,10.8
+TS-P13,Battery tray,1,print,"3D print, PETG",20.21,20.2
 TS-C07,battery,1,cots,Molicel P50B 6S1P,450.0,450.0
 TS-C08,radio,1,cots,SiK 100 mW,22.0,22.0
 TS-C09,pm,1,cots,Holybro PM02,20.0,20.0
 TS-C10,rx,1,cots,ELRS receiver,5.0,5.0
 TS-C11,airspeed,1,cots,Digital airspeed + pitot,10.0,10.0
-TS-P14,"Wing panel, inner",2,print,"3D print, LW-ASA",58.36,116.7
+TS-P14,"Wing panel, inner",2,print,"3D print, LW-ASA",58.33,116.7
 TS-P15,"Wing panel, outer",2,print,"3D print, LW-ASA",56.7,113.4
 TS-P16,Aileron servo cover,2,print,"3D print, PETG",1.16,2.3
 TS-C12,hinge wing,4,cots,"nylon pin hinge 2.5 mm stem, fixed half",0.15,0.6
@@ -48,7 +48,7 @@ TS-P26,Leg tube,4,cut,"cut stock, CFRP",6.36,25.5
 TS-C21,foot,4,cots,8 mm rubber tube cap,2.0,8.0
 TS-P27,Duct with strut and leg blocks,1,print,"3D print, PETG",113.1,113.1
 TS-P28,Stator tube,2,cut,"cut stock, CFRP",10.2,20.4
-TS-P29,Centerbody with swirl fins,1,print,"3D print, PETG",54.85,54.8
+TS-P29,Centerbody,1,print,"3D print, PETG",35.15,35.1
 TS-P30,Vane drive cartridge,1,print,"3D print, PETG",24.94,24.9
 TS-P31,Tail fairing,1,print,"3D print, PETG",14.31,14.3
 TS-C22,servo vane,4,cots,KST X08 V6.0,8.9,35.6

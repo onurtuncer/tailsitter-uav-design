@@ -13,7 +13,7 @@ from typing import Dict, List
 
 from .analysis import cg, inertia
 from .cad import DetailModel, box, rot
-from .vanes import trim_roll, vane_moment
+from .vanes import vane_moment
 
 
 @dataclass
@@ -366,25 +366,22 @@ def run_checks(m: DetailModel, tab) -> Dict[str, object]:
     vp = dict(n=4, chord=q["vane_chord"] / 1000, r_root=0.0471, r_tip=q["vane_tip_r"] / 1000,
               ar_eff_factor=L["vane_ar_factor"], cl_max=L["vane_cl_max"])
     ex = m.exit_design
-    d_max = math.radians(L["vane_delta_max"])
-    bare = trim_roll(ex, ex, None, vp, d_max)
-    trims = {md: trim_roll(ex, ex, {**m.fins, "m_dev": md}, vp, d_max) for md in L["m_dev_range"]}
-    worst = max(abs(math.degrees(t["delta"])) for t in trims.values())
-    add("Control", "Propeller reaction in hover", "Trim, deviation band", "vane angle left for torque trim, limit 5 deg",
-        worst, 5.0, "deg", 1.0)
-    full = vane_moment(ex, ex, m.fins, vp, d_max)
-    ten = vane_moment(ex, ex, m.fins, vp, math.radians(10))
+    lo20, lo10, mid, ten, full = (vane_moment(ex, vp, math.radians(d) * L["vane_delta_max"] / 20)
+                                  for d in (-20, -10, 0, 10, 20))
+    add("Control", "Propeller reaction in hover", "All four vanes at full travel",
+        "propeller torque against the most the vanes can hold", ex.Q, full["M"], "N·m", 1.0)
+    pair10, pair20 = ten["F"] - lo10["F"], full["F"] - lo20["F"]      # opposite vanes, no roll moment held
     arm_c = (q["x_vane_hinge"] - xcg) / 1000
     S_w = w["chord"] * w["span"] * 1e-6
     a_w = 0.5 * L["rho"] * L["Cd_plate"] * S_w * (m.x_le + .5 * w["chord"] - xcg) / 1000
     wind = []
     for arm_i in L["inlet_arm_range"]:                       # M = a V^2 + m_dot arm V
         b_ = ex.mdot * arm_i
-        wind.append((-b_ + math.sqrt(b_ ** 2 + 4 * a_w * 2 * full["F"] * arm_c)) / (2 * a_w))
+        wind.append((-b_ + math.sqrt(b_ ** 2 + 4 * a_w * pair20 * arm_c)) / (2 * a_w))
     hover = dict(V=ex.V, q=ex.q, swirl=[math.degrees(ex.swirl(r / 1000)) for r in (40.6, 73.0, 104.5)], Q=ex.Q,
-                 overturn=math.degrees(m.fin_overturn), bare_have=bare["have"], bare_ok=bare["ok"], trim_deg=worst,
-                 roll10=ten["M"], roll20=full["M"], F10=ten["F"], F20=full["F"], pitch10=2 * ten["F"] * arm_c,
-                 pitch20=2 * full["F"] * arm_c, slope=ten["slope"], wind=sorted(wind), f_vane=f_vb,
+                 vane_roll=full["M"], short=ex.Q - full["M"], roll0=mid["M"], roll10=ten["M"] - mid["M"],
+                 F0=mid["F"], F20=full["F"], pitch10=pair10 * arm_c, pitch20=pair20 * arm_c, slope=ten["slope"],
+                 wind=sorted(wind), f_vane=f_vb,
                  play=math.degrees(2 * 0.04 / 10))
 
     # ------------------------------------------------ vibration

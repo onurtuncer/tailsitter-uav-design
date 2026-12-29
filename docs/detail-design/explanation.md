@@ -27,11 +27,12 @@ The stator tubes also carry the servo wires in their bores.
 
 ![Vane module, cut open](img/vane-module-cut.png)
 
-### Fins first, then vanes
+### The vanes are not enough yet
 
 The propeller leaves the air spinning, and an equal torque tries to spin the
-aircraft. Twelve fixed fins turn the air straight again and hand that torque
-back. The vanes then start from zero and keep their travel for control.
+aircraft. Only the four vanes can oppose it. At full travel they hold about
+half of it, so the hover check fails and nothing is left for steering. The
+design keeps this as an open finding (ADR-0023).
 
 ### One cartridge
 

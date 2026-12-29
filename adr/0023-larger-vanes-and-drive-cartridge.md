@@ -1,4 +1,4 @@
-# 23. Swirl fins behind the propeller, vane drives in a removable cartridge
+# 23. Larger vanes, vane drives in a removable cartridge
 
 Status: Proposed (amends ADR-0004 and ADR-0020)
 
@@ -26,29 +26,31 @@ holes alone allowed about 1 degree of play.
 
 ## Decision
 
-1. Twelve fixed fins, 25 mm long, stand between the propeller and the vanes.
-   The nose follows the local swirl. The tail is overturned 6 degrees, so the
-   air leaves straight. They are printed with the centerbody.
-2. Vanes grow to 40 x 54 mm in 1.5 mm CFRP, hinged at 25 % chord.
-3. Shafts go from 3 to 4 mm on 684ZZ bearings.
-4. Servos, bearings, shafts, levers and vanes sit on one printed cartridge. It
+1. Vanes grow to 40 x 54 mm in 1.5 mm CFRP, hinged at 25 % chord.
+2. Shafts go from 3 to 4 mm on 684ZZ bearings.
+3. Servos, bearings, shafts, levers and vanes sit on one printed cartridge. It
    is built and trimmed on the bench, slides in from aft past the stator tubes
    and is held by four M3 screws. The shafts enter through open slots.
-5. Printed columns stop each lever at 25 degrees. The controller limits at 20.
-6. Pushrod holes are 1.52 mm for 1.5 mm wire.
+4. Printed columns stop each lever at 25 degrees. The controller limits at 20.
+5. Pushrod holes are 1.52 mm for 1.5 mm wire.
+
+## Considered and not used
+
+Twelve fixed swirl fins behind the propeller. By a cascade estimate they would
+cancel the reaction. They were drawn and then removed: the vehicle's
+aerodynamic design was done without them.
 
 ## Consequences
 
-- The straightener works at any throttle, because the exit angle depends on the
-  fin tail and hardly on the incoming swirl. Trim stays under 5 degrees across
-  the deviation band used.
-- Mass rises by about 60 g and the CG moves aft by 9 mm. The heavier module
-  lowers the duct mode, so the strut tubes go from 10 x 8 to 10 x 7.
+- **The propeller reaction is still not held.** All four vanes at full travel
+  give about 0.22 N·m against 0.45 N·m, and that leaves nothing for pitch and
+  yaw. The hover check fails on purpose and a test pins it. It must be closed
+  before free flight.
+- Mass and CG change; see the generated reference. The strut tubes go from
+  10 x 8 to 10 x 7 to keep the duct mode clear of shaft speed.
 - **Hover in wind is still weak.** The duct swallows about 0.94 kg/s, and
   turning a crosswind into the duct makes a moment the vanes must hold. All
   the travel is used at roughly 2 to 4 m/s. The arm of that force is an
   estimate. More vane area, or a second row of vanes, is needed for 5 m/s.
-- Fin angles come from a cascade rule, not from CFD or test. Measure the
-  torque left over on the thrust stand and trim the fin tails to suit.
 - Open work: correct jet pressure, lift slope and axis names in
   `control_vane_design`, then the PX4 file. They are unchanged here.

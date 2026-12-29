@@ -338,8 +338,7 @@ def vane_module_sheet(pdf, m, sheet, rev):
     bal(8, (xs + 8, y), (599, 55))
     bal(9, (592, 29.8), (576, 36))
     bal(10, (583.5, 39.9), (574, 49))
-    bal(11, (586.5, 74), (576, 74))
-    bal(12, (610, 21.5), (603, 11.5))
+    bal(11, (610, 21.5), (603, 11.5))
     # dimensions
     _dim(ax, (xv, 101.5), (xv - ch / 4, 101.5), 5, f"{ch / 4:.0f}")
     _dim(ax, (xv, 101.5), (xv + 3 * ch / 4, 101.5), 5, f"{3 * ch / 4:.0f}")
@@ -387,9 +386,8 @@ def vane_module_sheet(pdf, m, sheet, rev):
             ["7", "Servo arm", "supplied 15T, r 10", "drill 1.52"],
             ["8", "Pushrod", "1.5 spring wire", "Z-bends in 1.52 holes, play 0.04"],
             ["9", "Servo strap", "PETG", "2x M2x10 in inserts, 0.05 N·m"],
-            ["10", "Centerbody with 12 fins", "PETG, one print", "fin wall 1.0; open slots 7.6 for the shafts"],
-            ["11", "Swirl fin", "part of 10", "nose 24° to 10°, tail -6°"],
-            ["12", "Drive cartridge", "PETG, one print", "slides in from aft; 4x M3x12, 0.20 N·m"]]
+            ["10", "Centerbody", "PETG, one print", "wall 1.4; open slots 7.6 for the shafts"],
+            ["11", "Drive cartridge", "PETG, one print", "slides in from aft; 4x M3x12, 0.20 N·m"]]
     ax = fig.add_axes((0.545, 0.165, 0.43, 0.42))
     ax.set_axis_off()
     tb = ax.table(rows, colLabels=["#", "Part", "Stock", "Fit and tightening"], bbox=(0, 0, 1, 1), cellLoc="left",

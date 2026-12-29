@@ -64,11 +64,8 @@ tail:
   vane_stop_deg: 25.0       # printed hard stops; the controller limits at 20
   vane_shaft_d: 4.0         # 3 mm put the vane bending mode on 1/rev
   vane_bearing: [4.0, 9.0, 4.0]   # bore, OD, width: 684ZZ
-  hover_T: 25.4             # N, thrust the fins are cut for (2.59 kg)
+  hover_T: 25.4             # N, hover thrust for the vane control check
   hover_Q: 0.45             # N m, propeller torque there (vendor test power, 80 % drive efficiency)
-  # fixed fins behind the propeller: they take the swirl out, and with it the
-  # propeller reaction (ADR-0023).  Printed in one piece with the centerbody.
-  fins: {n: 12, x: [582.2, 607.0], r_tip: 104.2, t: 1.0, m_dev: 0.25}
   x_servo: [583.5, 607.0]
   r_servo_top: 29.0
   vane_chord: 40.0
@@ -131,7 +128,6 @@ loads:
   vane_cl_max: 0.75         # flat plate, Re 70k [E]
   vane_ar_factor: 1.5       # hub acts as a partial reflection plane [E]
   vane_delta_max: 20.0      # deg
-  m_dev_range: [0.18, 0.32] # Carter deviation band used for the torque-trim check
   wind_design: 5.0          # m/s, hover crosswind target
   inlet_arm_range: [0.10, 0.20]  # m below the CG where momentum drag acts [E]
   imbalance_gmm: 5.0        # residual prop + bell unbalance [E]
