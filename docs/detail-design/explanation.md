@@ -1,0 +1,71 @@
+# Why the airframe is built this way
+
+![Exploded view](img/exploded.png)
+
+## Follow the load
+
+At touchdown the legs push on four blocks moulded into the duct. Each block
+hands the load to a carbon tube that runs through the tailcone to the block
+on the far side. The tube is continuous, so the bending from opposite legs
+balances inside it, and the printed tailcone only sees bearing load. The
+tailcone passes the load to two aluminium longerons, and the battery,
+payload and wing all hang on those.
+
+The wing works the same way. A 1 m carbon tube runs through the fuselage
+under the longerons and carries bending. A thin pin further aft stops the
+wing rotating. One screw per side stops it sliding off.
+
+## Why the duct carries the vanes
+
+![Section through the tail](img/tail-section.png)
+
+The vanes sit behind the propeller, so no fixed structure can reach them
+from the fuselage. The duct is the only stationary path around the blades.
+The stator tubes also carry the servo wires in their bores.
+
+## How the control surfaces turn
+
+![Vane drive: servo, lever, two bearings, vane](img/vane-drive.png)
+
+Each vane shaft runs in two 693ZZ bearings 13.5 mm apart. The lever hub
+fills the space between them, so one set screw both drives the shaft and
+keeps it from sliding. The servo sits beside the shaft and turns it through
+a parallelogram, so its own bearing carries no air load.
+
+![Aileron drive with the servo cover removed](img/aileron-drive.png)
+
+Each aileron turns on two pin hinges on the camber line. Its nose is
+bevelled 25° on both sides, which leaves it free at 20° of travel. The build
+script drives every surface through that travel and fails on any contact.
+
+## What sizes what
+
+| Part | Sized by |
+|---|---|
+| Strut tubes, 10 x 8 | Bending at touchdown |
+| Stator tubes, 10 x 8 | Staying above shaft speed, not strength |
+| Wing spar length | Skin buckling outboard of a shorter spar |
+| Leg splay | Tipping in wind on the ground |
+| Screw torque | Pressure under the head on plastic, not the screw |
+
+## Two problems the structure cannot fix
+
+- **Thrust.** The largest thrust the battery can feed is about 1.15 times
+  the weight, without crediting the duct. That is too little for control in
+  gusts. A duct that adds 13 % or more would bring it to 1.3.
+- **Battery heat.** Hover current of 44 A takes the pack to about 80 °C by
+  the end of the mission on a 40 °C day. The limit is 60 °C.
+
+Both improve with less mass or a shorter hover. See
+[ADR-0022](../../adr/0022-motor-and-propeller-match.md).
+
+## What is not proven
+
+- Strength of printed parts, inserts and rubber bobbins is estimated.
+- The servo's shaft position and the motor's thread depth are not published.
+  Measure them on the received parts.
+- Landing load comes from a linear spring model of the tubes.
+- Flutter, fatigue and heat in the tail have not been analysed.
+- The ESC cold plate keeps the shortfall reported in ADR-0009. Its area here
+  is 29 cm² against the 246 cm² that model asks for. Measure the ESC loss on
+  the thrust stand before closing the skin.

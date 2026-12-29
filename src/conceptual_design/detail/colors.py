@@ -1,0 +1,32 @@
+"""detail/colors.py -- one colour per function, shared by STEP export and renders."""
+
+PALETTE = [  # first matching prefix wins
+    (("aileron_push", "aileron_horn", "servo_arm", "vane_push", "bearing", "hinge"), (0.66, 0.69, 0.73)),  # linkage: grey metal
+    (("lid",), (0.97, 0.73, 0.26)),                                     # access lid: amber
+    (("shell",), (0.95, 0.93, 0.86)),                                   # lower shell: ivory
+    (("aileron", "vane_T", "vane_B", "vane_L", "vane_R"), (0.86, 0.22, 0.18)),  # control surfaces: red
+    (("wing_joint", "wing_pin", "spar", "strut", "stator", "leg"), (0.13, 0.14, 0.17)),  # carbon: black
+    (("wing",), (0.27, 0.56, 0.83)),                                    # wing: blue
+    (("tailcone", "centerbody", "tail_fairing"), (0.16, 0.60, 0.56)),   # tail bodies: teal
+    (("duct",), (0.20, 0.31, 0.55)),                                    # duct: navy
+    (("propeller",), (0.93, 0.44, 0.13)),                               # rotating: orange
+    (("motor_plate", "longeron", "crossbeam", "payload_plate", "esc_cold", "vane_root", "vane_lever",
+      "vane_shaft", "servo_horn"), (0.74, 0.77, 0.80)),                 # metal: silver
+    (("motor",), (0.62, 0.14, 0.36)),                                   # motor: burgundy
+    (("battery_tray", "fc_tray", "gps_bridge", "avionics_shelf", "payload_bulkhead", "saddle",
+      "servo_strap", "servo_cover"), (0.70, 0.60, 0.86)),               # printed mounts: lilac
+    (("battery",), (0.30, 0.69, 0.31)),                                 # battery: green
+    (("payload",), (0.45, 0.33, 0.62)),                                 # payload: purple
+    (("servo", "flight", "gps", "radio", "pm", "rx", "airspeed", "esc"), (0.10, 0.47, 0.62)),  # electronics
+    (("isolator", "foot"), (0.35, 0.25, 0.22)),                         # rubber: brown
+]
+FASTENER = (0.85, 0.65, 0.13)
+
+
+def color_of(name: str, kind: str):
+    if kind == "fastener":
+        return FASTENER
+    for prefixes, rgb in PALETTE:
+        if name.startswith(prefixes):
+            return rgb
+    return (0.55, 0.55, 0.55)

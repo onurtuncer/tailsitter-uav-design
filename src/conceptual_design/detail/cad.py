@@ -1,0 +1,974 @@
+"""
+detail/cad.py -- manufacturable solid model of the tail-sitter (ADR-0020).
+
+Every printed, cut and bought part, down to individual screws, nuts and
+inserts, is a separate solid.  Holes are generated FROM the fastener list,
+so the model, the hole tables, the joint calculations and the BOM cannot
+disagree.  Body axes FRD, origin at the nose tip, millimetres.
+"""
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Dict, List, Sequence, Tuple
+
+import cadquery as cq
+from scipy.interpolate import PchipInterpolator
+
+from conceptual_design.airfoil_selection import naca4_coordinates, parse_naca4
+from conceptual_design.prop_geometry import ClarkYSection, clark_y_points
+
+CLARK_Y = Path(__file__).resolve().parents[3] / "config/airfoils/clarky.dat"
+Vec = Tuple[float, float, float]
+DIAG = (45.0, 135.0)          # through-tube azimuths [deg], from +z about +x
+VANE_AZ = {"T": 0.0, "R": 90.0, "B": 180.0, "L": 270.0}
+N_SEC = 17                    # points per blade-section surface
+FIT = 0.10                    # radial running/glue clearance on bores [mm]
+
+
+@dataclass
+class Part:
+    name: str
+    solid: cq.Workplane
+    material: str
+    kind: str                 # print | cut | cots | fastener
+    fill: float = 1.0
+    mass_g: float | None = None    # catalogue mass overrides volume x rho
+    note: str = ""
+    holes: List[dict] = field(default_factory=list)
+
+
+@dataclass
+class Fastener:
+    joint: str
+    size: str
+    L: float
+    p: Vec                    # underside of head (station, y, z)
+    d: Vec                    # screw direction in (station, y, z)
+    clear: Sequence[str]      # parts drilled to clearance
+    anchor: str               # nut | insert | tapped | rivnut
+    into: str = ""            # part receiving the insert / thread
+    grip: float = 0.0         # head underside -> nut face / insert mouth
+    std: str = "ISO 7380-1 A2"
+    light: bool = False       # aluminium 7075 screw and nut (non-critical joints)
+
+
+# ------------------------------------------------------------------ helpers
+def _v(p: Vec) -> cq.Vector:
+    """(station, y, z) -> body coordinates."""
+    return cq.Vector(-p[0], p[1], p[2])
+
+
+def cyl(p: Vec, d: Vec, L: float, dia: float, bore: float = 0.0) -> cq.Workplane:
+    s = cq.Solid.makeCylinder(dia / 2, L, _v(p), _v(d))
+    if bore:
+        s = s.cut(cq.Solid.makeCylinder(bore / 2, L, _v(p), _v(d)))
+    return cq.Workplane(obj=s)
+
+
+def box(x0, x1, y0, y1, z0, z1) -> cq.Workplane:
+    return cq.Workplane(obj=cq.Solid.makeBox(
+        abs(x1 - x0), abs(y1 - y0), abs(z1 - z0),
+        cq.Vector(-max(x0, x1), min(y0, y1), min(z0, z1))))
+
+
+def radial(az: float) -> Vec:
+    """Unit radial vector at azimuth az (0 = +z, 90 = -y ... rotation about +x)."""
+    a = math.radians(az)
+    return (0.0, -math.sin(a), math.cos(a))
+
+
+def polar(st: float, r: float, az: float) -> Vec:
+    u = radial(az)
+    return (st, r * u[1], r * u[2])
+
+
+def rot(wp: cq.Workplane, az: float) -> cq.Workplane:
+    return wp.rotate((0, 0, 0), (1, 0, 0), az)
+
+
+def revolve(pts: Sequence[Tuple[float, float]]) -> cq.Workplane:
+    """Closed (station, radius) polygon revolved about the body axis."""
+    return (cq.Workplane("XY").polyline([(-s, r) for s, r in pts]).close()
+            .revolve(360, (0, 0, 0), (1, 0, 0)))
+
+
+class Hull:
+    """Same meridian law as fuselage_design.fuselage_radius, free mid-length."""
+
+    def __init__(self, h: dict):
+        self.h = h
+        self.R = h["D"] / 2
+
+    def r(self, s: float) -> float:
+        h, R = self.h, self.R
+        if s < h["L_nose"]:
+            u = (h["L_nose"] - s) / h["L_nose"]
+            return R * math.sqrt(max(0.0, 1 - u * u))
+        if s <= h["x_tail"]:
+            return R
+        q = min(1.0, (s - h["x_tail"]) / (h["L"] - h["x_tail"]))
+        return R - (R - h["r_end"]) * q * q * (3 - 2 * q)
+
+    def stations(self, a: float, b: float, n: int = 60) -> List[float]:
+        pts = {a, b}
+        for i in range(n + 1):
+            # cosine clustering at the nose tip
+            pts.add(h_ := self.h["L_nose"] * (1 - math.cos(math.pi / 2 * i / n)))
+            pts.add(self.h["x_tail"] + (self.h["L"] - self.h["x_tail"]) * i / n)
+            del h_
+        return sorted(s for s in pts if a <= s <= b)
+
+    def body(self, a: float, b: float, off: float = 0.0) -> cq.Workplane:
+        """Solid of revolution; nose and boattail are true splines, not facets."""
+        ss = [s for s in self.stations(a, b) if self.r(s) + off > 0.3]
+        def P(s):
+            return (-s, self.r(s) + off)
+        w = cq.Workplane("XY").moveTo(-ss[0], 0.0).lineTo(*P(ss[0]))
+        cuts = [ss[0]] + [c for c in (self.h["L_nose"], self.h["x_tail"]) if ss[0] < c < ss[-1]] + [ss[-1]]
+        for u, v in zip(cuts, cuts[1:]):
+            if u >= self.h["L_nose"] and v <= self.h["x_tail"]:
+                w = w.lineTo(*P(v))
+            else:
+                seg = [s for s in ss if u < s < v]
+                n = max(1, len(seg) // 14)
+                w = w.spline([P(s) for s in seg[::n] if v - s > 0.4 and s - u > 0.05] + [P(v)], includeCurrent=True)
+        return w.lineTo(-ss[-1], 0.0).close().revolve(360, (0, 0, 0), (1, 0, 0))
+
+
+# ------------------------------------------------------------------ model
+class DetailModel:
+    def __init__(self, cfg: dict, x_wing_le: float):
+        self.c = cfg
+        self.x_le = x_wing_le
+        self.hull = Hull(cfg["hull"])
+        self.parts: Dict[str, Part] = {}
+        self.fasteners: List[Fastener] = []
+        self._fuselage()
+        self._payload_and_avionics()
+        self._wing()
+        self._tail()
+        self._apply_fasteners()
+        self._tube_bores()
+
+    def _tube_bores(self):
+        """List tube, pin and bearing bores in the same tables as the screw holes."""
+        q, w = self.c["tail"], self.c["wing"]
+        def rec(part, tag, dia, p, d, typ):
+            self.parts[part].holes.append(dict(joint=tag, dia=dia, p=p, d=d, type=typ))
+        ds, dt = q["d_strut"][0] + 2 * FIT, q["d_stator"][0] + 2 * FIT
+        ur = q["leg_foot"][0] - q["leg_root"][0]
+        us = q["leg_foot"][1] - q["leg_root"][1]
+        n = math.hypot(ur, us)
+        for i, az in enumerate((45, 135, 225, 315)):
+            u = radial(az)
+            for part, r in (("duct", 127.0), ("tailcone", self.hull.r(q["x_strut"][i % 2]))):
+                rec(part, "STRUT", ds, polar(q["x_strut"][i % 2], r, az), u, "strut tube, through")
+            for part, r in (("duct", 113.5), ("centerbody", self.hull.h["r_end"])):
+                rec(part, "STATOR", dt, polar(q["x_stator"][i % 2], r, az), u, "stator tube, through")
+            rec("duct", "LEG", 8 + 2 * FIT, polar(q["leg_root"][1], q["leg_root"][0], az),
+                (us / n, ur / n * u[1], ur / n * u[2]), "leg tube, 34 deep")
+        for az in VANE_AZ.values():
+            rec("centerbody", "BRG", 8.05, polar(q["x_vane_hinge"], 34.0, az), radial(az), "693ZZ seats, r 20.5 and 34, 4 deep")
+        for sd, sg in (("L", -1), ("R", 1)):
+            yl = self.c["frame"]["y_lon"] * sg
+            rec(f"saddle_spar_{sd}", "SPAR", 8 + 2 * FIT, (self.x_spar, yl, w["z_spar"]), (0, 1, 0), "through")
+            rec(f"saddle_pin_{sd}", "PIN", 4 + 2 * FIT, (self.x_pin, yl, self.z_pin), (0, 1, 0), "through")
+
+    # -- bookkeeping
+    def add(self, name, solid, material, kind, fill=1.0, mass=None, note=""):
+        self.parts[name] = Part(name, solid, material, kind, fill, mass, note)
+
+    def fix(self, *a, **k):
+        self.fasteners.append(Fastener(*a, **k))
+
+    def grow(self, name, wp):
+        self.parts[name].solid = self.parts[name].solid.union(wp)
+
+    def cut(self, name, wp):
+        self.parts[name].solid = self.parts[name].solid.cut(wp)
+
+    # ---------------------------------------------------------- fuselage
+    def _fuselage(self):
+        h, f, H = self.c["hull"], self.c["frame"], self.hull
+        # wing-dependent crossbeams: ahead of the spar, behind it, aft of the pin
+        self.x_tab = self.x_spar + 34.0
+        self.x_cross = [f["x_cross_1"], self.x_spar - 27.0, self.x_spar + 22.5, self.x_pin + 16.6]
+        s, t = f["side"], f["wall"]
+        yl, a, b = f["y_lon"], *f["x_lon"]
+        fill = self.c["print_fill"]["default"]
+        BIG = 200.0
+
+        shell = H.body(0, h["x_tail"]).cut(H.body(0, h["x_tail"] + 1, -h["t_skin"]))
+        lower = shell.intersect(box(-1, h["x_tail"], -BIG, BIG, h["z_split"], BIG))
+        lid = shell.intersect(box(-1, h["x_lid_aft"], -BIG, BIG, -BIG, h["z_split"] - 0.2))
+
+        # longeron landing pads: flat 0.65 mm fill so screws do not pull the skin in
+        self.x_side = [118.0, 150.0, 190.0, 235.0, self.x_spar, 394.5]
+        y_seat = yl + s / 2 + 1.5            # recessed head seat, flush with the skin
+        solid = H.body(0, h["x_tail"], -0.45)      # pads fuse into mid-skin
+        for x in self.x_side:
+            for sg in (-1, 1):
+                lower = lower.union(
+                    box(x - 6, x + 6, sg * (yl + s / 2 + 0.05), sg * 60, -4, 3.95)
+                    .intersect(solid)
+                    .intersect(box(-1, h["x_tail"], -BIG, BIG, h["z_split"], BIG)))
+
+        xs = h["x_seam"]
+        def inner(lo, hi):
+            return (H.body(lo, hi, -h["t_skin"] - 0.1)
+                                        .cut(H.body(lo - 1, hi + 1, -h["t_skin"] - 1.3)))
+        # 8 mm glue lap at the print seam, kept clear of the longerons
+        lap = inner(xs - 8, xs + 8)
+        lap_lo = lap.intersect(box(xs - 9, xs + 9, -BIG, BIG, 6, BIG))
+        lap_up = lap.intersect(box(xs - 9, xs + 9, -BIG, BIG, -BIG, -14))
+        def shim(z0, z1):
+            return (H.body(xs - 8, xs, -h["t_skin"] + 0.01)
+                                       .cut(H.body(xs - 9, xs + 1, -h["t_skin"] - 0.2))
+                                       .intersect(box(xs - 9, xs + 9, -BIG, BIG, z0, z1)))
+        for nm, sh, lp, zz in (("shell_lower", lower, lap_lo, (6, BIG)),
+                               ("lid", lid, lap_up, (-BIG, -14))):
+            fwd = sh.intersect(box(-1, xs, -BIG, BIG, -BIG, BIG)).union(lp).union(shim(*zz))
+            aft = sh.intersect(box(xs, 500, -BIG, BIG, -BIG, BIG))
+            self.add(f"{nm}_fwd", fwd, "PETG", "print")
+            self.add(f"{nm}_aft", aft, "PETG", "print")
+
+        def tube(o, i):
+            return o.cut(i)
+        for nm, sg in (("L", -1), ("R", 1)):
+            self.add(f"longeron_{nm}", tube(
+                box(a, b, sg * yl - s / 2, sg * yl + s / 2, -s / 2, s / 2),
+                box(a - 1, b + 1, sg * yl - s / 2 + t, sg * yl + s / 2 - t,
+                    -s / 2 + t, s / 2 - t)), "AL6060", "cut")
+        hl = f["L_cross"] / 2
+        for i, x in enumerate(self.x_cross, 1):
+            self.add(f"crossbeam_{i}", tube(
+                box(x - s / 2, x + s / 2, -hl, hl, 4, 12),
+                box(x - s / 2 + t, x + s / 2 - t, -hl - 1, hl + 1, 4 + t, 12 - t)),
+                "AL6060", "cut")
+            for sg in (-1, 1):
+                side = "L" if sg < 0 else "R"
+                self.fix("J03 longeron-crossbeam", "M3", 25, (x, sg * yl, -4), (0, 0, 1),
+                         [f"longeron_{side}", f"crossbeam_{i}"], "nut", grip=16, light=True)
+
+        # shell -> longeron side screws (some also clamp bulkhead / tailcone lugs)
+        for x in self.x_side:
+            for sg in (-1, 1):
+                side = "L" if sg < 0 else "R"
+                seg = "fwd" if x < xs else "aft"
+                y0 = sg * y_seat
+                clear = [f"shell_lower_{seg}", f"longeron_{side}"]
+                grip = abs(y0) - (yl - s / 2)
+                if x == 150.0:
+                    self.fix("J02 bulkhead-longeron", "M3", 20, (x, y0, 0), (0, -sg, 0),
+                             clear + ["payload_bulkhead"], "nut", grip=grip + 5)
+                elif x >= 390:
+                    self.fix("J04 tailcone-longeron", "M3", 20, (x, y0, 0), (0, -sg, 0),
+                             clear + ["tailcone"], "nut", grip=grip + 5)
+                else:
+                    self.fix("J01 shell-longeron", "M3", 14, (x, y0, 0), (0, -sg, 0),
+                             clear, "nut", grip=grip, light=True)
+
+        # payload bulkhead: 5 mm plate, integral lugs inboard of the longerons
+        plate = (H.body(147.5, 152.5, -h["t_skin"] - 0.4)
+                 .cut(cyl((147, 0, 0), (1, 0, 0), 6, 34)))
+        for sg in (-1, 1):
+            plate = plate.cut(box(147, 153, sg * (yl - s / 2 - .15), sg * 60, -4.6, 4.15))
+            # lug 5 mm thick along the longeron inner face
+            plate = plate.union(box(144.5, 155.5, sg * (yl - s / 2 - 5), sg * (yl - s / 2), -7, 7))
+        for az in (-38, 38):                       # belly bosses take bulkhead pitching
+            plate = plate.union(cyl(polar(152.4, 43.5, az), (1, 0, 0), 5.6, 12)
+                                .union(box(152.4, 158, -4, 4, 38, 51.4).rotate(
+                                    (0, 0, 0), (1, 0, 0), az)))
+            self.fix("J05 bulkhead-belly", "M3", 10, polar(155.2, H.R, az),
+                     tuple(-q for q in radial(az)), ["shell_lower_fwd"], "insert",
+                     "payload_bulkhead", grip=H.R - 51.4)
+        self.add("payload_bulkhead", plate.intersect(H.body(140, 160, -h["t_skin"] - .4)),
+                 "PETG", "print", 0.60)
+        for az in (0, 148, 180, 212):
+            self.cut("payload_bulkhead", cyl(polar(146, 38, az), (1, 0, 0), 8, 15))
+
+        # lid: two hooks on the right, three captive screws left, one aft
+        yi = yl - s / 2
+        for x in (135.0, 250.0):
+            seg = "fwd" if x < xs else "aft"
+            hook = (box(x - 6, x + 6, yi - 2.2, yi - .2, -20, 6.4)
+                    .union(box(x - 6, x + 6, yi - 2.2, yi + 2.5, 4.3, 6.4))
+                    .union(box(x - 6, x + 6, yi - 2.2, 60, -20, -14)
+                           .intersect(H.body(x - 7, x + 7, -0.4))))
+            self.grow(f"lid_{seg}", hook)
+        for x in (135.0, 250.0, self.x_pin):
+            seg = "fwd" if x < xs else "aft"
+            lug = (box(x - 4.4, x + 4.4, -60, -yi + .5, -10, -4.2)
+                   .intersect(H.body(x - 7, x + 7, -0.4)))
+            self.grow(f"lid_{seg}", lug)
+            self.cut(f"lid_{seg}", cyl((x, -yl, -60), (0, 0, 1), 50, 7.0))
+            self.fix("J06 lid-longeron", "M3", 12, (x, -yl, -10), (0, 0, 1),
+                     [f"lid_{seg}"], "rivnut", "longeron_L", grip=6, light=True)
+
+        # belly window + ESC cold plate
+        x0, x1 = 292.0, 372.0
+        self.x_esc = (300.0, 358.0)
+        self.cut("shell_lower_aft", box(x0 + 7, x1 - 7, -15, 15, 40, 60))
+        self.add("esc_cold_plate", box(x0, x1, -18, 18, 48.0, 50.0)
+                 .intersect(H.body(280, 390, -h["t_skin"] - 0.05)), "AL6061", "cut")
+        for x in (x0 + 3.5, x1 - 3.5):
+            for y in (-8.0, 8.0):
+                z0 = math.sqrt(H.R ** 2 - y * y)
+                self.grow("shell_lower_aft", box(x - 3.4, x + 3.4, y - 4, y + 4, 50.05, 60)
+                          .intersect(H.body(280, 390, -0.4)))
+                self.fix("J07 cold plate", "M3", 10, (x, y, z0), (0, 0, -1),
+                         ["shell_lower_aft", "esc_cold_plate"], "nut", grip=z0 - 48.0, light=True)
+        e = self.c["cots"]["esc"]
+        self.add("esc", box(*self.x_esc, -12.5, 12.5, 35.9, 47.9), "COTS", "cots",
+                 mass=e["mass"], note=e["pn"])
+        self.fill = fill
+
+    @property
+    def x_spar(self):
+        return self.x_le + self.c["wing"]["x_frac_spar"] * self.c["wing"]["chord"]
+
+    @property
+    def x_pin(self):
+        return self.x_le + self.c["wing"]["x_frac_pin"] * self.c["wing"]["chord"]
+
+    # ---------------------------------------------------- payload, avionics
+    def _payload_and_avionics(self):
+        c, H = self.c["cots"], self.hull
+        t = self.c["hull"]["t_skin"]
+        ss = H.stations(22, 137.4)
+        prof = [(s, min(39.8, H.r(s) - t - 3.0)) for s in ss]
+        self.add("payload_envelope", revolve([(22, 0)] + prof + [(137.4, 0)]),
+                 "COTS", "cots", mass=c["payload_mass"], note="EO payload envelope")
+        for sg in (-1, 1):                          # relief for J01 nuts
+            self.cut("payload_envelope", box(113, 123, sg * 34.5, sg * 45, -4.5, 4.5))
+        self.cut("payload_envelope", box(128, 142, 37.5, 50, -21, 7))   # lid hook relief
+        self.add("payload_plate", cyl((137.5, 0, 0), (1, 0, 0), 2, 78, 34)
+                 .cut(box(130, 142, 37.5, 50, -21, 7)), "AL6061", "cut")
+        for i, az in enumerate((45, 135, 225, 315), 1):
+            p = polar(139.5, 30, az)
+            self.add(f"isolator_payload_{i}", cyl(p, (1, 0, 0), 8, 8.0, 3.0),
+                     "COTS", "cots", mass=1.0, note="M3 FF bobbin 8x8, 40-55 ShA")
+            self.fix("J08 payload isolator", "M3", 8, polar(152.5, 30, az), (-1, 0, 0),
+                     ["payload_bulkhead"], "tapped", f"isolator_payload_{i}", grip=5)
+            self.fix("J08 payload isolator", "M3", 6, polar(137.5, 30, az), (1, 0, 0),
+                     ["payload_plate"], "tapped", f"isolator_payload_{i}", grip=2)
+            # head relief in the payload envelope
+            self.cut("payload_envelope", cyl(polar(134.5, 30, az), (1, 0, 0), 4, 7))
+
+        x1, x2, x3, x4 = self.x_cross
+        xm = (x3 + x4) / 2
+        yw = 34.0
+        tray = (box(xm - 43, xm + 43, -yw, yw, -6, -4)
+                .cut(box(xm - 17, xm + 17, -17, 17, -7, -3))
+                .cut(box(xm - 40, xm - 31, -26, 26, -7, -3)).cut(box(xm + 31, xm + 40, -26, 26, -7, -3)))
+        self.add("fc_tray", tray, "PETG", "print")
+        fc = c["fc"]
+        self.add("flight_controller", box(xm - fc["dims"][0] / 2, xm + fc["dims"][0] / 2,
+                 -22, 22, -7 - fc["dims"][2], -7), "COTS", "cots", mass=fc["mass"], note=fc["pn"])
+        k = 0
+        for ic, x in ((3, x3), (4, x4)):
+            for y in (-25, 25):
+                k += 1
+                self.add(f"isolator_fc_{k}", cyl((x, y, -4), (0, 0, 1), 8, 8.0, 3.0),
+                         "COTS", "cots", mass=1.0, note="M3 FF bobbin 8x8, 40-55 ShA")
+                self.fix("J09 FC isolator", "M3", 12, (x, y, 12), (0, 0, -1),
+                         [f"crossbeam_{ic}"], "tapped", f"isolator_fc_{k}", grip=8, light=True)
+                self.fix("J09 FC isolator", "M3", 6, (x, y, -6), (0, 0, 1),
+                         ["fc_tray"], "tapped", f"isolator_fc_{k}", grip=2, light=True)
+        # GPS bridge above the FC, screwed up through the tray
+        br = box(xm - 27, xm + 27, -33, 33, -28.5, -27).cut(box(xm-15, xm+15, -15, 15, -30, -26))
+        for x in (xm - 10, xm + 10):
+            for y in (-29, 29):
+                br = br.union(box(x - 4, x + 4, y - 4, y + 4, -28.5, -6))
+                self.fix("J10 GPS bridge", "M3", 8, (x, y, -4), (0, 0, -1), ["fc_tray"],
+                         "insert", "gps_bridge", grip=2, light=True)
+        self.add("gps_bridge", br, "PETG", "print", 0.7)
+        self.add("gps", cyl((xm, 0, -28.6), (0, 0, -1), c["gps"]["h"], c["gps"]["d"]),
+                 "COTS", "cots", mass=c["gps"]["mass"], note=c["gps"]["pn"])
+
+        # lower avionics shelf under crossbeams 1/2; battery tray above 2/3
+        shelf = box(x1 - 7, x2 + 7, -20, 20, 12, 13.5)
+        self.add("avionics_shelf", shelf, "PETG", "print")
+        xb0 = 158.5
+        L, W, T = c["battery"]["dims"]
+        for x, i in ((x1, 1), (x2, 2)):
+            for y in (-12, 12):
+                self.fix("J11 tray-crossbeam-shelf", "M3", 16, (x, y, 3.7), (0, 0, 1),
+                         ["battery_tray", f"crossbeam_{i}", "avionics_shelf"], "nut",
+                         grip=9.8, light=True)
+        tr = box(xb0 - 2, xb0 + L + 1, -36.3, 36.3, 2, 4)
+        tr = tr.union(box(xb0 + L + .3, xb0 + L + 2.8, -36.3, 36.3, -10, 4))
+        for y in (-34, 0, 34):
+            tr = tr.union(box(xb0 + L + 2.8, xb0 + L + 5.5, y - 1.5, y + 1.5, -8, 4))
+        for xa in (178, 212, 246):                  # lightening windows between straps
+            tr = tr.cut(box(xa, xa + 18, -30, 30, 1, 5))
+        for xa in (199, 233):                       # 20 mm strap slots
+            for sg in (-1, 1):
+                tr = tr.cut(box(xa, xa + 11, sg * 35, sg * 32, 1, 5))
+        for x in (x1, x2):
+            for y in (-12, 12):
+                tr = tr.cut(cyl((x, y, 1), (0, 0, 1), 2.7, 7))
+        self.add("battery_tray", tr, "PETG", "print")
+        self.add("battery", box(xb0, xb0 + L, -W / 2, W / 2, 1.9 - T, 1.9), "COTS", "cots",
+                 mass=c["battery"]["mass"], note=c["battery"]["pn"])
+        # equipment on the lower shelf
+        def eq(name, x, y, z=14.2):
+            d = c[name]["dims"]
+            self.add(name, box(x, x + d[0], y - d[1] / 2, y + d[1] / 2, z, z + d[2]),
+                     "COTS", "cots", mass=c[name]["mass"], note=c[name]["pn"])
+        eq("radio", x1 + 6, 0, 18.5)
+        eq("pm", x1 + 64, 0, 18.5)
+        eq("rx", x1 + 6, 0, 32.0)
+        eq("airspeed", x1 + 32, 0, 32.0)
+
+    # -------------------------------------------------------------- wing
+    def _section(self, inset: float = 0.0, x0=0.0, x1=1.0, n=70):
+        """Closed (station, z) section polygon; inset shrinks it (skin wall)."""
+        w = self.c["wing"]
+        M, P, T = parse_naca4("NACA " + w["naca"])
+        xu, yu, xl, yl = naca4_coordinates(M, P, T, n=n)
+        ch = w["chord"]
+        def mid(f):
+            return self._camber(f) * ch
+        zoff = w["z_spar"] + mid(w["x_frac_spar"])
+        self.z_pin = zoff - mid(w["x_frac_pin"])
+        up = [(x, y) for x, y in zip(xu, yu) if x0 <= x <= x1]
+        lo = [(x, y) for x, y in zip(xl, yl) if x0 <= x <= x1]
+        up.sort()
+        lo.sort()
+        pu = [(self.x_le + x * ch, zoff - y * ch + inset) for x, y in up]
+        pl = [(self.x_le + x * ch, zoff - y * ch - inset) for x, y in lo]
+        pts = pu + pl[::-1]
+        out = []
+        for q in pts:
+            if not out or math.dist(q, out[-1]) > 0.05:
+                out.append(q)
+        if math.dist(out[0], out[-1]) < 0.05:
+            out.pop()
+        return out
+
+    def _z_hinge(self):
+        """Hinge axis on the camber line."""
+        w = self.c["wing"]
+        f = 1 - w["aileron_chord"] / w["chord"]
+        return w["z_spar"] + (self._camber(w["x_frac_spar"]) - self._camber(f)) * w["chord"]
+
+    @staticmethod
+    def _hinge_y(ya, yt):
+        return (ya + 20.0, yt - 12.0)
+
+    def _z_lower(self, f):
+        """z of the lower skin at chord fraction f."""
+        w = self.c["wing"]
+        M, P, T = parse_naca4("NACA " + w["naca"])
+        _, _, xl, yl = naca4_coordinates(M, P, T, n=200)
+        i = min(range(len(xl)), key=lambda k: abs(xl[k] - f))
+        return w["z_spar"] + self._camber(w["x_frac_spar"]) * w["chord"] - yl[i] * w["chord"]
+
+    def _camber(self, f):
+        M, P = 0.04, 0.4
+        return (M / P ** 2 * (2 * P * f - f * f) if f < P
+                else M / (1 - P) ** 2 * (1 - 2 * P + 2 * P * f - f * f))
+
+    def _prism(self, pts, y0, y1):
+        """pts run along the upper then back along the lower surface."""
+        q = [(-s, z) for s, z in pts]
+        k = max(range(len(q)), key=lambda i: -q[i][0])          # trailing edge index
+        def thin(c):
+            return [c[0]] + c[1:-1][::3] + [c[-1]]
+        up, lo = thin(q[:k + 1]), thin(q[k + 1:] if math.dist(q[k], q[k + 1]) > .05 else q[k + 1:])
+        w = cq.Workplane("XZ", origin=(0, y1, 0)).moveTo(*up[0]).spline(up[1:], includeCurrent=True)
+        w = w.lineTo(*lo[0]).spline(lo[1:], includeCurrent=True)
+        return w.close().extrude(y1 - y0)      # XZ normal is -y
+
+    def _wing(self):
+        w, H = self.c["wing"], self.hull
+        xs, xp, ch = self.x_spar, self.x_pin, w["chord"]
+        self._section()
+        zs, zp = w["z_spar"], self.z_pin
+        yt, yj = w["span"] / 2, w["y_joint"]
+        xh = self.x_le + ch - w["aileron_chord"]
+        ya = yt - w["aileron_span"]
+        hullc = H.body(100, 480, 0.15)
+        outer = self._section()
+        cells = [self._section(w["t_skin"], 0.012, 0.93)]
+        sv = self.c["cots"]["servo"]
+        xsv = self.x_le + 0.36 * ch
+        for sg, nm in ((1, "R"), (-1, "L")):
+            for seg, y0, y1, nr in (("inner", 40.0, yj, w["n_ribs_inner"]),
+                                    ("outer", yj, yt, w["n_ribs_outer"])):
+                p = self._prism(outer, y0, y1)
+                r0 = 53.0 if seg == "inner" else y0
+                pitch = (y1 - r0) / nr
+                for i in range(nr):
+                    a, b = r0 + i * pitch + 1.2, r0 + (i + 1) * pitch - w["t_rib"]
+                    for cell in cells:
+                        p = p.cut(self._prism(cell, a, b))
+                # spar sleeve on a full-depth web, rear-pin sleeves
+                ye_ = min(y1, w["y_spar_end"] + 2)
+                web = self._prism(outer, y0, y1).intersect(box(xs - .5, xs + .5, y0, y1, -40, 60))
+                p = p.union(web).union(cyl((xs, y0, zs), (0, 1, 0), ye_ - y0, 10.6))
+                for ya_, yb_ in (((y0, 92.0), (yj - 22, yj)) if seg == "inner" else ((yj, yj + 22),)):
+                    p = p.union(cyl((xp, ya_, zp), (0, 1, 0), yb_ - ya_, 6.8))
+                    p = p.union(self._prism(outer, ya_, yb_).intersect(
+                        box(xp - .5, xp + .5, ya_, yb_, -40, 60)))
+                p = p.cut(hullc)
+                p = p.cut(cyl((xs, y0 - 1, zs), (0, 1, 0), w["y_spar_end"] + .5 - y0 + 1,
+                              8 + 2 * FIT))
+                pin_end = 90.0
+                if seg == "inner":
+                    p = p.cut(cyl((xp, y0 - 1, zp), (0, 1, 0), pin_end + .5 - y0 + 1, 4 + 2 * FIT))
+                    p = p.cut(cyl((xp, yj - 20.5, zp), (0, 1, 0), 21, 4 + 2 * FIT))
+                    # retention tab under the longeron
+                    tab = box(self.x_tab - 6, self.x_tab + 6, 39.8, 62, 4.15, 13)
+                    p = p.union(tab)
+                else:
+                    p = p.cut(cyl((xp, yj - 1, zp), (0, 1, 0), 21.5, 4 + 2 * FIT))
+                    zh = self._z_hinge()
+                    # rear wall closes the skin; hinge blocks take the pin-hinge stems
+                    p = p.union(self._prism(outer, ya - 1.5, yt).intersect(
+                        box(xh - 2.0, xh - .6, ya - 1.5, yt, -40, 60)))
+                    for yh in self._hinge_y(ya, yt):
+                        p = p.union(self._prism(outer, yh - 3.5, yh + 3.5).intersect(
+                            box(xh - 14, xh - .6, yh - 3.5, yh + 3.5, -40, 60)))
+                    p = p.cut(box(xh - .6, self.x_le + ch + 1, ya - .4, yt + 1, -40, 60))
+                    for yh in self._hinge_y(ya, yt):
+                        p = p.cut(cyl((xh - 12.5, yh, zh), (1, 0, 0), 13, 2.6))
+                        p = p.cut(cyl((xh, yh - 2.7, zh), (0, 1, 0), 5.4, 4.0))
+                        p = p.cut(box(xh - 2.4, xh, yh - 2.7, yh + 2.7, zh - 1.5, zh + 1.5))
+                    ys = ya - 3.0
+                    lz = 60
+                    # buried servo: 8 mm case lies flat, pocket opens on the lower skin
+                    p = p.union(self._prism(outer, ys - 15, ys + 21).intersect(
+                        box(xsv - 1.2, xsv + 25.2, ys - 15, ys + 21, zs - 4.2, lz)))
+                    z_low = self._z_lower(0.43)
+                    p = p.cut(box(xsv - .2, xsv + 24.2, ys - 15.2, ys + 21.2, z_low - 1.4, lz))
+                    p = p.cut(box(xsv, xsv + 24, ys - 8.7, ys + 8.7, zs - 3.0, lz))
+                    p = p.cut(box(xsv + 10, xsv + 24.2, ys + 8, ys + 14.5, zs - 3.0, lz))   # arm well
+                    self.servo_w = (xsv, ys)
+                q = p if sg > 0 else p.mirror("XZ")
+                self.add(f"wing_{nm}_{seg}", q, "LW-ASA", "print")
+            xsv, ys = self.servo_w
+            z_low = self._z_lower(0.43)
+            cov = box(xsv, xsv + 24, ys - 15, ys + 21, z_low - 1.3, z_low - .1).cut(
+                box(xsv + 10.5, xsv + 25, ys + 8.6, ys + 14.4, z_low - 3, z_low + 3))
+            self.add(f"servo_cover_{nm}", cov if sg > 0 else cov.mirror("XZ"), "PETG", "print")
+            for dy in (-12, 17.8):
+                self.fix("J24 servo cover", "M2", 6, (xsv + 12, sg * (ys + dy), z_low - .1), (0, 0, -1),
+                         [f"servo_cover_{nm}"], "insert", f"wing_{nm}_outer", grip=1.3, light=True)
+            def sgn(y0, y1):
+                return (y0, y1) if sg > 0 else (-y1, -y0)
+            # nose bevelled 25 deg either side of the hinge axis: free to +/-20 deg
+            zh = self._z_hinge()
+            t25 = math.tan(math.radians(25))
+            wedge = (cq.Workplane("XZ", origin=(0, yt, 0))
+                     .polyline([(-(xh + .4), zh), (-(xh + .4 + 20 * t25), zh - 20), (-(self.x_le + ch + 1), zh - 20),
+                                (-(self.x_le + ch + 1), zh + 20), (-(xh + .4 + 20 * t25), zh + 20)])
+                     .close().extrude(yt - ya))
+            ail = self._prism(outer, ya, yt).intersect(wedge)
+            yr = ys + 11.5                              # push-rod plane
+            put = lambda wp: wp if sg > 0 else wp.mirror("XZ")  # noqa: E731
+            horn = box(xh + 2.5, xh + 10, yr - 2.4, yr - .9, zh - 1, zh + 5).union(
+                box(xh - 2.0, xh + 5, yr - 2.4, yr - .9, zh + 4.2, zh + 11.5)).cut(
+                cyl((xh, yr - 3, zh + 9.0), (0, 1, 0), 3, 1.6))
+            ail = ail.cut(horn)
+            for k, yh in enumerate(self._hinge_y(ya, yt), 1):
+                ail = ail.cut(cyl((xh - .5, yh, zh), (1, 0, 0), 9.0, 2.6)).cut(
+                    cyl((xh, yh - 2.7, zh), (0, 1, 0), 5.4, 4.0))
+                hw = cyl((xh - 12, yh, zh), (1, 0, 0), 10.2, 2.5).union(
+                    cyl((xh, yh - 2.4, zh), (0, 1, 0), 1.5, 3.4)).union(cyl((xh, yh + .9, zh), (0, 1, 0), 1.5, 3.4)).union(
+                    box(xh - 2.0, xh, yh - 2.4, yh - .9, zh - 1.2, zh + 1.2)).union(
+                    box(xh - 2.0, xh, yh + .9, yh + 2.4, zh - 1.2, zh + 1.2)).union(
+                    box(xh - 2.2, xh - 1.75, yh - 2.4, yh + 2.4, zh - 1.2, zh + 1.2)).cut(
+                    cyl((xh, yh - 3, zh), (0, 1, 0), 6, 1.0))
+                ha = cyl((xh + 1.8, yh, zh), (1, 0, 0), 6.4, 2.5).union(
+                    box(xh, xh + 2.2, yh - .8, yh + .8, zh - 1.2, zh + 1.2)).union(
+                    cyl((xh, yh - .8, zh), (0, 1, 0), 1.6, 3.2)).cut(cyl((xh, yh - 3, zh), (0, 1, 0), 6, 1.0))
+                self.add(f"hinge_wing_{nm}{k}", put(hw), "COTS", "cots", mass=0.15, note="nylon pin hinge 2.5 mm stem, fixed half")
+                self.add(f"hinge_aileron_{nm}{k}", put(ha), "COTS", "cots", mass=0.10, note="nylon pin hinge 2.5 mm stem, moving half")
+                self.add(f"hinge_pin_{nm}{k}", put(cyl((xh, yh - 2.4, zh), (0, 1, 0), 4.8, 1.0)), "STEEL", "cots",
+                         mass=0.03, note="1 mm hinge pin, supplied with hinge")
+            self.add(f"aileron_{nm}", put(ail), "LW-ASA", "print")
+            self.add(f"aileron_horn_{nm}", put(horn), "COTS", "cots", mass=0.5, note="glass-epoxy horn 1.5 mm, glued slot")
+            xa, za = xsv + 18.0, zs + 1.1               # servo output axis
+            arm = cyl((xa, ys + 8.7, za), (0, 1, 0), 1.8, 7).union(
+                box(xa - 1.8, xa + 1.8, ys + 8.7, ys + 10.5, za + 2, za + 14)).cut(
+                cyl((xa, ys + 8, zh + 9.0), (0, 1, 0), 4, 1.6))
+            self.add(f"servo_arm_aileron_{nm}", put(arm), "COTS", "cots", mass=0.8, note="KST 15T arm, 12 mm")
+            rod = cyl((xa, yr, zh + 9.0), (1, 0, 0), xh - xa, 1.5)
+            self.add(f"aileron_pushrod_{nm}", put(rod), "STEEL", "cots", mass=1.1, note="1.5 mm wire, clevis one end")
+            self.ail_kin = dict(xh=xh, zh=zh, xa=xa, za=za, arm=zh + 9.0 - za, horn=9.0)
+            ya0, ya1 = sgn(self.servo_w[1] - sv["dims"][2] / 2, self.servo_w[1] + sv["dims"][2] / 2)
+            self.add(f"servo_aileron_{nm}", box(xsv + .25, xsv + 23.75, ya0, ya1, zs - 2.9, zs + 5.1),
+                     "COTS", "cots", mass=sv["mass"], note=sv["pn"])
+            y0, y1 = sgn(yj - 20, yj + 20)
+            self.add(f"wing_joint_rod_{nm}", cyl((xp, y0, zp), (0, 1, 0), 40, 4), "CFRP", "cut")
+            side = nm
+            self.fix("J12 wing retention", "M3", 25, (self.x_tab, sg * self.c["frame"]["y_lon"], -4),
+                     (0, 0, 1), [f"longeron_{side}", f"wing_{nm}_inner"], "nut", grip=17)
+        ye = w["y_spar_end"]
+        self.add("spar", cyl((xs, -ye, zs), (0, 1, 0), 2 * ye, 8, 6), "CFRP", "cut")
+        self.add("wing_pin", cyl((xp, -90, zp), (0, 1, 0), 180, 4), "CFRP", "cut")
+
+        # saddles hang under the longerons and carry spar and pin
+        yl = self.c["frame"]["y_lon"]
+        self.cut("shell_lower_aft", cyl((xs, -60, zs), (0, 1, 0), 120, 9.0))
+        self.cut("shell_lower_aft", cyl((xp, -60, zp), (0, 1, 0), 120, 5.0))
+        for sg, nm in ((1, "R"), (-1, "L")):
+            self.cut("shell_lower_aft", box(self.x_tab - 6.5, self.x_tab + 6.5, sg * 39, sg * 60, 4.05, 13.5))
+            for tag, x, z, d, hw, zb in (("spar", xs, zs, 8, 17.0, 16.0), ("pin", xp, zp, 4, 12.5, 14.5)):
+                blk = (box(x - hw, x + hw, sg * (yl - 5), sg * 60, 4, zb)
+                       .intersect(H.body(200, 399, -self.c["hull"]["t_skin"] - .3))
+                       .cut(cyl((x, -60, z), (0, 1, 0), 120, d + 2 * FIT)))
+                self.add(f"saddle_{tag}_{nm}", blk, "PETG", "print", 1.0)
+                off = hw - 5.0
+                for dx in (-off, off):
+                    self.fix("J13 spar saddle" if tag == "spar" else "J14 pin saddle", "M3",
+                             25, (x + dx, sg * yl, -4), (0, 0, 1),
+                             [f"longeron_{nm}", f"saddle_{tag}_{nm}"], "nut", grip=4 + zb)
+
+    # -------------------------------------------------------------- tail
+    def _tail(self):
+        h, q, H, c = self.c["hull"], self.c["tail"], self.hull, self.c["cots"]
+        f = self.c["frame"]
+        # -- tailcone, one print, tongues onto the longerons
+        tc = H.body(h["x_tail"] + .2, h["L"]).cut(H.body(h["x_tail"] - 1, h["L"] + 1, -h["t_tail"]))
+        lip = (H.body(h["x_tail"] - 6, h["x_tail"] + 8, -h["t_skin"] - .15)
+               .cut(H.body(h["x_tail"] - 7, h["x_tail"] + 9, -h["t_skin"] - 1.8)))
+        lip = lip.cut(box(390, 412, -60, 60, -4.6, 5.4))
+        tc = tc.union(lip)
+        yi = f["y_lon"] - f["side"] / 2
+        for sg in (-1, 1):
+            tongue = box(388, 430, sg * (yi - 5), sg * yi, -9, 3.9)
+            web = box(424.3, 430, sg * (yi - 5), sg * 60, -9, 3.9).intersect(H.body(400, 440, -0.8))
+            pad = box(405, 417, sg * (yi + 8.05), sg * 60, -4, 4).intersect(H.body(401, 440, -0.6))
+            tc = tc.union(tongue).union(web).union(pad)
+            side = "L" if sg < 0 else "R"
+            self.fix("J04 tailcone-longeron", "M3", 20, (411.0, sg * (yi + 9.5), 0), (0, -sg, 0),
+                     ["tailcone", f"longeron_{side}"], "nut", grip=14.5)
+        tc = tc.union(cyl(polar(392.5, 45, 180), radial(180), 6.0, 8))      # lid aft screw boss
+        self.fix("J06 lid-longeron", "M3", 8, polar(392.5, H.R, 180), radial(0),
+                 ["lid_aft"], "insert", "tailcone", grip=1.3, light=True)
+        # strut bosses (through-tubes at 45/135 deg) and motor-plate ring
+        x_a, x_b = q["x_strut"]
+        for x, az in zip(q["x_strut"], DIAG):
+            for s in (0, 180):
+                u = radial(az + s)
+                tc = tc.union(cyl(polar(x, 28, az + s), u, H.r(x) - .8 - 28, 15)
+                              .intersect(H.body(480, 555, -.8)))
+        ring = revolve([(q["x_plate"] - 8, 39.4), (q["x_plate"], 30.0), (q["x_plate"], 43),
+                        (q["x_plate"] - 8, 43)]).intersect(H.body(500, 556, -.8))
+        tc = tc.union(ring)
+        for az in (0, 90, 180, 270):
+            tc = tc.union(cyl(polar(q["x_plate"] - 9, q["r_plate_bolt"], az), (1, 0, 0), 9, 10)
+                          .intersect(H.body(500, 556, -.8)))
+            tc = tc.cut(box(446, 476, -5, 5, 30, 60).rotate((0, 0, 0), (1, 0, 0), az))  # cooling inlets
+        for x, az in zip(q["x_strut"], DIAG):
+            tc = tc.cut(cyl(polar(x, 60, az + 180), radial(az), 120, q["d_strut"][0] + 2 * FIT))
+        self.add("tailcone", tc, "PETG", "print", 0.88)
+        for i, (x, az) in enumerate(zip(q["x_strut"], DIAG), 1):
+            self.add(f"strut_tube_{i}", cyl(polar(x, q["L_strut"] / 2, az + 180), radial(az),
+                                            q["L_strut"], *q["d_strut"]), "CFRP", "cut")
+
+        # -- motor plate, motor, prop
+        xp, tp = q["x_plate"], q["t_plate"]
+        pl = cyl((xp, 0, 0), (1, 0, 0), tp, q["d_plate"], 9)
+        for az in (45, 135, 225, 315):
+            pl = pl.cut(cyl(polar(xp - 1, 25.0, az), (1, 0, 0), 5, 19))
+        self.add("motor_plate", pl, "AL6061", "cut")
+        m = c["motor"]
+        xm = xp + tp
+        mot = (cyl((xm, 0, 0), (1, 0, 0), 5, 27).union(
+               cyl((xm + 5, 0, 0), (1, 0, 0), m["L_body"] - 5, m["d"])).union(
+               cyl((xm + m["L_body"], 0, 0), (1, 0, 0), m["L_shaft"], m["d_shaft"])))
+        self.add("motor", mot, "COTS", "cots", mass=m["mass"], note=m["pn"])
+        xh = xm + m["L_body"]
+        self.x_prop = xh + c["prop"]["t_hub"] / 2
+        self.add("propeller", self._prop(xh), "COTS", "cots", mass=c["prop"]["mass"], note=c["prop"]["pn"])
+        self.add("prop_washer", cyl((xh + 7.5, 0, 0), (1, 0, 0), 1.0, 12, 5.2), "STEEL", "fastener",
+                 note="M5 washer DIN 125 A2")
+        self.add("prop_nut", self._hex((xh + 8.5, 0, 0), (1, 0, 0), 8, 5, 5.0), "STEEL", "fastener",
+                 note="M5 nyloc DIN 985 A2")
+        for az in (0, 90, 180, 270):
+            self.fix("J15 motor-plate", "M3", 8, polar(xp - .5, m["pcd"] / 2, az), (1, 0, 0),
+                     ["motor_plate"], "tapped", "motor", grip=tp + .5, std="ISO 4762 12.9")
+            self.fix("J16 plate-tailcone", "M3", 10, polar(xp + tp, q["r_plate_bolt"], az), (-1, 0, 0),
+                     ["motor_plate"], "insert", "tailcone", grip=tp)
+
+        # -- duct with four integral pods
+        a, b = q["x_duct"]
+        ri, td = q["r_duct_in"], q["t_duct"]
+        ro = ri + td
+        lipR = 3.0
+        lipp = [(a + lipR - lipR * math.cos(math.radians(t_)),
+                 ri + lipR + lipR * math.sin(math.radians(t_)) * -1) for t_ in range(0, 91, 15)]
+        lipo = [(a + lipR - lipR * math.cos(math.radians(t_)),
+                 ri + lipR + lipR * math.sin(math.radians(t_))) for t_ in range(0, 91, 15)]
+        duct = revolve(lipp + [(b, ri), (b, ro + .8), (b - 5, ro + .8), (b - 6, ro), (a + 8, ro)]
+                       + lipo[::-1][:-1])
+        LR, LS = q["leg_root"], q["leg_foot"]
+        ll = math.hypot(LS[0] - LR[0], LS[1] - LR[1])
+        self.leg_len = ll
+        ur, us = (LS[0] - LR[0]) / ll, (LS[1] - LR[1]) / ll
+        bore_all = cyl((a - 5, 0, 0), (1, 0, 0), b - a + 60, 2 * ri)
+        for i, az0 in enumerate((45, 135, 225, 315)):
+            x_st = q["x_strut"][i % 2]
+            x_sa = q["x_stator"][i % 2]
+            # deep block at the strut takes the leg moment; slim rail runs to the stator
+            pod = (box(a + 1.5, b, -7, 7, ri + .3, 113.5)
+                   .union(box(x_st - 8, LR[1] + 12, -9, 9, ri + .3, 127)))
+            # sloping leg socket
+            axis = (us, 0.0, ur)
+            back = -6.0
+            p0 = (LR[1] + back * us, 0.0, LR[0] + back * ur)
+            sock = cyl(p0, axis, 34, 14)
+            pod = pod.union(sock)
+            pod = pod.cut(box(LR[1] + 16, b - 19, -4.6, 4.6, ri + 2.2, 111.5))       # lightening core
+            pod = pod.cut(cyl((LR[1], 0, LR[0]), axis, 40, 8 + 2 * FIT))
+            pod = pod.cut(cyl((x_st, 0, ri - 2), (0, 0, 1), 30, q["d_strut"][0] + 2 * FIT))
+            pod = pod.cut(cyl((x_sa, 0, ri - 2), (0, 0, 1), 14, q["d_stator"][0] + 2 * FIT))
+            pod = pod.cut(box(x_st - 9, x_st, -.6, .6, 109, 130))                   # clamp slit
+            duct = duct.union(rot(pod, az0))
+            duct = duct.cut(rot(cyl((x_st, 0, ri - 4), (0, 0, 1), 12, q["d_strut"][0] + 2 * FIT), az0))
+            duct = duct.cut(rot(cyl((x_sa, 0, ri - 4), (0, 0, 1), 12.6, q["d_stator"][0] + 2 * FIT), az0))
+            # leg tube, foot
+            leg = cyl((LR[1] + .5 * us, 0, LR[0] + .5 * ur), axis, ll, 8, 6)
+            self.add(f"leg_tube_{i+1}", rot(leg, az0), "CFRP", "cut")
+            foot = cyl((LS[1] - 12 * us, 0, LS[0] - 12 * ur), axis, 15, 12).cut(
+                cyl((LS[1] - 13 * us, 0, LS[0] - 13 * ur), axis, 13.6, 8.0))
+            self.add(f"foot_{i+1}", rot(foot, az0), "COTS", "cots", mass=2.0,
+                     note="8 mm rubber tube cap")
+            tang = radial(az0 + 90)
+            def hd(st, r, off):
+                return tuple(m_ + off * t_ for m_, t_ in zip(polar(st, r, az0), tang))
+            neg = tuple(-t_ for t_ in tang)
+            self.fix("J17 strut clamp", "M3", 25, hd(x_st - 6.75, 121, 9), neg, ["duct"], "nut", grip=18, light=True)
+            lx = (LR[1] + 6 * us, LR[0] + 6 * ur)
+            self.fix("J18 leg pin", "M3", 25, hd(lx[0], lx[1], 9), neg,
+                     ["duct", f"leg_tube_{i+1}"], "nut", grip=18)
+            if i < 2:      # far ends stay unpinned: servo wires leave through them
+                self.fix("J19 stator pin", "M2", 20, hd(x_sa, 108.8, 7), neg,
+                         ["duct", f"stator_tube_{i % 2 + 1}"], "nut", grip=14)
+        self.add("duct", duct.cut(bore_all.intersect(cyl((a + 3, 0, 0), (1, 0, 0), b, 2 * ri))),
+                 "PETG", "print", 0.56, note="1 mm skin solid, pods 3 walls + 25 % gyroid")
+        for i, (x, az) in enumerate(zip(q["x_stator"], DIAG), 1):
+            self.add(f"stator_tube_{i}", cyl(polar(x, q["L_stator"] / 2, az + 180), radial(az),
+                                             q["L_stator"], *q["d_stator"]), "CFRP", "cut")
+        self._centerbody()
+
+    def _hex(self, p, d, af, h, bore):
+        n = _v(d)
+        pl = cq.Plane(origin=_v(p), normal=n)
+        return cq.Workplane(pl).polygon(6, af / math.cos(math.pi / 6)).circle(bore / 2).extrude(h)
+
+    def blade_station(self, r: float) -> Tuple[float, float, float]:
+        """(chord mm, pitch angle rad, t/c) of the propeller blade at radius r."""
+        p = self.c["cots"]["prop"]
+        rr, cc, tt = zip(*p["planform"])
+        r_ = min(max(r, rr[0]), rr[-1])
+        beta = min(math.atan2(p["pitch"], 2 * math.pi * r), math.radians(p["beta_max_deg"]))
+        return float(PchipInterpolator(rr, cc)(r_)), beta, float(PchipInterpolator(rr, tt)(r_))
+
+    def _prop(self, x0):
+        """Three Clark Y blades on the vendor hub, for rotation about +x (ADR-0017).
+
+        On the +z blade the leading edge moves toward -y and points forward (+x), so
+        x = -u sin(b) + v cos(b), y = u cos(b) + v sin(b).  cad/prop_rotor.py uses the
+        opposite sign of u sin(b), which is the other hand (ADR-0022).
+        """
+        p = self.c["cots"]["prop"]
+        sec = ClarkYSection.from_dat(CLARK_Y)
+        xm = x0 + p["t_hub"] / 2
+        R = p["d"] / 2
+        rs = [5.0, 10, 16, 22, 29, 36, 44, 54, 64, 74, 83, 90, 95, 98.5, 100.6, R]
+        wires = []
+        for r in rs:
+            ch, be, tc = self.blade_station(r)
+            sb, cb = math.sin(be), math.cos(be)
+            pts = []
+            for xc, yc in clark_y_points(sec, tc, n=N_SEC):
+                u, v = (xc - 0.5) * ch, (yc - 0.035) * ch
+                pts.append((-u * sb + v * cb - xm, u * cb + v * sb))
+            up, lo = pts[:N_SEC], [pts[N_SEC - 1]] + pts[N_SEC:] + [pts[0]]
+            wires.append(cq.Workplane("XY", origin=(0, 0, r)).moveTo(*up[0]).spline(up[1:], includeCurrent=True)
+                         .spline(lo[1:], includeCurrent=True).close().wires().val())
+        blade = cq.Workplane(obj=cq.Solid.makeLoft(wires, False))
+        hub = (cyl((x0, 0, 0), (1, 0, 0), p["t_hub"], p["d_hub"]).edges("%CIRCLE").chamfer(0.5))
+        keep_out = (cyl((x0 - 20, 0, 0), (1, 0, 0), 20, 34)
+                    .union(cyl((x0 + p["t_hub"], 0, 0), (1, 0, 0), 20, 13)))
+        for k in range(3):
+            hub = hub.union(rot(blade, 120 * k + 60).cut(keep_out))
+        return hub.cut(cyl((x0 - 1, 0, 0), (1, 0, 0), 30, 5.0))
+
+    def _centerbody(self):
+        q, c = self.c["tail"], self.c["cots"]
+        a, b = q["x_cb"]
+        R, t = self.c["hull"]["r_end"], q["t_cb"]
+        cb = revolve([(a, 13), (a, R - 3), (a + 3, R), (b, R), (b, R - t), (a + 4.2, R - t),
+                      (a + 2, R - 4.5), (a + 2, 13)])
+        # stator bosses
+        for x, az in zip(q["x_stator"], DIAG):
+            for s in (0, 180):
+                cb = cb.union(cyl(polar(x, 24, az + s), radial(az + s), R - 24.8, 15))
+        # vane bearing webs: two 8x4 mm pockets for F693ZZ either side of the lever
+        xv = q["x_vane_hinge"]
+        for az in VANE_AZ.values():
+            blk = (box(xv - 7, xv + 7, -7, 7, 19.0, 24.5)
+                   .union(box(xv - 7, xv + 7, -7, 7, 34.0, R - .4))
+                   .union(box(xv - 7, xv + 7, 5.6, 7.4, 19.0, R - .8)))
+            sx0, sx1 = q["x_servo"]
+            rt, W = q["r_servo_top"], c["servo"]["dims"][1]
+            cradle = (box(sx0 - .1 - 1.6, sx1 + .1 + 1.6, -W / 2 - 1.8, W / 2 + 1.8, rt - 13, rt - 3.5)
+                      .cut(box(sx0 - .1, sx1 + .1, -W / 2 - .15, W / 2 + .15, 0, 40)))
+            # cradle feet to the front wall
+            cradle = cradle.union(box(a + .5, sx0 - .1, -W / 2 - 1.8, W / 2 + 1.8, 13.2, rt - 3.5))
+            # side ears carry the servo strap screws
+            for sg in (-1, 1):
+                cradle = cradle.union(box(588, 596, sg * (W / 2 + .15), sg * (W / 2 + 6.3), rt - 11.5, rt - 3.5))
+            tie = box(sx1 + .1, xv - 6, -W / 2 - 1.8, W / 2 + 1.8, 19.0, 24.5)
+            cb = cb.union(rot(cradle.union(blk).union(tie), az))
+        # clear bores through everything
+        for x, az in zip(q["x_stator"], DIAG):
+            cb = cb.cut(cyl(polar(x, 60, az + 180), radial(az), 120, q["d_stator"][0] + 2 * FIT))
+            self.fix("J20 centerbody-stator", "M2", 20,
+                     tuple(m_ + 7.5 * n_ for m_, n_ in zip(polar(x, 31, az), (1, 0, 0))),
+                     (-1, 0, 0), ["centerbody", "stator_tube_%d" % (1 if az == DIAG[0] else 2)],
+                     "nut", grip=15)
+        for az in VANE_AZ.values():
+            cb = cb.cut(rot(cyl((xv, 0, 18), (0, 0, 1), 30, 6.0), az))
+            cb = cb.cut(rot(cyl((xv, 0, 20.5), (0, 0, 1), 4.01, 8.05), az))
+            cb = cb.cut(rot(cyl((xv, 0, 34.0), (0, 0, 1), 4.01, 8.05), az))
+        # cone screw bosses at 45 deg
+        for az in (45, 135, 225, 315):
+            cb = cb.union(cyl(polar(b - 9, 34.2, az), (1, 0, 0), 9, 11.0)
+                          .intersect(cyl((a, 0, 0), (1, 0, 0), b - a, 2 * R - .8)))
+            self.fix("J21 cone-centerbody", "M3", 10, polar(b + 2.5, 34.2, az), (-1, 0, 0),
+                     ["tail_fairing"], "insert", "centerbody", grip=2.5, light=True)
+        self.add("centerbody", cb, "PETG", "print", 0.80)
+        Lc = q["L_cone"]
+        cone = revolve([(b + .1, R), (b + 2.5, R), (b + Lc, 14), (b + Lc, 5), (b + Lc - 1.2, 5),
+                        (b + Lc - 1.2, 12.6), (b + 3.4, R - 2.2), (b + 2.5, R - 2.2), (b + 2.5, 28), (b + .1, 28)])
+        for az in (45, 135, 225, 315):
+            cone = cone.cut(cyl(polar(b + 2.5, 34.2, az), (1, 0, 0), 20, 6.4))
+        self.add("tail_fairing", cone, "PETG", "print")
+
+        sv = c["servo"]
+        ch, tv = q["vane_chord"], q["vane_t"]
+        for nm, az in VANE_AZ.items():
+            sx0, sx1 = q["x_servo"]
+            rt = q["r_servo_top"]
+            W = sv["dims"][1]
+            body = box(sx0, sx1, -W / 2, W / 2, rt - sv["dims"][2], rt)
+            xsft = sx1 - 5.5
+            body = body.union(cyl((xsft, 0, rt), (0, 0, 1), 3.6, 4))
+            self.add(f"servo_vane_{nm}", rot(body, az), "COTS", "cots", mass=sv["mass"], note=sv["pn"])
+            strap = (box(588, 596, -W / 2 - 6.3, W / 2 + 6.3, rt + .05, rt + 1.55)
+                     .union(box(588, 596, W / 2 + .3, W / 2 + 6.3, rt - 3.4, rt + .1))
+                     .union(box(588, 596, -W / 2 - 6.3, -W / 2 - .3, rt - 3.4, rt + .1)))
+            self.add(f"servo_strap_{nm}", rot(strap, az), "PETG", "print")
+            u = radial(az)
+            tg = radial(az + 90)
+            for sg in (-1, 1):
+                p = tuple(m_ + sg * (W / 2 + 3.3) * t_ for m_, t_ in zip(polar(592, rt + 1.55, az), tg))
+                self.fix("J22 servo strap", "M2", 10, p, tuple(-x for x in u),
+                         [f"servo_strap_{nm}"], "insert", "centerbody", grip=5.05)
+            # horn, lever, pushrod
+            horn = cyl((xsft, 0, rt + 1.7), (0, 0, 1), 1.8, 7, 4.0).union(
+                box(xsft - 1.8, xsft + 1.8, -12, -3.2, rt + 1.7, rt + 3.5)).cut(
+                cyl((xsft, -10, rt + 1), (0, 0, 1), 4, 1.6))
+            self.add(f"servo_horn_{nm}", rot(horn, az), "AL6061", "cots", mass=0.8, note="KST 15T arm, 10 mm")
+            # long lever hub fills the space between the bearings (0.2 shim each side), so it
+            # locates the shaft both ways and has room for an M3 set screw on the shaft flat
+            lever = cyl((xv, 0, 24.7), (0, 0, 1), 9.1, 9, 3.0).union(
+                box(xv - 1.8, xv + 1.8, -12, -3.6, rt + 1.7, rt + 3.5))
+            lever = lever.cut(cyl((xv, 1.2, 28.0), (0, 1, 0), 4, 3.0)).cut(
+                cyl((xv, -10, rt + 1), (0, 0, 1), 4, 1.6))
+            self.add(f"vane_lever_{nm}", rot(lever, az), "AL6061", "cut", note="turned hub, 10 mm arm")
+            self.add(f"J26_{nm}1_setscrew", rot(cyl((xv, 1.2, 28.0), (0, 1, 0), 3, 3.0), az), "STEEL",
+                     "fastener", note="M3x3 set screw DIN 913 A2")
+            rod = cyl((xsft, -10, rt + 4.4), (1, 0, 0), xv - xsft, 1.5)
+            self.add(f"vane_pushrod_{nm}", rot(rod, az), "STEEL", "cots", mass=0.8,
+                     note="1.5 mm wire, Z-bend + M2 keeper")
+            for k, r0 in ((1, 20.5), (2, 34.0)):
+                self.add(f"bearing_{nm}{k}", rot(cyl((xv, 0, r0), (0, 0, 1), 4, 8, 3.0), az),
+                         "STEEL", "cots", mass=0.6, note="693ZZ 3x8x4")
+            sh = cyl((xv, 0, 19.2), (0, 0, 1), 34.8, 3)
+            sh = sh.cut(box(xv - 2, xv + 2, 1.2, 2, 25.5, 30.5))
+            for sg in (-1, 1):
+                sh = sh.cut(box(xv - 2, xv + 2, sg * 1.2, sg * 2, R + 1.5, R + 5.5))
+            self.add(f"vane_shaft_{nm}", rot(sh, az), "STEEL", "cut", note="3 mm h6 ground pin, three flats")
+            x0, x1 = xv - .25 * ch, xv + .75 * ch
+            rr = R + 1.0
+            vane = box(x0, x1, -tv / 2, tv / 2, rr + 5.5, q["vane_tip_r"]).cut(
+                cyl((xv, 0, rr + 4), (0, 0, 1), 10.5, 7.0))
+            root = (box(x0, x1 - 2, -5, 5, rr, rr + 5)
+                    .union(cyl((xv, 0, rr), (0, 0, 1), 12.9, 6.9))
+                    .union(box(xv + 3, x1 - 2, tv / 2 + .05, 5, rr + 4.5, rr + 13.5))
+                    .union(box(xv + 3, x1 - 2, -5, -tv / 2 - .05, rr + 4.5, rr + 13.5))
+                    .cut(cyl((xv, 0, rr - 1), (0, 0, 1), 20, 3.02)))
+            for k, sg in ((2, -1), (3, 1)):
+                root = root.cut(cyl((xv, sg * 1.2, rr + 2.5), (0, sg, 0), 5, 3.0))
+                self.add(f"J26_{nm}{k}_setscrew", rot(cyl((xv, sg * 1.2, rr + 2.5), (0, sg, 0), 3, 3.0), az),
+                         "STEEL", "fastener", note="M3x3 set screw DIN 913 A2")
+            self.add(f"vane_{nm}", rot(vane, az), "CFRP", "cut", note="2 mm CFRP sheet")
+            self.add(f"vane_root_{nm}", rot(root, az), "AL6061", "cut", note="CNC, slit root clamp")
+            for dx in (6.0, 11.0):
+                p = tuple(m_ + 5 * t_ for m_, t_ in zip(polar(xv + dx, rr + 9.5, az), tg))
+                self.fix("J23 vane root", "M2", 14, p, tuple(-x for x in tg),
+                         [f"vane_{nm}", f"vane_root_{nm}"], "nut", grip=10)
+
+    # ---------------------------------------------------- fasteners -> holes
+    def _apply_fasteners(self):
+        S = self.c["fasteners"]
+        cnt: Dict[str, int] = {}
+        for f in self.fasteners:
+            s = S[f.size]
+            n = math.sqrt(sum(x * x for x in f.d))
+            d = tuple(x / n for x in f.d)
+            def at(k):
+                return tuple(p + k * u for p, u in zip(f.p, d))
+            k = cnt[f.joint] = cnt.get(f.joint, 0) + 1
+            jid = f.joint.split()[0]
+            tool = cyl(at(-0.5), d, f.L + 1.5, s["clear"])
+            head_env = cyl(at(-s["head_h"] - 3), d, s["head_h"] + 3, s["head_d"] + .8)
+            for nm in f.clear:
+                pt = self.parts[nm]
+                try:
+                    pt.solid = pt.solid.cut(tool)
+                except ValueError as e:
+                    raise ValueError(f"{f.joint}: hole in {nm} failed at {f.p}") from e
+                if pt.kind == "print":
+                    pt.solid = pt.solid.cut(head_env)
+                pt.holes.append(dict(joint=f.joint, dia=s["clear"], p=f.p, d=d, type="clear"))
+            body = cyl(f.p, d, f.L, s["d"]).union(cyl(at(-s["head_h"]), d, s["head_h"], s["head_d"]))
+            mat = "AL6061" if f.light else "STEEL"
+            std = "ISO 7380-1 Al 7075" if f.light else f.std
+            self.add(f"{jid}_{k}_screw", body, mat, "fastener", note=f"{f.size}x{f.L:g} {std}")
+            if f.anchor == "nut":
+                nut = self._hex(at(f.grip), d, s["nut_af"], s["nut_h"], s["d"])
+                env = cyl(at(f.grip), d, s["nut_h"] + 1, s["nut_af"] / math.cos(math.pi / 6) + .5)
+                for nm in f.clear:
+                    if self.parts[nm].kind == "print":
+                        self.parts[nm].solid = self.parts[nm].solid.cut(env)
+                self.add(f"{jid}_{k}_nut", nut, mat, "fastener",
+                         note=f"{f.size} nyloc DIN 985 {'Al' if f.light else 'A2'}")
+            elif f.anchor == "insert":
+                L = s["ins_L"]
+                pt = self.parts[f.into]
+                pt.solid = pt.solid.cut(cyl(at(f.grip), d, max(L, f.L - f.grip) + 1.0, s["clear"]))
+                pt.solid = pt.solid.cut(cyl(at(f.grip), d, L, s["ins_d"]))
+                pt.holes.append(dict(joint=f.joint, dia=s["ins_d"] - .5, p=at(f.grip), d=d,
+                                     type=f"insert pilot x {L + 1:g} deep"))
+                self.add(f"{jid}_{k}_insert", cyl(at(f.grip), d, L, s["ins_d"], s["d"]), "STEEL",
+                         "fastener", note=f"{f.size} heat-set insert, brass, {L:g} mm")
+            elif f.anchor == "rivnut":
+                pt = self.parts[f.into]
+                pt.solid = pt.solid.cut(cyl(at(f.grip - 1), d, 2.2, 5.0))
+                pt.holes.append(dict(joint=f.joint, dia=5.0, p=at(f.grip), d=d, type="rivet nut, one wall"))
+                self.add(f"{jid}_{k}_rivnut", cyl(at(f.grip), d, 6.5, 5.0, 3.0), "AL6061", "fastener",
+                         note=f"{f.size} rivet nut, reduced head, Al")
+            else:
+                pt = self.parts[f.into]
+                pt.solid = pt.solid.cut(cyl(at(f.grip), d, f.L - f.grip + .2, s["d"]))

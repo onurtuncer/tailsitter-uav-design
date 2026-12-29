@@ -1,0 +1,94 @@
+number,item,qty,kind,spec,unit_g,total_g
+TS-P01,"Lower shell, forward",1,print,"3D print, PETG",41.63,41.6
+TS-P02,"Lower shell, aft",1,print,"3D print, PETG",42.1,42.1
+TS-P03,"Lid, forward",1,print,"3D print, PETG",38.38,38.4
+TS-P04,"Lid, aft",1,print,"3D print, PETG",41.14,41.1
+TS-P05,Longeron,2,cut,"cut stock, AL6060",23.14,46.4
+TS-P06,Crossbeam,4,cut,"cut stock, AL6060",7.07,28.3
+TS-P07,Payload bulkhead,1,print,"3D print, PETG",25.83,25.8
+TS-P08,ESC cold plate,1,cut,"cut stock, AL6061",14.81,14.8
+TS-C01,esc,1,cots,APD 80F3[X],30.0,30.0
+TS-C02,payload envelope,1,cots,EO payload envelope,500.0,500.0
+TS-P09,Payload interface plate,1,cut,"cut stock, AL6061",20.61,20.6
+TS-C03,isolator payload,4,cots,"M3 FF bobbin 8x8, 40-55 ShA",1.0,4.0
+TS-P10,Flight controller tray,1,print,"3D print, PETG",9.15,9.1
+TS-C04,flight controller,1,cots,Holybro Pixhawk 6C,59.3,59.3
+TS-C05,isolator fc,4,cots,"M3 FF bobbin 8x8, 40-55 ShA",1.0,4.0
+TS-P11,GPS bridge,1,print,"3D print, PETG",7.77,7.8
+TS-C06,gps,1,cots,Holybro M9N,32.0,32.0
+TS-P12,Avionics shelf,1,print,"3D print, PETG",10.32,10.3
+TS-P13,Battery tray,1,print,"3D print, PETG",20.25,20.3
+TS-C07,battery,1,cots,Molicel P50B 6S1P,450.0,450.0
+TS-C08,radio,1,cots,SiK 100 mW,22.0,22.0
+TS-C09,pm,1,cots,Holybro PM02,20.0,20.0
+TS-C10,rx,1,cots,ELRS receiver,5.0,5.0
+TS-C11,airspeed,1,cots,Digital airspeed + pitot,10.0,10.0
+TS-P14,"Wing panel, inner",2,print,"3D print, LW-ASA",58.27,116.5
+TS-P15,"Wing panel, outer",2,print,"3D print, LW-ASA",56.7,113.4
+TS-P16,Aileron servo cover,2,print,"3D print, PETG",1.16,2.3
+TS-C12,hinge wing,4,cots,"nylon pin hinge 2.5 mm stem, fixed half",0.15,0.6
+TS-C13,hinge aileron,4,cots,"nylon pin hinge 2.5 mm stem, moving half",0.1,0.4
+TS-C14,hinge pin,4,cots,"1 mm hinge pin, supplied with hinge",0.03,0.1
+TS-P17,Aileron,2,print,"3D print, LW-ASA",2.58,5.2
+TS-C15,aileron horn,2,cots,"glass-epoxy horn 1.5 mm, glued slot",0.5,1.0
+TS-C16,servo arm aileron,2,cots,"KST 15T arm, 12 mm",0.8,1.6
+TS-C17,aileron pushrod,2,cots,"1.5 mm wire, clevis one end",1.1,2.2
+TS-C18,servo aileron,2,cots,KST X08 V6.0,8.9,17.8
+TS-P18,Wing joint rod,2,cut,"cut stock, CFRP",0.8,1.6
+TS-P19,Wing spar,1,cut,"cut stock, CFRP",35.19,35.2
+TS-P20,Wing rear pin,1,cut,"cut stock, CFRP",3.62,3.6
+TS-P21,Spar saddle,2,print,"3D print, PETG",4.75,9.5
+TS-P22,Rear pin saddle,2,print,"3D print, PETG",3.35,6.7
+TS-P23,Tailcone,1,print,"3D print, PETG",92.8,92.8
+TS-P24,Duct strut tube,2,cut,"cut stock, CFRP",11.31,22.6
+TS-P25,Motor plate,1,cut,"cut stock, AL6061",17.66,17.7
+TS-C19,motor,1,cots,EMAX Pro 2812 1100KV,80.0,80.0
+TS-C20,propeller,1,cots,Gemfan 8060-3 (5 mm bore),11.9,11.9
+TS-P26,Leg tube,4,cut,"cut stock, CFRP",6.36,25.5
+TS-C21,foot,4,cots,8 mm rubber tube cap,2.0,8.0
+TS-P27,Duct with strut and leg blocks,1,print,"3D print, PETG",113.1,113.1
+TS-P28,Stator tube,2,cut,"cut stock, CFRP",10.2,20.4
+TS-P29,Centerbody,1,print,"3D print, PETG",46.6,46.6
+TS-P30,Tail fairing,1,print,"3D print, PETG",14.31,14.3
+TS-C22,servo vane,4,cots,KST X08 V6.0,8.9,35.6
+TS-P31,Vane servo strap,4,print,"3D print, PETG",0.67,2.7
+TS-C23,servo horn,4,cots,"KST 15T arm, 10 mm",0.8,3.2
+TS-P32,Vane lever,4,cut,"cut stock, AL6061",1.45,5.8
+TS-C24,vane pushrod,4,cots,"1.5 mm wire, Z-bend + M2 keeper",0.8,3.2
+TS-C25,bearing,8,cots,693ZZ 3x8x4,0.6,4.8
+TS-P33,Vane shaft,4,cut,"cut stock, STEEL",1.89,7.6
+TS-P34,Jet vane,4,cut,"cut stock, CFRP",3.38,13.5
+TS-P35,Vane root clamp,4,cut,"cut stock, AL6061",4.68,18.7
+TS-F01,"M2 heat-set insert, brass, 4 mm",12,fastener,"M2 heat-set insert, brass, 4 mm",0.15,1.8
+TS-F02,M2 nyloc DIN 985 A2,12,fastener,M2 nyloc DIN 985 A2,0.24,2.8
+TS-F03,M2x10 ISO 7380-1 A2,8,fastener,M2x10 ISO 7380-1 A2,0.34,2.8
+TS-F04,M2x14 ISO 7380-1 A2,8,fastener,M2x14 ISO 7380-1 A2,0.44,3.5
+TS-F05,M2x20 ISO 7380-1 A2,4,fastener,M2x20 ISO 7380-1 A2,0.59,2.4
+TS-F06,M2x6 ISO 7380-1 Al 7075,4,fastener,M2x6 ISO 7380-1 Al 7075,0.08,0.3
+TS-F07,"M3 heat-set insert, brass, 5.7 mm",15,fastener,"M3 heat-set insert, brass, 5.7 mm",0.43,6.4
+TS-F08,M3 nyloc DIN 985 A2,20,fastener,M3 nyloc DIN 985 A2,0.6,12.0
+TS-F09,M3 nyloc DIN 985 Al,28,fastener,M3 nyloc DIN 985 Al,0.21,5.8
+TS-F10,"M3 rivet nut, reduced head, Al",3,fastener,"M3 rivet nut, reduced head, Al",0.22,0.7
+TS-F11,M3x10 ISO 7380-1 A2,6,fastener,M3x10 ISO 7380-1 A2,0.89,5.3
+TS-F12,M3x10 ISO 7380-1 Al 7075,8,fastener,M3x10 ISO 7380-1 Al 7075,0.3,2.4
+TS-F13,M3x12 ISO 7380-1 Al 7075,7,fastener,M3x12 ISO 7380-1 Al 7075,0.34,2.4
+TS-F14,M3x14 ISO 7380-1 Al 7075,8,fastener,M3x14 ISO 7380-1 Al 7075,0.38,3.0
+TS-F15,M3x16 ISO 7380-1 Al 7075,4,fastener,M3x16 ISO 7380-1 Al 7075,0.42,1.7
+TS-F16,M3x20 ISO 7380-1 A2,6,fastener,M3x20 ISO 7380-1 A2,1.44,8.6
+TS-F17,M3x25 ISO 7380-1 A2,14,fastener,M3x25 ISO 7380-1 A2,1.72,24.0
+TS-F18,M3x25 ISO 7380-1 Al 7075,12,fastener,M3x25 ISO 7380-1 Al 7075,0.59,7.1
+TS-F19,M3x3 set screw DIN 913 A2,12,fastener,M3x3 set screw DIN 913 A2,0.17,2.0
+TS-F20,M3x6 ISO 7380-1 A2,4,fastener,M3x6 ISO 7380-1 A2,0.66,2.7
+TS-F21,M3x6 ISO 7380-1 Al 7075,4,fastener,M3x6 ISO 7380-1 Al 7075,0.23,0.9
+TS-F22,M3x8 ISO 4762 12.9,4,fastener,M3x8 ISO 4762 12.9,0.77,3.1
+TS-F23,M3x8 ISO 7380-1 A2,4,fastener,M3x8 ISO 7380-1 A2,0.77,3.1
+TS-F24,M3x8 ISO 7380-1 Al 7075,5,fastener,M3x8 ISO 7380-1 Al 7075,0.27,1.3
+TS-F25,M5 nyloc DIN 985 A2,1,fastener,M5 nyloc DIN 985 A2,1.4,1.4
+TS-F26,M5 washer DIN 125 A2,1,fastener,M5 washer DIN 125 A2,0.72,0.7
+TS-F27,M3 washer DIN 125 A2 (under every nut on aluminium or foam),26,hardware,M3 washer DIN 125 A2 (under every nut on aluminium or foam),0.12,3.1
+TS-F28,"Shim washer 3x5x0.2 (vane lever, both sides)",8,hardware,"Shim washer 3x5x0.2 (vane lever, both sides)",0.02,0.2
+TS-F29,Hook-and-loop strap 20 x 250 mm,2,hardware,Hook-and-loop strap 20 x 250 mm,4.0,8.0
+TS-F30,"VHB tape 25 x 25 mm (FC, GPS, avionics)",8,hardware,"VHB tape 25 x 25 mm (FC, GPS, avionics)",0.4,3.2
+TS-F31,"Threadlocker, medium (blue)",1,hardware,"Threadlocker, medium (blue)",0.0,0.0
+TS-F32,"Epoxy, 30 min",1,hardware,"Epoxy, 30 min",0.0,0.0
+TS-F33,"Thermal pad 1 mm, 58 x 25 mm (ESC)",1,hardware,"Thermal pad 1 mm, 58 x 25 mm (ESC)",3.0,3.0

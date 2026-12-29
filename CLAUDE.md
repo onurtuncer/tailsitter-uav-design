@@ -141,6 +141,17 @@ procurement. `design_summary` (NB16, last) is
 a pure reader: design point, margins table, frozen hardware, and every
 standing finding collected programmatically from the handoffs.
 
+## Detail mechanical design (ADR-0020..0022)
+
+`src/conceptual_design/detail/` is a downstream consumer: it reads
+`config/detail_design.yaml` (millimetres, unlike the other configs) and
+writes `out/detail/` and `docs/detail-design/reference.md`. Run
+`python scripts/build_detail_design.py` in a CadQuery environment after any
+change; it exits 1 on a failed check or an interference. Screws are
+declared once with `DetailModel.fix(...)`; holes, joint checks, torque table
+and BOM all derive from that list. Never edit `reference.md` by hand. CAD
+exports under `out/detail/{step,stl}` are not committed.
+
 ## Hard rules
 
 - **No magic numbers in Python.** Every physical parameter lives in

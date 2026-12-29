@@ -1,0 +1,372 @@
+"""
+detail/calcs.py -- limit loads, member checks and every bolted joint (ADR-0021).
+
+Hand-calculation methods, one row per check.  A row passes when
+    margin = allowable / (required factor x applied) - 1 >= 0.
+Units N, mm, MPa.  Moments N.mm.
+"""
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+from typing import Dict, List
+
+from .analysis import cg, inertia
+from .cad import DetailModel, box, rot
+
+
+@dataclass
+class Check:
+    group: str
+    item: str
+    case: str
+    method: str
+    applied: float
+    allow: float
+    unit: str
+    factor: float
+
+    @property
+    def margin(self) -> float:
+        return self.allow / (self.factor * self.applied) - 1.0 if self.applied > 0 else 99.0
+
+    @property
+    def ok(self) -> bool:
+        return self.margin >= 0.0
+
+
+def tube_I(od, idd):
+    return math.pi / 64 * (od ** 4 - idd ** 4)
+
+
+def propulsion(c: dict, M_kg: float) -> Dict[str, float]:
+    """Hover point from the vendor static test of the 8060 3-blade prop."""
+    L = c["loads"]
+    D = 0.2032
+    ct = [t / 1000 * L["g"] / (L["rho"] * (n / 60) ** 2 * D ** 4) for t, _, n in L["prop_test"]]
+    CT = sum(ct) / len(ct)
+    (t1, p1, _), (t2, p2) = L["prop_test"][-1], L["prop_test_max"]
+    b = math.log(p2 / p1) / math.log(t2 / t1)
+    T = M_kg * L["g"]
+    rpm = 60 * math.sqrt(T / (CT * L["rho"] * D ** 4))
+    P = p2 * (M_kg * 1000 / t2) ** b
+    P_max = L["I_batt_max"] * L["V_sag"]
+    T_max = t2 * (P_max / p2) ** (1 / b) / 1000 * L["g"]
+    rpm_max = rpm * math.sqrt(T_max / T)
+    Q_max = P_max * L["eta_esc_motor"] / (rpm_max * math.pi / 30)
+    # what the repo's frozen 465 KV motor could give, even at no load
+    rpm465 = 465 * 21.6
+    T465 = CT * L["rho"] * (rpm465 / 60) ** 2 * D ** 4
+    return dict(CT=CT, rpm_hover=rpm, P_hover=P, I_hover=P / 21.6, T_max=T_max, TW=T_max / T,
+                rpm_max=rpm_max, Q_max=Q_max * 1000, rpm465=rpm465, T465=T465, P_max=P_max,
+                tip_speed=math.pi * D * rpm_max / 60)
+
+
+def landing(m: DetailModel, M: float) -> Dict[str, float]:
+    """Elastic touchdown on `legs_active` legs: strut overhang + leg bending."""
+    c, L, q = m.c, m.c["loads"], m.c["tail"]
+    E = c["materials"]["CFRP"]["E"]
+    a = m.hull.r(q["x_strut"][0]) - 4            # mid-boss support radius
+    rp, rf = q["leg_root"][0] - 2, q["leg_foot"][0]
+    Is, Il = tube_I(*q["d_strut"]), tube_I(8, 6)
+    th = math.atan2(rf - rp, q["leg_foot"][1] - q["leg_root"][1])
+    lf = m.leg_len - 26
+    f = (((rf - a) ** 2 * a + ((rf - a) ** 3 - (rf - rp) ** 3) / 3) / (E * Is)
+         + math.sin(th) ** 2 * lf ** 3 / (3 * E * Il))
+    k = L["legs_active"] / f                     # N/mm
+    W = M * L["g"]
+    F = W + math.sqrt(W * W + k * M * L["v_sink"] ** 2 * 1000)
+    P = F / L["legs_active"]
+    return dict(k=k, F=F, P=P, n=F / W, stroke=F / k, a=a, rp=rp, rf=rf, th=th, lf=lf,
+                M_wall=P * (rf - a), M_pod=P * (rf - rp), M_leg=P * math.sin(th) * lf)
+
+
+def tipover(m: DetailModel, M, cg_st) -> Dict[str, float]:
+    L, q, w = m.c["loads"], m.c["tail"], m.c["wing"]
+    h = q["leg_foot"][1] - cg_st
+    r = q["leg_foot"][0] * math.cos(math.pi / 4)
+    S = w["chord"] * w["span"] * 1e-6
+    hw = q["leg_foot"][1] - (m.x_le + 0.5 * w["chord"])
+    V = math.sqrt(M * L["g"] * r / (0.5 * L["rho"] * L["Cd_plate"] * S * hw))
+    r0 = 0.113 * math.cos(math.pi / 4) * 1000    # former legs on the duct
+    return dict(angle=math.degrees(math.atan2(r, h)), V_tip=V, V_old=V * math.sqrt(r0 / r), h=h, r=r)
+
+
+def pod_section(m: DetailModel, st: float = 533.0):
+    """Section modulus [mm3] of one pod + tributary skin about its tangential axis."""
+    s = m.parts["duct"].solid
+    slab = box(st, st + 0.5, -9, 9, 100, 135)
+    sec = rot(s, -45).intersect(slab).val()
+    A = sec.Volume() / 0.5
+    zc = sec.Center().z
+    bb = sec.BoundingBox()
+    mm = sec.matrixOfInertia(sec)
+    I_y = (mm[1][1]) / 0.5 - A * 0.5 ** 2 / 12     # about y through the centroid
+    return A, I_y / max(bb.zmax - zc, zc - bb.zmin)
+
+
+def joint_table(m: DetailModel):
+    """Preload and tightening torque of every joint, limited by the softest part."""
+    S, mats = m.c["fasteners"], m.c["materials"]
+    rows = {}
+    for f in m.fasteners:
+        s = S[f.size]
+        names = list(f.clear)
+        plastics = [n for n in names if m.parts[n].material in ("PETG", "LW-ASA")]
+        A = math.pi / 4 * (s["head_d"] ** 2 - s["clear"] ** 2)
+        T = s["T_thru"] if f.anchor == "nut" else s["T_ins"]
+        if plastics:
+            # creep limit under head: PETG 20 MPa, foamed ASA at its bearing allowable
+            foam = any(m.parts[n].material == "LW-ASA" for n in plastics)
+            T = min(T, s["d"] * S["K_nut"] * (mats["LW-ASA"]["bearing"] if foam else 20.0) * A / 1000)
+        if f.anchor == "insert":
+            knock = 0.35 / 2 if f.into.startswith("wing") else 0.7
+            T = min(T, knock * s["F_pull"] * S["K_nut"] * s["d"] / 1000)
+        if f.anchor in ("tapped", "rivnut") and f.into.startswith("isolator"):
+            T = min(T, 0.40)
+        if f.light:
+            T = min(T, 0.45)
+        F = T * 1000 / (S["K_nut"] * s["d"])
+        r = rows.setdefault(f.joint, dict(n=0, size=f.size, L=set(), anchor=f.anchor, T=T, F=F,
+                                          sigma=F / s["As"], light=f.light, into=set(), clear=set()))
+        r["n"] += 1
+        r["T"], r["F"] = min(r["T"], T), min(r["F"], F)
+        r["sigma"] = r["F"] / s["As"]
+        r["L"].add(f.L)
+        def strip(n):
+            return n.rstrip("0123456789_").replace("_L_", "_").replace("_R_", "_").removesuffix("_L").removesuffix("_R")
+        r["clear"].update(strip(n) for n in names)
+        if f.into:
+            r["into"].add(strip(f.into))
+    return dict(sorted(rows.items()))
+
+
+def run_checks(m: DetailModel, tab) -> Dict[str, object]:
+    c = m.c
+    L, S, mat, q, w = c["loads"], c["fasteners"], c["materials"], c["tail"], c["wing"]
+    M_g, (xcg, _, _) = cg(tab)
+    M = M_g / 1000
+    W = M * L["g"]
+    U = L["sf_ult"]
+    J = U * L["sf_fitting"]
+    prop, land, tip = propulsion(c, M), landing(m, M), tipover(m, M, xcg)
+    jt = joint_table(m)
+    CF, PE, AL, LW = mat["CFRP"], mat["PETG"], mat["AL6060"], mat["LW-ASA"]
+    out: List[Check] = []
+
+    def add(*a):
+        out.append(Check(*a))
+
+    def bolt(joint, case, V=0.0, T=0.0, fac=J, bearing=(), insert=False, note=""):
+        """Combined shear + external tension on one screw, plus bearing and pull-out."""
+        r = jt[joint]
+        s = S[r["size"]]
+        Fp = (300.0 if r["light"] else S["proof"]) * s["As"]
+        eq = math.sqrt((fac * T + r["F"]) ** 2 + (fac * V / S["shear_frac"]) ** 2)
+        add("Joint", joint, case, f"screw: preload {r['F']:.0f} N + V {V:.1f} N, T {T:.1f} N per screw{note}",
+            eq, Fp, "N", 1.0)
+        for name, sig, t in bearing:
+            if V > 0:
+                add("Joint", joint, case, f"bearing in {name}, t = {t:g} mm", V / (s["d"] * t), sig, "MPa", fac)
+        if insert:
+            pull = s["F_pull"] * (0.35 if "wing" in str(r["into"]) else 1.0)
+            add("Joint", joint, case, "insert pull-out: preload + factored tension", r["F"] + fac * T, pull, "N", 1.25)
+
+    # ------------------------------------------------ members
+    n = L["n_limit"]
+    lift = n * W
+    b2, yl = w["span"] / 2, c["frame"]["y_lon"]
+    wy = lift / w["span"]                                    # N/mm, uniform (conservative outboard)
+    I8 = tube_I(8, 6)
+    M_sp = wy * (b2 - yl) ** 2 / 2
+    add("Member", "Wing spar 8x6 CFRP", "LC1 2.5 g", "bending at saddle, M = w(b/2-y)^2/2",
+        M_sp * 4 / I8, CF["s_comp"], "MPa", U)
+    defl = wy * (b2 - yl) ** 4 / (8 * CF["E"] * I8)
+    add("Member", "Wing spar 8x6 CFRP", "LC1 2.5 g", "tip deflection, spar alone, limit 12 % semi-span",
+        defl, 0.12 * b2, "mm", 1.0)
+    qd = 0.5 * L["rho"] * L["V_max"] ** 2 * 1e-6
+    T_w = abs(L["Cm0"]) * qd * w["chord"] ** 2 * (b2 - yl)
+    arm = (w["x_frac_pin"] - w["x_frac_spar"]) * w["chord"]
+    ecc = lift / 2 * (w["x_frac_spar"] - w["x_ac_frac"]) * w["chord"]
+    F_pin = (T_w + ecc) / arm
+    add("Member", "Wing skin, foamed ASA", "LC6 35 m/s", "Bredt shear flow, single cell",
+        T_w / (2 * 0.0822 * w["chord"] ** 2 * w["t_skin"]), LW["s_layer"] / 2, "MPa", U)
+    y1 = w["y_spar_end"]
+    I_sk = 2 * w["chord"] * w["t_skin"] * 7.5 ** 2
+    add("Member", "Wing skin outboard of spar", "LC1 2.5 g", "skin bending, spanwise = interlayer",
+        wy * (b2 - y1) ** 2 / 2 * 10.6 / I_sk, LW["s_layer"], "MPa", U)
+    add("Member", "Rear pin d4 CFRP", "LC1 + LC6", "bending over 8 mm saddle-to-rib gap",
+        F_pin * 8 * 2 / tube_I(4, 0), CF["s_comp"], "MPa", U)
+    add("Member", "Pin sleeve in wing root", "LC1 + LC6", "bearing over 36 mm",
+        F_pin / (4 * 36), LW["bearing"], "MPa", U)
+
+    # longerons: inertia of everything ahead of the spar, free body about the spar station
+    Mfwd = sum(v[0] / 1000 * L["g"] * n * (m.x_spar - v[1][0]) for k, v in tab.items()
+               if v[1][0] < m.x_spar and not k.startswith(("wing", "spar", "servo_a", "aileron")))
+    Il = (8 ** 4 - 6 ** 4) / 12 - 2 * 3.3 * 1.0 * 3.5 ** 2
+    add("Member", "Longerons 8x8x1, net section", "LC1 2.5 g", "two rails carry all bending, shell ignored",
+        Mfwd / 2 * 4 / Il, AL["s_y"], "MPa", U)
+
+    P = land["P"]
+    Is = tube_I(*q["d_strut"])
+    add("Member", "Strut tube 10x8 CFRP", "LC3 landing", f"bending at tailcone wall, P = {P:.0f} N per leg",
+        land["M_wall"] * q["d_strut"][0] / 2 / Is, CF["s_comp"], "MPa", U)
+    add("Member", "Leg tube 8x6 CFRP", "LC3 landing", "bending at socket mouth",
+        land["M_leg"] * 4 / I8, CF["s_comp"], "MPa", U)
+    e1 = 127 - 105.5
+    add("Member", "Pod, strut socket", "LC3 landing", "couple bearing 6M/(d L^2)",
+        6 * land["M_pod"] / (q["d_strut"][0] * e1 ** 2), PE["bearing"], "MPa", U)
+    add("Member", "Pod, leg socket", "LC3 landing", "couple bearing 6M/(d L^2), L = 26",
+        6 * land["M_leg"] / (8 * 26 ** 2), PE["bearing"], "MPa", U)
+    A_pod, Z_pod = pod_section(m)
+    add("Member", "Strut/leg block, station 533", "LC3 landing", f"bending across layers, Z = {Z_pod:.0f} mm3 (from CAD)",
+        land["M_pod"] / Z_pod, PE["s_layer"], "MPa", U)
+    add("Member", "Tailcone strut bosses", "LC3 landing", "bearing 2P over 12 mm boss",
+        P / (q["d_strut"][0] * 12), PE["bearing"], "MPa", U)
+    # tailcone shell: axial + side load at the narrowest net section (four cooling slots)
+    R, t = m.hull.r(476), c["hull"]["t_tail"]
+    A_net = (2 * math.pi * R - 4 * 10) * t
+    M_side = 0.3 * land["F"] * (q["leg_foot"][1] - 476)
+    add("Member", "Tailcone shell, net at slots", "LC3 + 30 % side", "axial + bending across layers",
+        land["F"] / A_net + M_side / (math.pi * R ** 2 * t * 0.85), PE["s_layer"], "MPa", U)
+    # motor plate, edge supported on 4 screws: treated as simply supported disc, central ring load
+    a_, b_ = q["r_plate_bolt"], c["cots"]["motor"]["pcd"] / 2
+    s_pl = 3 * prop["T_max"] / (2 * math.pi * q["t_plate"] ** 2) * (1.33 * math.log(a_ / b_) + 1)
+    add("Member", "Motor plate 2 mm 6061-T6", "LC4 max thrust", "simply supported disc, ring load, x2 for cut-outs",
+        2 * s_pl, mat["AL6061"]["s_y"], "MPa", U)
+    # vane shaft
+    qj = prop["T_max"] / (math.pi * 0.1015 ** 2)              # upper bound jet dynamic pressure
+    S_v = q["vane_chord"] * (q["vane_tip_r"] - 45.6) * 1e-6
+    F_v = 1.2 * qj * S_v
+    lev = (45.6 + q["vane_tip_r"]) / 2 - 38
+    add("Member", "Vane shaft d3 steel", "LC4 vane stalled at max thrust", f"cantilever, F = {F_v:.2f} N",
+        F_v * lev * 32 / (math.pi * 27), mat["STEEL"]["s_y"], "MPa", U)
+    add("Member", "693ZZ outer bearing", "LC4 vane stalled at max thrust", "static radial load, C0 = 190 N",
+        F_v * (lev + 17.5) / 13.5, 190.0, "N", U)
+    hm = F_v * 0.25 * q["vane_chord"]
+    add("Member", "Servo X08 at 3.8 V", "LC4 vane stalled at max thrust", "hinge moment, 1:1 linkage",
+        hm, 1400 * 9.80665e-2, "N.mm", 2.5)
+    add("Member", "Vane shaft in bearing web", "LC4", "bearing seat 8 x 4 in PETG",
+        F_v * (lev + 17.5) / 13.5 / 32, PE["bearing"], "MPa", U)
+
+    # ------------------------------------------------ joints
+    g10 = L["crash_g_aft"]
+    pl = (c["cots"]["payload_mass"] + 25) / 1000 * L["g"]
+    P_al, P_pe = AL["bearing"], PE["bearing"]
+    bolt("J01 shell-longeron", "LC5 10 g on shell mass", V=0.09 * L["g"] * g10 / 10,
+         bearing=(("PETG shell pad", P_pe, 1.5),))
+    V2 = pl * g10 / 4
+    bolt("J02 bulkhead-longeron", "LC5 10 g aft", V=V2 * 1.5, bearing=(("PETG lug", P_pe, 5), ("longeron wall", P_al, 1)))
+    bolt("J03 longeron-crossbeam", "LC5 10 g battery", V=0.48 * L["g"] * g10 / 4,
+         bearing=(("longeron wall", P_al, 2),))
+    # tail joint: axial inertia of the forward body + side moment
+    Ffwd = land["F"] * sum(v[0] for v in tab.values() if v[1][0] < 400) / M_g
+    side = 0.3 * land["F"] * (q["leg_foot"][1] - 402)
+    V4 = math.hypot(Ffwd / 4 + side / (2 * 2 * yl) , side / (2 * 18) * 0.25)
+    bolt("J04 tailcone-longeron", "LC3 + 30 % side", V=V4,
+         bearing=(("PETG tongue", P_pe, 5), ("longeron wall", P_al, 2)))
+    bolt("J05 bulkhead-belly", "LC5 10 g aft", V=V2 * 0.8, T=pl * n * 58 / 90 / 2, insert=True,
+         bearing=(("PETG shell", P_pe, 1.0),))
+    p_lid = 0.6 * qd * 107 * 260
+    bolt("J06 lid-longeron", "LC6 suction on lid", T=p_lid / 6, note=" (6 retention points)")
+    bolt("J07 cold plate", "LC5 10 g ESC", V=0.045 * L["g"] * g10 / 4, bearing=(("PETG shell", P_pe, 1.5),))
+    T8 = pl * n * 58 / (2 * 42.4)
+    bolt("J08 payload isolator", "LC1 lateral 2.5 g", V=pl * n / 4, T=T8)
+    add("Joint", "J08 payload isolator", "LC1 lateral 2.5 g", "bobbin tension, rated 25 N [E]", T8, 25.0, "N", U)
+    fcm = (c["cots"]["fc"]["mass"] + c["cots"]["gps"]["mass"] + 18) / 1000 * L["g"]
+    bolt("J09 FC isolator", "LC5 10 g", V=fcm * g10 / 4)
+    add("Joint", "J09 FC isolator", "LC5 10 g", "bobbin shear, rated 15 N [E]", fcm * g10 / 4, 15.0, "N", U)
+    bolt("J10 GPS bridge", "LC5 10 g", V=0.04 * L["g"] * g10 / 4, insert=True, bearing=(("PETG tray", P_pe, 2),))
+    bolt("J11 tray-crossbeam-shelf", "LC5 10 g battery", V=0.48 * L["g"] * g10 / 4,
+         bearing=(("PETG tray", P_pe, 2),))
+    add("Joint", "Battery aft stop", "LC5 10 g battery", "2.5 mm wall bending over 6 mm",
+        0.45 * L["g"] * g10 * 6 * 6 / (72 * 2.5 ** 2), PE["s_plane"], "MPa", J)
+    bolt("J12 wing retention", "Handling 40 N pull", V=40.0,
+         bearing=(("longeron wall", P_al, 1),))
+    add("Joint", "J12 wing retention", "Handling 40 N pull", "tab shear-out, foamed ASA",
+        40.0 / (2 * 9 * 5), LW["s_layer"], "MPa", U)
+    R_sp = lift / 2
+    bolt("J13 spar saddle", "Inverted -1.25 g", T=R_sp / 2 / 2)
+    add("Joint", "J13 spar saddle", "LC1 2.5 g", "spar bearing on saddle, 10 mm",
+        R_sp / (8 * 10), PE["bearing"], "MPa", J)
+    add("Joint", "J13 spar saddle", "Inverted -1.25 g", "3 mm strap bending between screws, 24 mm",
+        R_sp / 2 * 24 / 4 * 6 / (10 * 3.0 ** 2), PE["s_plane"], "MPa", J)
+    bolt("J14 pin saddle", "LC1 + LC6", T=F_pin / 2)
+    Qm, om = prop["Q_max"], prop["rpm_max"] * math.pi / 30
+    F_im = L["imbalance_gmm"] * 1e-6 * om ** 2
+    r15 = c["cots"]["motor"]["pcd"] / 2
+    bolt("J15 motor-plate", "LC4 torque + imbalance", V=Qm / (4 * r15) + F_im / 2, T=F_im * 25 / (2 * r15) / 2)
+    bolt("J16 plate-tailcone", "LC4 torque + imbalance", V=Qm / (4 * q["r_plate_bolt"]) + F_im / 2,
+         T=F_im * 28 / (2 * 34), insert=True)
+    # prop nut
+    s5 = S["M5"]
+    F5 = s5["T_thru"] * 1000 / (S["K_nut"] * 5)
+    add("Joint", "J25 prop nut M5", "LC4 max torque", "friction drive, 2 faces, mu 0.2, r 5; 50 % preload loss",
+        Qm, 0.5 * F5 * 0.2 * 5.0 * 2, "N.mm", U)
+    add("Joint", "J25 prop nut M5", "Assembly", "hub compression, glass-nylon",
+        F5 / (math.pi / 4 * (12 ** 2 - 5.2 ** 2)), 60.0, "MPa", 1.5)
+    bolt("J17 strut clamp", "LC3 landing", T=0.0)
+    bolt("J18 leg pin", "Handling 60 N pull", V=30.0, bearing=(("CFRP tube wall", CF["bearing"], 1),))
+    aft = sum(v[0] for k, v in tab.items() if k.startswith(("centerbody", "servo_vane", "servo_strap", "tail_fair",
+              "vane", "bearing", "stator", "J20", "J21", "J22", "J23")) or k.startswith("servo_horn")) / 1000
+    m.m_aft = aft
+    bolt("J19 stator pin", "LC3 landing", V=aft * L["g"] * land["n"] / 4, bearing=(("CFRP tube wall", CF["bearing"], 1),))
+    bolt("J20 centerbody-stator", "LC4 four vanes", V=4 * F_v / 4 + aft * L["g"] * n / 4,
+         bearing=(("PETG boss", P_pe, 5),))
+    bolt("J21 cone-centerbody", "LC5 10 g", V=0.02 * L["g"] * g10 / 4, insert=True)
+    bolt("J22 servo strap", "LC5 10 g + horn load", T=0.009 * L["g"] * g10 / 2 + hm / 10 / 2, insert=True)
+    bolt("J23 vane root", "LC4 vane stalled", V=F_v * lev / 5.0 / 2, bearing=(("vane laminate", CF["bearing"], 2),))
+    bolt("J24 servo cover", "LC5 10 g", T=0.012 * L["g"] * g10 / 2, insert=True)
+
+    # ------------------------------------------------ control surfaces
+    S_a = w["aileron_span"] * w["aileron_chord"] * 1e-6
+    q_max = 0.5 * L["rho"] * L["V_max"] ** 2
+    F_a = 1.2 * q_max * S_a
+    hm_a = F_a * 0.40 * w["aileron_chord"]
+    rod_a = hm_a / m.ail_kin["horn"]
+    add("Control", "Aileron servo X08 at 3.8 V", "LC6 fully stalled aileron", "hinge moment through 9:12 arms",
+        rod_a * m.ail_kin["arm"], 1400 * 9.80665e-2, "N.mm", 2.5)
+    add("Control", "Aileron hinge pin d1 steel", "LC6 fully stalled aileron", "double shear, 2 hinges, air + rod load",
+        (F_a + rod_a) / 2 / (2 * math.pi / 4), 0.58 * mat["STEEL"]["s_y"], "MPa", U)
+    add("Control", "Aileron hinge stem in ASA", "LC6 fully stalled aileron", "glue shear on 2.5 x 7 mm stem",
+        (F_a + rod_a) / 2 / (math.pi * 2.5 * 7), LW["s_layer"], "MPa", U)
+    E_st = mat["STEEL"]["E"]
+    I_rod = math.pi / 64 * 1.5 ** 4
+    add("Control", "Aileron push-rod d1.5", "LC6 fully stalled aileron", "Euler buckling, pinned ends",
+        rod_a, math.pi ** 2 * E_st * I_rod / (m.ail_kin["xh"] - m.ail_kin["xa"]) ** 2, "N", 2.5)
+    bolt_T = 0.6                                             # N.m, M3x3 socket set screw into aluminium
+    F_ax = bolt_T * 1000 / (0.2 * 3)
+    add("Joint", "J26 set screws M3x3", "LC4 vane stalled at max thrust", "slip torque on shaft flat, mu 0.15, r 1.2",
+        hm, F_ax * 0.15 * 1.2, "N.mm", 2.5)
+    add("Joint", "J26 set screws M3x3", "LC5 10 g along shaft", "axial slip of vane and root, mu 0.15",
+        0.013 * L["g"] * g10, F_ax * 0.15, "N", 2.5)
+    R_in = F_v * lev / 13.5
+    P_b = max(R_in, F_v * (lev + 17.5) / 13.5)
+    add("Control", "693ZZ inner bearing", "LC4 vane stalled at max thrust", "static radial load, C0 = 190 N", R_in, 190.0, "N", U)
+    add("Control", "693ZZ rating life", "LC4 held continuously", "L10 oscillating +/-20 deg at 2 Hz, C = 560 N; hours needed / available",
+        500.0, (560.0 / P_b) ** 3 * 1e6 / (2 * 3600 * 80 / 360), "h", 1.0)
+    add("Control", "Vane tip deflection", "LC4 vane stalled at max thrust", "shaft d3 cantilever from the outer bearing",
+        F_v * lev ** 2 * (lev + 13.5) / (3 * E_st * math.pi / 64 * 81), 0.5, "mm", 1.0)
+
+    # ------------------------------------------------ vibration
+    f1 = prop["rpm_hover"] / 60
+    E = CF["E"]
+    l_s = q["r_duct_in"] - (c["hull"]["r_end"] - 2)
+    k_lo, k_hi = 4 * 3 * E * tube_I(*q["d_stator"]) / l_s ** 3, 4 * 12 * E * tube_I(*q["d_stator"]) / l_s ** 3
+    f_cb = [math.sqrt(k * 1000 / aft) / (2 * math.pi) for k in (k_lo, k_hi)]
+    aft2 = sum(v[0] for v in tab.values() if v[1][0] > 545 and v[1][0] < 1000) / 1000 - 0.095
+    l_t = 105.5 - m.hull.r(q["x_strut"][0])
+    f_du = [math.sqrt(4 * a * E * Is / l_t ** 3 * 1000 / aft2) / (2 * math.pi) for a in (3, 12)]
+    m_fc = fcm / L["g"]
+    fn = 56.0
+    vib = dict(f_1rev=f1, f_1rev_max=prop["rpm_max"] / 60, f_3rev=3 * f1, f_centerbody=f_cb, f_duct=f_du,
+               k_fc=m_fc * (2 * math.pi * fn) ** 2 / 4 / 1000, k_pl=pl / L["g"] * (2 * math.pi * fn) ** 2 / 4 / 1000,
+               Tr=math.sqrt((1 + (0.2 * f1 / fn) ** 2) / ((1 - (f1 / fn) ** 2) ** 2 + (0.2 * f1 / fn) ** 2)),
+               m_aft=aft, F_imbalance=F_im)
+    I_cg = inertia(m, tab)
+    arm_v = (q["x_vane_hinge"] - xcg) / 1000
+    F10 = 5.34 * math.radians(10) * (W / (math.pi * 0.1015 ** 2)) * S_v * 1.0
+    ctl = dict(I=I_cg, arm=arm_v, ddot_pitch=math.degrees(2 * F10 * arm_v / I_cg[1]), ddot_yaw=math.degrees(2 * F10 * arm_v / I_cg[2]),
+               ddot_roll=math.degrees(4 * F10 * 0.0735 / I_cg[0]))
+    return dict(F_aileron=F_a, M=M, cg=xcg, checks=out, joints=jt, prop=prop, land=land, tip=tip, vib=vib, ctl=ctl,
+                spar_defl=defl, F_pin=F_pin, F_vane=F_v)

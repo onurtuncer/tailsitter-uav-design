@@ -1,0 +1,260 @@
+#!/usr/bin/env python3
+"""
+Build the detail mechanical design: solve the wing station, run every check,
+export CAD, BOM, drawings and docs/detail-design/reference.md.
+
+    python scripts/build_detail_design.py [--no-drawings]
+
+Needs the `cad` extra (CadQuery; Python 3.12).
+"""
+import argparse
+import csv
+import json
+import math
+import re
+import sys
+from collections import OrderedDict
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+import cadquery as cq  # noqa: E402
+
+from conceptual_design.detail.analysis import interferences, motion_clashes, part_mass, solve_wing_station  # noqa: E402
+from conceptual_design.detail.calcs import run_checks  # noqa: E402
+from conceptual_design.detail.colors import color_of  # noqa: E402
+
+REV = "A"
+TITLES = {
+    "shell_lower_fwd": "Lower shell, forward", "shell_lower_aft": "Lower shell, aft", "lid_fwd": "Lid, forward",
+    "lid_aft": "Lid, aft", "longeron": "Longeron", "crossbeam": "Crossbeam", "payload_bulkhead": "Payload bulkhead",
+    "payload_plate": "Payload interface plate", "esc_cold_plate": "ESC cold plate", "fc_tray": "Flight controller tray",
+    "gps_bridge": "GPS bridge", "avionics_shelf": "Avionics shelf", "battery_tray": "Battery tray",
+    "wing_inner": "Wing panel, inner", "wing_outer": "Wing panel, outer", "aileron": "Aileron",
+    "servo_cover": "Aileron servo cover", "wing_joint_rod": "Wing joint rod", "spar": "Wing spar",
+    "wing_pin": "Wing rear pin", "saddle_spar": "Spar saddle", "saddle_pin": "Rear pin saddle", "tailcone": "Tailcone",
+    "strut_tube": "Duct strut tube", "motor_plate": "Motor plate", "duct": "Duct with strut and leg blocks",
+    "leg_tube": "Leg tube", "stator_tube": "Stator tube", "centerbody": "Centerbody", "tail_fairing": "Tail fairing",
+    "servo_strap": "Vane servo strap", "vane_shaft": "Vane shaft", "vane": "Jet vane", "vane_root": "Vane root clamp", "vane_lever": "Vane lever",
+}
+
+
+def family(n: str) -> str:
+    n = re.sub(r"wing_[LR]_(inner|outer)", r"wing_\1", n)
+    n = re.sub(r"^(isolator_(?:fc|payload))_\d$", r"\1", n)
+    n = re.sub(r"^(hinge_(?:wing|aileron|pin))_[LR]\d$", r"\1", n)
+    n = re.sub(r"^bearing_[TBLR]\d$", "bearing", n)
+    return re.sub(r"_(L|R|T|B|\d)$", "", n)
+
+
+def notes_for(fam, part, cfg):
+    q, w, h = cfg["tail"], cfg["wing"], cfg["hull"]
+    n = []
+    leg = math.hypot(q["leg_foot"][0] - q["leg_root"][0], q["leg_foot"][1] - q["leg_root"][1])
+    stock = {"strut_tube": (*q["d_strut"], q["L_strut"]), "stator_tube": (*q["d_stator"], q["L_stator"]),
+             "leg_tube": (8, 6, leg), "spar": (8, 6, 2 * w["y_spar_end"]), "wing_pin": (4, 0, 180),
+             "wing_joint_rod": (4, 0, 40), "vane_shaft": (3, 0, 33.8)}.get(fam)
+    if stock:
+        od, bore, length = stock
+        n += [f"CUT LENGTH {length:.1f}.  Stock: OD {od:g}" + (f" x ID {bore:g}" if bore else " solid")
+              + ".  Drawn as installed, so view sizes are projections."]
+    if part.kind == "print":
+        n += [f"Printed {part.material}. Linear tolerance +/-0.2, bores for tubes +0.2/+0.1: ream after printing."]
+    if part.material == "PETG":
+        n += ["0.4 nozzle, 0.2 layers, 3 perimeters minimum in blocks, 25 % gyroid. Dry the filament."]
+    if part.material == "LW-ASA":
+        n += ["0.5 single-wall skin, foamed to 0.65 g/cm3. Weigh a 50 mm test section first."]
+    if any("insert" in x["type"] for x in part.holes):
+        n += ["Insert pilots: M3 4.1, M2 2.7. Seat inserts at 245 C, flush to 0.2 below."]
+    if part.kind == "cut" and part.material == "CFRP":
+        n += ["Cut with a diamond disc, wet. Seal both ends with thin CA. Length +/-0.3."]
+    if part.material in ("AL6060", "AL6061"):
+        n += ["ISO 2768-m. Deburr all holes; no countersinks unless shown."]
+    n += {
+        "tailcone": [f"Wall {h['t_tail']}. Print aft end down. Strut bores {q['d_strut'][0] + .2:.1f}, drilled through in one pass."],
+        "duct": [f"Bore dia {2 * q['r_duct_in']:.1f} +0.4/0: prop dia 204 leaves 2.5 radial clearance. Runout to motor axis 0.5 max.",
+                 "Print inlet lip down, axis vertical, so the leg sockets need no support. Blocks: 5 perimeters."],
+        "motor_plate": ["4x 3.3 on PCD 19 and 4x 3.3 on PCD 68. Flatness 0.05. PCD 19 true position 0.1 to the outside diameter."],
+        "longeron": ["8 x 8 x 1 EN AW-6060 tube. L part mirrors R except three 5.0 rivet-nut holes on the top face, L only."],
+        "vane_shaft": ["3 h6 ground pin. Three flats 0.3 deep: one at the lever, two opposed at the vane root."],
+        "wing_inner": ["L panel is the mirror image. Bond to the outer panel on spar and joint rod with 30-min epoxy."],
+        "wing_outer": ["L panel is the mirror image. Two pin hinges on the camber line; glue stems with the pin axis 0.6 behind the rear wall."],
+        "vane": ["2.0 CFRP sheet, 0/90. Round LE R1, taper TE to 0.6 over the last 5."],
+        "aileron": ["Nose bevelled 25 deg each side of the hinge axis. L is the mirror image. Free travel +/-20 deg."],
+        "vane_lever": ["Turned from d9 6061 bar, bore 3 H7. M3 tapped for set screw at 3.3 from the inner end."],
+        "vane_root": ["Bore 3 H7. Two M3 tapped set-screw holes 2.5 from the inner face."],
+        "spar": [f"One uncut 1 m stock tube, {w['naca']} section, slides out for transport."],
+        "strut_tube": ["Goes through the whole fuselage: do not cut in two."],
+    }.get(fam, [])
+    return n
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--no-drawings", action="store_true")
+    a = ap.parse_args()
+    cfg = yaml.safe_load((ROOT / "config/detail_design.yaml").read_text())
+    m, tab = solve_wing_station(cfg, 265.0)
+    r = run_checks(m, tab)
+    clash = interferences(m)
+    motion = motion_clashes(m)
+    out = ROOT / "out/detail"
+    for d in ("step", "stl"):
+        (out / d).mkdir(parents=True, exist_ok=True)
+        for f in (out / d).glob("*"):
+            f.unlink()
+
+    # ---- group identical parts, number them
+    fam = OrderedDict()
+    for n, p in m.parts.items():
+        if p.kind != "fastener":
+            fam.setdefault(family(n), []).append(n)
+    num, rows = {}, []
+    ip = ic = 0
+    for f, names in fam.items():
+        p = m.parts[names[0]]
+        if p.kind == "cots":
+            ic += 1
+            num[f] = f"TS-C{ic:02d}"
+        else:
+            ip += 1
+            num[f] = f"TS-P{ip:02d}"
+        spec = p.note if p.kind == "cots" else {"print": "3D print, ", "cut": "cut stock, "}[p.kind] + p.material
+        rows.append([num[f], TITLES.get(f, f.replace("_", " ")), len(names), p.kind, spec,
+                     round(part_mass(m, names[0]), 2), round(sum(part_mass(m, x) for x in names), 1)])
+    hw = {}
+    for n, p in m.parts.items():
+        if p.kind == "fastener":
+            e = hw.setdefault(p.note, [0, 0.0])
+            e[0] += 1
+            e[1] += part_mass(m, n)
+    # washers and consumables that are not modelled as solids
+    extra = [["M3 washer DIN 125 A2 (under every nut on aluminium or foam)", 26, 0.12],
+             ["Shim washer 3x5x0.2 (vane lever, both sides)", 8, 0.02],
+             ["Hook-and-loop strap 20 x 250 mm", 2, 4.0], ["VHB tape 25 x 25 mm (FC, GPS, avionics)", 8, 0.4], ["Threadlocker, medium (blue)", 1, 0.0],
+             ["Epoxy, 30 min", 1, 0.0], ["Thermal pad 1 mm, 58 x 25 mm (ESC)", 1, 3.0]]
+    with open(out / "bom.csv", "w", newline="") as fh:
+        wr = csv.writer(fh)
+        wr.writerow(["number", "item", "qty", "kind", "spec", "unit_g", "total_g"])
+        wr.writerows(rows)
+        for i, (k, (q_, g)) in enumerate(sorted(hw.items()), 1):
+            wr.writerow([f"TS-F{i:02d}", k, q_, "fastener", k, round(g / q_, 2), round(g, 1)])
+        for i, (k, q_, g) in enumerate(extra, len(hw) + 1):
+            wr.writerow([f"TS-F{i:02d}", k, q_, "hardware", k, g, round(q_ * g, 1)])
+
+    # ---- CAD
+    asm = cq.Assembly(name="tailsitter_detail")
+    for n, p in m.parts.items():
+        asm.add(p.solid, name=n, color=cq.Color(*color_of(n, p.kind)))
+    asm.export(str(out / "step/tailsitter_detail_assembly.step"))
+    for f, names in fam.items():
+        p = m.parts[names[0]]
+        if p.kind in ("print", "cut"):
+            cq.exporters.export(p.solid, str(out / f"step/{num[f]}_{f}.step"))
+        if p.kind == "print":
+            for x in names if f in ("wing_inner", "wing_outer", "aileron", "servo_cover", "saddle_spar", "saddle_pin") else names[:1]:
+                cq.exporters.export(p.solid if x == names[0] else m.parts[x].solid, str(out / f"stl/{x}.stl"),
+                                    tolerance=0.05, angularTolerance=0.1)
+
+    # ---- machine-readable summary
+    summ = {k: r[k] for k in ("M", "cg", "prop", "land", "tip", "vib", "ctl", "spar_defl", "F_pin", "F_vane")}
+    summ.update(wing_LE_station=m.x_le, spar_station=m.x_spar, n_parts=len(m.parts),
+                n_checks=len(r["checks"]), n_failed=sum(not c.ok for c in r["checks"]), clashes=clash, motion_clashes=motion,
+                min_margins=sorted(((round(c.margin, 2), c.item, c.case, c.method) for c in r["checks"]))[:12],
+                joints={k: dict(n=j["n"], size=j["size"], T=j["T"], F=j["F"]) for k, j in r["joints"].items()})
+    (out / "summary.json").write_text(json.dumps(summ, indent=1, default=float))
+    write_reference(cfg, m, tab, r, rows, hw, extra, clash, motion)
+
+    if not a.no_drawings:
+        from matplotlib.backends.backend_pdf import PdfPages
+        from conceptual_design.detail.drawings import assembly_sheet, part_sheet, propeller_sheet
+        todo = [f for f in fam if m.parts[fam[f][0]].kind in ("print", "cut")]
+        with PdfPages(out / "drawings.pdf") as pdf:
+            big = [p.solid.val() for p in m.parts.values() if p.kind != "fastener"]
+            tot = len(todo) + 2
+            assembly_sheet(pdf, cq.Compound.makeCompound(big), "Tail-sitter, general arrangement", "TS-A00",
+                           [f"All-up mass {r['M']:.2f} kg, CG at station {r['cg']:.0f} from the nose tip.",
+                            f"Wing leading edge at station {m.x_le:.1f}. Fasteners omitted for clarity.",
+                            "Body axes: x forward, y right, z down; stations positive aft."], f"1/{tot}", REV,
+                           f"{r['M'] * 1000:.0f} g")
+            for i, f in enumerate(todo, 2):
+                p = m.parts[fam[f][-1 if f in ("longeron", "crossbeam") else 0]] if f != "longeron" else m.parts["longeron_L"]
+                meta = dict(title=TITLES.get(f, f), number=num[f], material=p.material, qty=len(fam[f]),
+                            mass=f"{part_mass(m, p.name):.1f} g", notes=notes_for(f, p, cfg),
+                            hidden=f not in ("wing_inner", "wing_outer"))
+                part_sheet(pdf, p, meta, f"{i}/{tot}", REV)
+            propeller_sheet(pdf, m, num["propeller"], f"{tot}/{tot}", REV)
+    bad = [c for c in r["checks"] if not c.ok]
+    print(f"{len(m.parts)} solids, {r['M']:.3f} kg, CG {r['cg']:.1f}, {len(r['checks'])} checks, "
+          f"{len(bad)} failed, {len(clash)} clashes, {len(motion)} contacts in motion")
+    return 1 if bad or clash or motion else 0
+
+
+def write_reference(cfg, m, tab, r, rows, hw, extra, clash, motion):
+    P, L, T, V, C = r["prop"], r["land"], r["tip"], r["vib"], r["ctl"]
+    o = ["# Detail design reference", "", "<!-- GENERATED by scripts/build_detail_design.py. Do not edit. -->", "",
+         "Every number below comes from `config/detail_design.yaml` and the solid model.", "",
+         "## Result", "", "| Quantity | Value |", "|---|---|",
+         f"| All-up mass | {r['M']:.3f} kg |", f"| CG station | {r['cg']:.1f} mm |",
+         f"| Wing leading edge station | {m.x_le:.1f} mm |",
+         f"| Inertia Ixx, Iyy, Izz | {C['I'][0]:.4f}, {C['I'][1]:.4f}, {C['I'][2]:.4f} kg m² |",
+         f"| Solids in the model | {len(m.parts)} |", f"| Interferences over 0.5 mm³ | {len(clash)} |",
+         f"| Contacts while vanes and ailerons sweep ±20° | {len(motion)} |",
+         f"| Strength checks, failed | {len(r['checks'])}, {sum(not c.ok for c in r['checks'])} |", "",
+         "## Propulsion check", "",
+         "From the vendor static test of the EMAX 2812 (930 KV) with an 8060 three-blade prop at 25.2 V, no duct.", "",
+         "| Quantity | Value |", "|---|---|", f"| Thrust coefficient | {P['CT']:.3f} |",
+         f"| Speed to hover | {P['rpm_hover']:.0f} rpm |", f"| Electrical power to hover | {P['P_hover']:.0f} W |",
+         f"| Maximum thrust at the 60 A battery limit | {P['T_max']:.1f} N |", f"| Thrust-to-weight | {P['TW']:.2f} |",
+         f"| Previous 465 KV motor, no-load speed on 6S | {P['rpm465']:.0f} rpm |",
+         f"| Thrust at that speed | {P['T465']:.1f} N |", "",
+         "## Load cases", "", "| Case | Definition |", "|---|---|",
+         f"| LC1 | Symmetric manoeuvre, {cfg['loads']['n_limit']} g limit |",
+         f"| LC3 | Touchdown at {cfg['loads']['v_sink']} m/s on two diagonal legs: {L['F']:.0f} N total, {L['P']:.0f} N per leg, "
+         f"{L['n']:.1f} g, {L['stroke']:.0f} mm stroke |",
+         "| LC4 | Maximum thrust and torque, vanes stalled, residual unbalance |",
+         "| LC5 | 10 g equipment retention |", "| LC6 | 35 m/s dynamic pressure |",
+         f"| Factors | {cfg['loads']['sf_ult']} ultimate, times {cfg['loads']['sf_fitting']} at joints |", "",
+         "## Checks", "", "Margin = allowable / (factor x applied) - 1.", "",
+         "| Item | Case | Method | Applied | Allowable | Unit | Factor | Margin |", "|---|---|---|---:|---:|---|---:|---:|"]
+    def f(x):
+        return f"{x:.0f}" if abs(x) >= 100 else f"{x:.2f}"
+    for c in r["checks"]:
+        o.append(f"| {c.item} | {c.case} | {c.method} | {f(c.applied)} | {f(c.allow)} | {c.unit} | {c.factor:.2f} | {c.margin:+.2f} |")
+    o += ["", "## Bolted joints", "",
+          "Torque is the lowest of the screw, insert and head-bearing limits. K = 0.20, dry.", "",
+          "| Joint | Qty | Screw | Material | Held by | Clamped parts | Torque N·m | Preload N |", "|---|---:|---|---|---|---|---:|---:|"]
+    for k, j in r["joints"].items():
+        ln = "/".join(f"{x:g}" for x in sorted(j["L"]))
+        into = (" in " + ", ".join(sorted(x.replace("_", " ") for x in j["into"]))) if j["into"] else ""
+        o.append(f"| {k} | {j['n']} | {j['size']}x{ln} | {'Al 7075' if j['light'] else ('12.9' if k.startswith('J15') else 'A2')} | "
+                 f"{'nyloc nut' if j['anchor'] == 'nut' else j['anchor']}{into} | "
+                 f"{', '.join(sorted(x.replace('_', ' ') for x in j['clear']))} | {j['T']:.2f} | {j['F']:.0f} |")
+    o += ["| J25 prop nut | 1 | M5 | A2 | nyloc nut on motor shaft | propeller | 2.50 | 2500 |", "",
+          "## Vibration and stability", "", "| Quantity | Value |", "|---|---|",
+          f"| 1/rev at hover, at maximum | {V['f_1rev']:.0f} Hz, {V['f_1rev_max']:.0f} Hz |",
+          f"| Centerbody on stator tubes, pinned to fixed ends | {V['f_centerbody'][0]:.0f} to {V['f_centerbody'][1]:.0f} Hz |",
+          f"| Duct assembly on strut tubes, pinned to fixed ends | {V['f_duct'][0]:.0f} to {V['f_duct'][1]:.0f} Hz |",
+          f"| Isolator stiffness to buy, FC | {V['k_fc']:.1f} N/mm each |",
+          f"| Isolator stiffness to buy, payload | {V['k_pl']:.1f} N/mm each |",
+          f"| Transmissibility at 1/rev | {V['Tr']:.2f} |",
+          f"| Static tip-over angle | {T['angle']:.1f}° |",
+          f"| Broadside wind to tip over, before and after splayed legs | {T['V_old']:.1f}, {T['V_tip']:.1f} m/s |",
+          f"| Vane authority at 10° in hover: pitch, yaw, roll | {C['ddot_pitch']:.0f}, {C['ddot_yaw']:.0f}, {C['ddot_roll']:.0f} °/s² |",
+          "", "## Parts", "", "| No. | Item | Qty | Specification | Unit g | Total g |", "|---|---|---:|---|---:|---:|"]
+    for x in rows:
+        o.append(f"| {x[0]} | {x[1]} | {x[2]} | {x[4]} | {x[5]} | {x[6]} |")
+    o += ["", "## Fasteners and hardware", "", "| Item | Qty | Total g |", "|---|---:|---:|"]
+    for k, (q_, g) in sorted(hw.items()):
+        o.append(f"| {k} | {q_} | {g:.1f} |")
+    for k, q_, g in extra:
+        o.append(f"| {k} | {q_} | {q_ * g:.1f} |")
+    d = ROOT / "docs/detail-design"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "reference.md").write_text("\n".join(o) + "\n")
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

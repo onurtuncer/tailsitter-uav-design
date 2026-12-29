@@ -1,0 +1,157 @@
+"""detail/analysis.py -- mass roll-up, wing placement, interference check."""
+from __future__ import annotations
+
+import itertools
+from typing import Dict, List, Tuple
+
+from .cad import DetailModel
+
+# parts whose overlap is intended (none are structural)
+ALLOWED: set = set()
+TOL_MM3 = 0.5       # numerical boolean noise
+
+
+def part_mass(m: DetailModel, name: str) -> float:
+    p = m.parts[name]
+    if p.mass_g is not None:
+        return p.mass_g
+    rho = m.c["materials"][p.material]["rho"]
+    return p.solid.val().Volume() / 1000.0 * rho * p.fill
+
+
+def mass_table(m: DetailModel) -> Dict[str, Tuple[float, Tuple[float, float, float]]]:
+    out = {}
+    for n, p in m.parts.items():
+        c = p.solid.val().Center()
+        out[n] = (part_mass(m, n), (-c.x, c.y, c.z))
+    H = m.c["cots"]["harness_mass"]
+    out["harness"] = (H, (0.5 * (m.c["frame"]["x_lon"][0] + m.c["hull"]["L"]), 0.0, 0.0))
+    return out
+
+
+def cg(tab) -> Tuple[float, Tuple[float, float, float]]:
+    M = sum(v[0] for v in tab.values())
+    return M, tuple(sum(v[0] * v[1][k] for v in tab.values()) / M for k in range(3))
+
+
+def inertia(m: DetailModel, tab) -> Tuple[float, float, float]:
+    """Diagonal inertia about the CG [kg m2]; solids' own terms scaled to mass."""
+    _, (xc, yc, zc) = cg(tab)
+    I_cg = [0.0, 0.0, 0.0]
+    for n, (w, (x, y, z)) in tab.items():
+        dx, dy, dz = x - xc, y - yc, z - zc
+        own = (0.0, 0.0, 0.0)
+        if n in m.parts:
+            s = m.parts[n].solid.val()
+            v = s.Volume()
+            mm = s.matrixOfInertia(s)
+            own = tuple(mm[i][i] / v for i in range(3))
+        I_cg[0] += w * (dy * dy + dz * dz + own[0])
+        I_cg[1] += w * (dx * dx + dz * dz + own[1])
+        I_cg[2] += w * (dx * dx + dy * dy + own[2])
+    return tuple(i * 1e-9 for i in I_cg)
+
+
+def solve_wing_station(cfg: dict, x0: float = 205.0, tol: float = 0.2, itmax: int = 6):
+    """Place the wing so AC - CG = static_margin * chord with real part masses."""
+    w = cfg["wing"]
+    x = x0
+    for _ in range(itmax):
+        m = DetailModel(cfg, x)
+        tab = mass_table(m)
+        _, c = cg(tab)
+        x_new = c[0] + w["static_margin"] * w["chord"] - w["x_ac_frac"] * w["chord"]
+        if abs(x_new - x) < tol:
+            return m, tab
+        x = round(x_new, 1)
+    raise RuntimeError("wing station did not converge")
+
+
+def interferences(m: DetailModel) -> List[Tuple[str, str, float]]:
+    items = [(n, p.solid.val(), p.solid.val().BoundingBox()) for n, p in m.parts.items()]
+    out = []
+    for (a, A, ba), (b, B, bb) in itertools.combinations(items, 2):
+        if (ba.xmin > bb.xmax or bb.xmin > ba.xmax or ba.ymin > bb.ymax or bb.ymin > ba.ymax
+                or ba.zmin > bb.zmax or bb.zmin > ba.zmax):
+            continue
+        if frozenset((a, b)) in ALLOWED:
+            continue
+        v = A.intersect(B).Volume()
+        if v > TOL_MM3:
+            out.append((a, b, v))
+    return sorted(out, key=lambda t: -t[2])
+
+
+# ------------------------------------------------------------------ motion
+def motion_clashes(m: DetailModel, angles=(-20.0, -10.0, 10.0, 20.0)) -> List[Tuple[str, str, float, float]]:
+    """Drive every vane and aileron through its travel and look for contact.
+
+    Both linkages are parallelograms, so arm, horn and surface turn together
+    and the rod only translates (exact for the vanes, within 0.3 mm for the
+    ailerons, whose arms differ in length).
+    """
+    from .cad import VANE_AZ, _v, radial
+
+    q = m.c["tail"]
+    xv, xs = q["x_vane_hinge"], q["x_servo"][1] - 5.5
+    bbs = {n: p.solid.val().BoundingBox() for n, p in m.parts.items()}
+    out = []
+
+    def test(moving, th):
+        for n, shape in moving.items():
+            b = shape.BoundingBox()
+            for o, bo in bbs.items():
+                if o in moving or (b.xmin > bo.xmax or bo.xmin > b.xmax or b.ymin > bo.ymax or bo.ymin > b.ymax
+                                   or b.zmin > bo.zmax or bo.zmin > b.zmax):
+                    continue
+                v = shape.intersect(m.parts[o].solid.val()).Volume()
+                if v > TOL_MM3:
+                    out.append((n, o, th, v))
+
+    def turn(name, p0, d, th):
+        a = _v(p0)
+        return m.parts[name].solid.val().rotate(a, a + _v(d), th)
+
+    import math
+
+    for th in angles:
+        r = math.radians(th)
+        for k, az in VANE_AZ.items():
+            u = radial(az)
+            j23 = [n for n in m.parts if n.startswith("J23_")
+                   and abs(sum(a * b for a, b in zip((m.parts[n].solid.val().Center().y,
+                                                      m.parts[n].solid.val().Center().z), u[1:]))) > 45
+                   and sum(a * b for a, b in zip((m.parts[n].solid.val().Center().y,
+                                                  m.parts[n].solid.val().Center().z), u[1:])) > 0]
+            mv = {n: turn(n, (xv, 0, 0), u, th) for n in
+                  [f"vane_{k}", f"vane_root_{k}", f"vane_shaft_{k}", f"vane_lever_{k}",
+                   f"J26_{k}1_setscrew", f"J26_{k}2_setscrew", f"J26_{k}3_setscrew"] + j23}
+            mv[f"servo_horn_{k}"] = turn(f"servo_horn_{k}", (xs, 0, 0), u, th)
+            tip = m.parts[f"servo_horn_{k}"].solid.val()
+            # rod end follows the 10 mm arm: arm direction is -y rotated with the vane azimuth
+            arm = _v(tuple(-10 * t for t in radial(az - 90)))
+            a1 = arm.transform(_rot(_v(u), th)) - arm
+            mv[f"vane_pushrod_{k}"] = m.parts[f"vane_pushrod_{k}"].solid.val().translate(a1)
+            del tip
+            test(mv, th)
+        g = m.ail_kin
+        for s in ("L", "R"):
+            ax = (0, 1, 0)
+            mv = {n: turn(n, (g["xh"], 0, g["zh"]), ax, th) for n in
+                  [f"aileron_{s}", f"aileron_horn_{s}", f"hinge_aileron_{s}1", f"hinge_aileron_{s}2"]}
+            ts = math.degrees(math.asin(g["horn"] * math.sin(r) / g["arm"]))
+            mv[f"servo_arm_aileron_{s}"] = turn(f"servo_arm_aileron_{s}", (g["xa"], 0, g["za"]), ax, ts)
+            h = _v((0, 0, g["horn"]))
+            mv[f"aileron_pushrod_{s}"] = m.parts[f"aileron_pushrod_{s}"].solid.val().translate(
+                h.transform(_rot(_v(ax), th)) - h)
+            test(mv, th)
+    return out
+
+
+def _rot(axis, deg):
+    import cadquery as cq
+    from OCP.gp import gp_Ax1, gp_Dir, gp_Pnt, gp_Trsf
+    import math
+    t = gp_Trsf()
+    t.SetRotation(gp_Ax1(gp_Pnt(0, 0, 0), gp_Dir(axis.x, axis.y, axis.z)), math.radians(deg))
+    return cq.Matrix(t)

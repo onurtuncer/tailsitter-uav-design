@@ -30,3 +30,6 @@ Format: one file per decision, `NNNN-kebab-title.md`, each with
 | [0017](0017-prop-blade-clark-y-section-and-rotation-sense.md) | Propeller blade section (Clark Y) and rotation sense | Accepted |
 | [0018](0018-aeolion-handoff-own-notebook.md) | Aeolion handoff as its own pipeline notebook stage | Accepted |
 | [0019](0019-body-drag-area-and-wing-comparison.md) | Fixed body drag area in NB2 + candidate-wing comparison | Accepted |
+| [0020](0020-detail-design-tail-load-path.md) | Detail design: the vane group hangs on the duct | Proposed |
+| [0021](0021-detail-strength-criteria.md) | Strength criteria for the detail design | Proposed |
+| [0022](0022-motor-and-propeller-match.md) | The frozen motor cannot hover the vehicle | Proposed |

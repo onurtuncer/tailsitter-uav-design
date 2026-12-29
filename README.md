@@ -226,6 +226,8 @@ config/                     Design inputs (mission, aero, battery, rotor, ...) a
 config/components/          COTS candidate databases (FC, ESC, motor, prop, servo, battery)
 src/conceptual_design/      All physics models, reports and plots
 src/conceptual_design/cad/  CadQuery solid-model generators
+src/conceptual_design/detail/  Detail mechanical design: loads, joints, part-level CAD, drawings
+docs/detail-design/         Detail design docs (tutorial, how-to, reference, explanation)
 notebooks/                  The sixteen design notebooks (import from src/, write to out/)
 out/                        Generated design outputs (YAML handoffs, STEP/STL, plots, BOM)
 cfd/                        OpenFOAM cases (vehicle, prop, vanes) + DAVE-ML post-processing
@@ -324,7 +326,7 @@ and **patch** for corrections that do not move the design. Each tag gets a
 This study:
 
 - ❌ is not a flight-ready design
-- ❌ does no structural stress analysis
+- ❌ has hand-calculated strength only ([detail design](docs/detail-design/README.md)); no FEA, fatigue or test evidence
 - ❌ does not implement control laws (PX4 is configured, not modified)
 - ❌ does not address certification or safety
 

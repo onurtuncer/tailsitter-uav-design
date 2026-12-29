@@ -9,6 +9,22 @@ is tagged.
 
 ## [Unreleased]
 
+### Added
+
+- **Detail mechanical design** (ADR-0020 to 0022, proposed): 343-solid
+  CAD model including every screw, nut and insert, hand-calculated strength
+  checks, torque table, BOM and A3 part drawings. Build it with
+  `scripts/build_detail_design.py`; docs are in `docs/detail-design/`.
+
+### Findings
+
+- The frozen X4120 KV465 motor is too slow to hover the vehicle on 6S with
+  an 8x6 propeller (ADR-0022). No conceptual output has been changed.
+- The exported rotor (`prop_rotor.step`) is the opposite hand to the
+  ADR-0017 rotation axis (ADR-0022).
+- The conceptual CAD leaves the vane group without a stationary load path
+  behind the rotor (ADR-0020).
+
 ## [0.5.5] — 2026-10-08
 
 Documentation and metadata release with no design change. This is the
