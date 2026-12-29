@@ -22,11 +22,12 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 import cadquery as cq  # noqa: E402
 
-from conceptual_design.detail.analysis import interferences, motion_clashes, part_mass, solve_wing_station  # noqa: E402
+from conceptual_design.detail.analysis import (  # noqa: E402
+    interferences, motion_clashes, part_mass, solve_wing_station, withdraw_clashes)
 from conceptual_design.detail.calcs import run_checks  # noqa: E402
 from conceptual_design.detail.colors import color_of  # noqa: E402
 
-REV = "A"
+REV = "B"
 TITLES = {
     "shell_lower_fwd": "Lower shell, forward", "shell_lower_aft": "Lower shell, aft", "lid_fwd": "Lid, forward",
     "lid_aft": "Lid, aft", "longeron": "Longeron", "crossbeam": "Crossbeam", "payload_bulkhead": "Payload bulkhead",
@@ -36,7 +37,7 @@ TITLES = {
     "servo_cover": "Aileron servo cover", "wing_joint_rod": "Wing joint rod", "spar": "Wing spar",
     "wing_pin": "Wing rear pin", "saddle_spar": "Spar saddle", "saddle_pin": "Rear pin saddle", "tailcone": "Tailcone",
     "strut_tube": "Duct strut tube", "motor_plate": "Motor plate", "duct": "Duct with strut and leg blocks",
-    "leg_tube": "Leg tube", "stator_tube": "Stator tube", "centerbody": "Centerbody", "tail_fairing": "Tail fairing",
+    "leg_tube": "Leg tube", "stator_tube": "Stator tube", "centerbody": "Centerbody with swirl fins", "vane_cartridge": "Vane drive cartridge", "tail_fairing": "Tail fairing",
     "servo_strap": "Vane servo strap", "vane_shaft": "Vane shaft", "vane": "Jet vane", "vane_root": "Vane root clamp", "vane_lever": "Vane lever",
 }
 
@@ -55,7 +56,7 @@ def notes_for(fam, part, cfg):
     leg = math.hypot(q["leg_foot"][0] - q["leg_root"][0], q["leg_foot"][1] - q["leg_root"][1])
     stock = {"strut_tube": (*q["d_strut"], q["L_strut"]), "stator_tube": (*q["d_stator"], q["L_stator"]),
              "leg_tube": (8, 6, leg), "spar": (8, 6, 2 * w["y_spar_end"]), "wing_pin": (4, 0, 180),
-             "wing_joint_rod": (4, 0, 40), "vane_shaft": (3, 0, 33.8)}.get(fam)
+             "wing_joint_rod": (4, 0, 40), "vane_shaft": (q["vane_shaft_d"], 0, 34.8)}.get(fam)
     if stock:
         od, bore, length = stock
         n += [f"CUT LENGTH {length:.1f}.  Stock: OD {od:g}" + (f" x ID {bore:g}" if bore else " solid")
@@ -78,13 +79,17 @@ def notes_for(fam, part, cfg):
                  "Print inlet lip down, axis vertical, so the leg sockets need no support. Blocks: 5 perimeters."],
         "motor_plate": ["4x 3.3 on PCD 19 and 4x 3.3 on PCD 68. Flatness 0.05. PCD 19 true position 0.1 to the outside diameter."],
         "longeron": ["8 x 8 x 1 EN AW-6060 tube. L part mirrors R except three 5.0 rivet-nut holes on the top face, L only."],
-        "vane_shaft": ["3 h6 ground pin. Three flats 0.3 deep: one at the lever, two opposed at the vane root."],
+        "vane_shaft": ["4 h6 ground pin. Three flats 0.3 deep: one at the lever, two opposed at the vane root."],
         "wing_inner": ["L panel is the mirror image. Bond to the outer panel on spar and joint rod with 30-min epoxy."],
         "wing_outer": ["L panel is the mirror image. Two pin hinges on the camber line; glue stems with the pin axis 0.6 behind the rear wall."],
-        "vane": ["2.0 CFRP sheet, 0/90. Round LE R1, taper TE to 0.6 over the last 5."],
+        "vane": ["1.5 CFRP sheet, 0/90. Elliptical nose over 3, tail tapered to 0.5 over the last 10."],
+        "centerbody": ["One print, fins included, forward face down, 0.4 nozzle, two 0.5 perimeters in the fins.",
+                       "Fin camber is free-form: STEP is the master. Fins clear the duct by 0.3."],
+        "vane_cartridge": ["One print, aft face down. Ream the four pairs of 9.05 +0.02/0 seats in line with a piloted reamer.",
+                           "Slides in the centerbody with 0.25 radial clearance. Coaxiality of a seat pair 0.03."],
         "aileron": ["Nose bevelled 25 deg each side of the hinge axis. L is the mirror image. Free travel +/-20 deg."],
-        "vane_lever": ["Turned from d9 6061 bar, bore 3 H7. M3 tapped for set screw at 3.3 from the inner end."],
-        "vane_root": ["Bore 3 H7. Two M3 tapped set-screw holes 2.5 from the inner face."],
+        "vane_lever": ["Turned from d10.5 6061 bar, bore 4 H7. Face the two d5.4 bosses for 0.05 to 0.10 end play. M3 tapped for the set screw."],
+        "vane_root": ["Bore 4 H7. Two M3 tapped set-screw holes 2.5 from the inner face."],
         "spar": [f"One uncut 1 m stock tube, {w['naca']} section, slides out for transport."],
         "strut_tube": ["Goes through the whole fuselage: do not cut in two."],
     }.get(fam, [])
@@ -99,7 +104,7 @@ def main():
     m, tab = solve_wing_station(cfg, 265.0)
     r = run_checks(m, tab)
     clash = interferences(m)
-    motion = motion_clashes(m)
+    motion = motion_clashes(m) + withdraw_clashes(m)
     out = ROOT / "out/detail"
     for d in ("step", "stl"):
         (out / d).mkdir(parents=True, exist_ok=True)
@@ -132,7 +137,7 @@ def main():
             e[1] += part_mass(m, n)
     # washers and consumables that are not modelled as solids
     extra = [["M3 washer DIN 125 A2 (under every nut on aluminium or foam)", 26, 0.12],
-             ["Shim washer 3x5x0.2 (vane lever, both sides)", 8, 0.02],
+             ["Bearing retaining compound, medium strength", 1, 0.0],
              ["Hook-and-loop strap 20 x 250 mm", 2, 4.0], ["VHB tape 25 x 25 mm (FC, GPS, avionics)", 8, 0.4], ["Threadlocker, medium (blue)", 1, 0.0],
              ["Epoxy, 30 min", 1, 0.0], ["Thermal pad 1 mm, 58 x 25 mm (ESC)", 1, 3.0]]
     with open(out / "bom.csv", "w", newline="") as fh:
@@ -159,7 +164,7 @@ def main():
                                     tolerance=0.05, angularTolerance=0.1)
 
     # ---- machine-readable summary
-    summ = {k: r[k] for k in ("M", "cg", "prop", "land", "tip", "vib", "ctl", "spar_defl", "F_pin", "F_vane")}
+    summ = {k: r[k] for k in ("M", "cg", "prop", "land", "tip", "vib", "ctl", "spar_defl", "F_pin", "F_vane", "hover")}
     summ.update(wing_LE_station=m.x_le, spar_station=m.x_spar, n_parts=len(m.parts),
                 n_checks=len(r["checks"]), n_failed=sum(not c.ok for c in r["checks"]), clashes=clash, motion_clashes=motion,
                 min_margins=sorted(((round(c.margin, 2), c.item, c.case, c.method) for c in r["checks"]))[:12],
@@ -169,11 +174,11 @@ def main():
 
     if not a.no_drawings:
         from matplotlib.backends.backend_pdf import PdfPages
-        from conceptual_design.detail.drawings import assembly_sheet, part_sheet, propeller_sheet
+        from conceptual_design.detail.drawings import assembly_sheet, part_sheet, propeller_sheet, vane_module_sheet
         todo = [f for f in fam if m.parts[fam[f][0]].kind in ("print", "cut")]
         with PdfPages(out / "drawings.pdf") as pdf:
             big = [p.solid.val() for p in m.parts.values() if p.kind != "fastener"]
-            tot = len(todo) + 2
+            tot = len(todo) + 3
             assembly_sheet(pdf, cq.Compound.makeCompound(big), "Tail-sitter, general arrangement", "TS-A00",
                            [f"All-up mass {r['M']:.2f} kg, CG at station {r['cg']:.0f} from the nose tip.",
                             f"Wing leading edge at station {m.x_le:.1f}. Fasteners omitted for clarity.",
@@ -185,7 +190,8 @@ def main():
                             mass=f"{part_mass(m, p.name):.1f} g", notes=notes_for(f, p, cfg),
                             hidden=f not in ("wing_inner", "wing_outer"))
                 part_sheet(pdf, p, meta, f"{i}/{tot}", REV)
-            propeller_sheet(pdf, m, num["propeller"], f"{tot}/{tot}", REV)
+            propeller_sheet(pdf, m, num["propeller"], f"{tot - 1}/{tot}", REV)
+            vane_module_sheet(pdf, m, f"{tot}/{tot}", REV)
     bad = [c for c in r["checks"] if not c.ok]
     print(f"{len(m.parts)} solids, {r['M']:.3f} kg, CG {r['cg']:.1f}, {len(r['checks'])} checks, "
           f"{len(bad)} failed, {len(clash)} clashes, {len(motion)} contacts in motion")
@@ -193,6 +199,7 @@ def main():
 
 
 def write_reference(cfg, m, tab, r, rows, hw, extra, clash, motion):
+    Hv = r["hover"]
     P, L, T, V, C = r["prop"], r["land"], r["tip"], r["vib"], r["ctl"]
     o = ["# Detail design reference", "", "<!-- GENERATED by scripts/build_detail_design.py. Do not edit. -->", "",
          "Every number below comes from `config/detail_design.yaml` and the solid model.", "",
@@ -201,7 +208,7 @@ def write_reference(cfg, m, tab, r, rows, hw, extra, clash, motion):
          f"| Wing leading edge station | {m.x_le:.1f} mm |",
          f"| Inertia Ixx, Iyy, Izz | {C['I'][0]:.4f}, {C['I'][1]:.4f}, {C['I'][2]:.4f} kg m² |",
          f"| Solids in the model | {len(m.parts)} |", f"| Interferences over 0.5 mm³ | {len(clash)} |",
-         f"| Contacts while vanes and ailerons sweep ±20° | {len(motion)} |",
+         f"| Contacts while surfaces sweep ±20° and the vane cartridge is withdrawn | {len(motion)} |",
          f"| Strength checks, failed | {len(r['checks'])}, {sum(not c.ok for c in r['checks'])} |", "",
          "## Propulsion check", "",
          "From the vendor static test of the EMAX 2812 (930 KV) with an 8060 three-blade prop at 25.2 V, no duct.", "",
@@ -210,6 +217,19 @@ def write_reference(cfg, m, tab, r, rows, hw, extra, clash, motion):
          f"| Maximum thrust at the 60 A battery limit | {P['T_max']:.1f} N |", f"| Thrust-to-weight | {P['TW']:.2f} |",
          f"| Previous 465 KV motor, no-load speed on 6S | {P['rpm465']:.0f} rpm |",
          f"| Thrust at that speed | {P['T465']:.1f} N |", "",
+         "## Hover control", "",
+         "Flow in the duct exit, twelve fixed fins and four vanes (ADR-0023).", "",
+         "| Quantity | Value |", "|---|---|",
+         f"| Exit velocity, dynamic pressure | {Hv['V']:.1f} m/s, {Hv['q']:.0f} Pa |",
+         f"| Swirl angle at hub, middle, tip | {Hv['swirl'][0]:.0f}°, {Hv['swirl'][1]:.0f}°, {Hv['swirl'][2]:.0f}° |",
+         f"| Propeller reaction | {Hv['Q']:.2f} N·m |",
+         f"| Most the vanes alone can cancel | {Hv['bare_have']:.2f} N·m |",
+         f"| Vane angle left for torque trim with fins | up to {Hv['trim_deg']:.1f}° |",
+         f"| Force of one vane at 10°, 20° | {Hv['F10']:.2f}, {Hv['F20']:.2f} N |",
+         f"| Pitch or yaw moment at 10°, 20° | {Hv['pitch10']:.2f}, {Hv['pitch20']:.2f} N·m |",
+         f"| Roll moment at 10°, 20° | {Hv['roll10']:.2f}, {Hv['roll20']:.2f} N·m |",
+         f"| Hover crosswind that uses all vane travel | {Hv['wind'][0]:.1f} to {Hv['wind'][1]:.1f} m/s |",
+         f"| Linkage play at the vane | {Hv['play']:.1f}°, servo gear play not included |", "",
          "## Load cases", "", "| Case | Definition |", "|---|---|",
          f"| LC1 | Symmetric manoeuvre, {cfg['loads']['n_limit']} g limit |",
          f"| LC3 | Touchdown at {cfg['loads']['v_sink']} m/s on two diagonal legs: {L['F']:.0f} N total, {L['P']:.0f} N per leg, "

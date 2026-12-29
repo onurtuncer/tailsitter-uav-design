@@ -257,6 +257,158 @@ def propeller_sheet(pdf, m, number, sheet, rev):
     plt.close(fig)
 
 
+def _section(ax, shape, origin, normal, to2d, hatch=None, fc="w", lw=0.9):
+    """Cut a solid with a plane and draw the filled, hatched outline."""
+    from matplotlib.patches import PathPatch
+    from matplotlib.path import Path as MPath
+
+    from .cad import cq
+    face = cq.Face.makePlane(160, 160, cq.Vector(*origin), cq.Vector(*normal))
+    cutted = shape.intersect(face)
+    for f in cutted.Faces():
+        verts, codes = [], []
+        for w in [f.outerWire()] + f.innerWires():
+            pts = []
+            for e in cq.Workplane(obj=w).edges().vals():
+                m_ = 2 if e.geomType() == "LINE" else 24
+                pts.append([to2d(e.positionAt(i / (m_ - 1))) for i in range(m_)])
+            loop = pts.pop(0)
+            while pts:                                   # chain edges end to end
+                k = min(range(len(pts)), key=lambda i: min(
+                    (loop[-1][0] - pts[i][j][0]) ** 2 + (loop[-1][1] - pts[i][j][1]) ** 2 for j in (0, -1)))
+                nxt = pts.pop(k)
+                if (loop[-1][0] - nxt[-1][0]) ** 2 + (loop[-1][1] - nxt[-1][1]) ** 2 < (
+                        loop[-1][0] - nxt[0][0]) ** 2 + (loop[-1][1] - nxt[0][1]) ** 2:
+                    nxt = nxt[::-1]
+                loop += nxt[1:]
+            verts += loop + [loop[0]]
+            codes += [MPath.MOVETO] + [MPath.LINETO] * (len(loop) - 1) + [MPath.CLOSEPOLY]
+        ax.add_patch(PathPatch(MPath(verts, codes), fc=fc, ec="k", lw=lw, hatch=hatch))
+
+
+def vane_module_sheet(pdf, m, sheet, rev):
+    """Sub-assembly section through one vane drive, linkage view, fits and parts."""
+    import math
+
+    from .cad import cq
+    q = m.c["tail"]
+    xv = q["x_vane_hinge"]
+    P = {n: p.solid.val() for n, p in m.parts.items()}
+    fig = plt.figure(figsize=A3)
+    plt.rcParams["hatch.linewidth"] = 0.35
+    # ---- A-A: plane through the shaft and the propeller axis, vane "T" (+z)
+    ax = fig.add_axes((0.03, 0.17, 0.50, 0.77))
+    ax.set_axis_off()
+    k = 2.0
+    W, H = 0.50 * A3[0] * 25.4 / k, 0.77 * A3[1] * 25.4 / k
+    x_l = 571.0
+    ax.set_xlim(x_l, x_l + W)
+    ax.set_ylim(4, 4 + H)
+    ax.set_title("SECTION A-A   2:1   forward is left, vane tip is up", fontsize=8.5, loc="left")
+
+    def az(p):
+        return (-p.x, p.z)
+    st = {"centerbody": ("////", "#d7efec"), "vane_cartridge": ("\\\\\\\\", "#eadff7"), "J21_1_screw": (None, "#f0d48a"), "tail_fairing": ("\\\\\\\\", "#d7efec"), "duct": ("////", "#dfe5f3"),
+          "servo_vane_T": (None, "#cfe3ee"), "vane_T": ("....", "#f7d4d1"), "vane_root_T": ("\\\\\\\\", "#e8ebee"),
+          "vane_lever_T": ("////", "#e8ebee"), "bearing_T1": ("xxxx", "#ffffff"), "bearing_T2": ("xxxx", "#ffffff"),
+          "vane_shaft_T": (None, "#b9bec4"), "servo_horn_T": ("////", "#e8ebee"), "servo_strap_T": ("////", "#e6dff5")}
+    for n, (h, c) in st.items():
+        _section(ax, P[n], (-600, 0.0, 60), (0, 1, 0), az, h, c)
+    # rod lies outside the plane: phantom
+    y = q["r_servo_top"] + 4.4
+    ax.plot([q["x_servo"][1] - 5.5, xv], [y, y], color="k", lw=1.4, ls=(0, (6, 2, 1, 2)))
+    ax.plot([xv, xv], [10, 106], color="0.35", lw=0.6, ls=(0, (12, 3, 2, 3)))
+    ax.plot([x_l, x_l + 84], [6, 6], color="0.35", lw=0.6, ls=(0, (12, 3, 2, 3)))
+    ax.text(x_l + 1, 7, "toward propeller axis", fontsize=7)
+
+    def bal(num_, xy, at):
+        ax.annotate(str(num_), xy, at, fontsize=9, weight="bold", ha="center", va="center",
+                    bbox=dict(boxstyle="circle,pad=0.28", fc="w", ec="k", lw=0.9),
+                    arrowprops=dict(arrowstyle="-|>", lw=0.7, color="k"))
+    xs = q["x_servo"][1] - 5.5
+    ch = q["vane_chord"]
+    bal(1, (xv + 20, 80), (xv + 38, 84))
+    bal(2, (xv + 11, 45), (xv + 38, 58))
+    bal(3, (xv - .5, 52.5), (xv - 17, 62))
+    bal(4, (xv + 3.4, 36), (xv + 38, 40))
+    bal(4, (xv + 3.4, 22.5), (xv + 38, 17))
+    bal(5, (xv + 4, 29), (xv + 38, 29))
+    bal(6, (590, 20), (578, 11.5))
+    bal(7, (xs - 1.7, 31.6), (590.5, 49))
+    bal(8, (xs + 8, y), (599, 55))
+    bal(9, (592, 29.8), (576, 36))
+    bal(10, (583.5, 39.9), (574, 49))
+    bal(11, (586.5, 74), (576, 74))
+    bal(12, (610, 21.5), (603, 11.5))
+    # dimensions
+    _dim(ax, (xv, 101.5), (xv - ch / 4, 101.5), 5, f"{ch / 4:.0f}")
+    _dim(ax, (xv, 101.5), (xv + 3 * ch / 4, 101.5), 5, f"{3 * ch / 4:.0f}")
+    _dim(ax, (xs, 8.5), (xv, 8.5), 0.1, f"{xv - xs:.1f}")
+    _dim(ax, (xv + 4.6, 20.5), (xv + 4.6, 38.0), 22, "17.5 over bearings", vertical=True)
+    _dim(ax, (xv + 3 * ch / 4, 47.1), (xv + 3 * ch / 4, 101.5), 13, "54.4", vertical=True)
+
+    # ---- B-B: looking inward along the shaft at the lever, with travel
+    ax = fig.add_axes((0.545, 0.60, 0.43, 0.34))
+    ax.set_axis_off()
+    k2 = 2.5
+    W, H = 0.43 * A3[0] * 25.4 / k2, 0.34 * A3[1] * 25.4 / k2
+    ax.set_xlim(575, 575 + W)
+    ax.set_ylim(-17, -17 + H)
+    ax.set_title("SECTION B-B at radius 31.6   2.5:1   linkage at 0 and ±20°, stops at ±25°", fontsize=8.5, loc="left")
+
+    def bz(p):
+        return (-p.x, p.y)
+    for n in ("centerbody", "vane_cartridge", "vane_shaft_T", "vane_lever_T", "servo_horn_T", "servo_vane_T"):
+        h, c = st[n]
+        _section(ax, P[n], (-600, 0.0, 31.6), (0, 0, 1), bz, h, c)
+    for th in (-20, 20):
+        for cx in (xs, xv):
+            t = math.radians(th)
+            a, b = (cx, 0), (cx - 11 * math.sin(t), -11 * math.cos(t))
+            nx, ny = 1.8 * math.cos(t), -1.8 * math.sin(t)
+            ax.plot([a[0] + nx, b[0] + nx, b[0] - nx, a[0] - nx], [a[1] + ny, b[1] + ny, b[1] - ny, a[1] - ny],
+                    color="0.3", lw=0.6, ls=(0, (5, 2)))
+        d = 10 * math.sin(math.radians(th))
+        yy = -10 * math.cos(math.radians(th))
+        ax.plot([xs - d, xv - d], [yy, yy], color="0.3", lw=0.7, ls=(0, (5, 2)))
+    ax.plot([xs, xv], [-10, -10], color="k", lw=1.6)
+    _dim(ax, (xs, 0), (xv, 0), 9.5, f"{xv - xs:.1f}")
+    ax.annotate("", (xv + 9.2, 0), (xv + 9.2, -10), arrowprops=dict(arrowstyle="<->", lw=0.6))
+    ax.text(xv + 10, -5, "10", fontsize=7.5, va="center")
+    ax.annotate("hard stop", (xv + 5.6, -6.2), (xv + 13, -13), fontsize=8, arrowprops=dict(arrowstyle="->", lw=0.6))
+
+    # ---- parts and fits
+    rows = [["1", "Jet vane", "1.5 CFRP sheet 0/90", f"{ch:.0f} x 54.4, nose elliptical, tail 0.5"],
+            ["2", "Vane root clamp", "Al 6061", "bore 4 H7; 2x M2x14, 0.18 N·m; 2x M3x3"],
+            ["3", "Shaft", "ground pin 4 h6 x 34.8", "flats 0.3; runs in both inner rings"],
+            ["4", "Bearing 684ZZ, 2 off", "4 x 9 x 4", "seat 9.05 +0.02/0 reamed, retaining compound"],
+            ["5", "Lever", "Al 6061 turned", "bore 4 H7; M3x3 on flat, 0.6 N·m"],
+            ["6", "Servo KST X08 V6", "23.5 x 8 x 16.8", "pocket +0.1 per side"],
+            ["7", "Servo arm", "supplied 15T, r 10", "drill 1.52"],
+            ["8", "Pushrod", "1.5 spring wire", "Z-bends in 1.52 holes, play 0.04"],
+            ["9", "Servo strap", "PETG", "2x M2x10 in inserts, 0.05 N·m"],
+            ["10", "Centerbody with 12 fins", "PETG, one print", "fin wall 1.0; open slots 7.6 for the shafts"],
+            ["11", "Swirl fin", "part of 10", "nose 24° to 10°, tail -6°"],
+            ["12", "Drive cartridge", "PETG, one print", "slides in from aft; 4x M3x12, 0.20 N·m"]]
+    ax = fig.add_axes((0.545, 0.165, 0.43, 0.42))
+    ax.set_axis_off()
+    tb = ax.table(rows, colLabels=["#", "Part", "Stock", "Fit and tightening"], bbox=(0, 0, 1, 1), cellLoc="left",
+                  colWidths=[.05, .25, .26, .44])
+    tb.auto_set_font_size(False)
+    tb.set_fontsize(7.4)
+    for c in tb.get_celld().values():
+        c.set_linewidth(0.4)
+    del cq
+    title_block(fig, "Vane drive, sub-assembly", "TS-A10", "see table", "4 drives in one centerbody",
+                "see BOM", sheet, rev,
+                ["Shaft end play 0.05 to 0.10: face the d5.4 bosses of item 5 to suit. They touch the inner rings only.",
+                 "Set to zero with the pushrod before locking items 2 and 5. Medium threadlocker on every set screw.",
+                 "Controller limit ±20°. Printed columns stop the lever at ±25° if the controller fails.",
+                 "Rod, shown phantom in A-A, lies 10 outside the section plane."])
+    pdf.savefig(fig)
+    plt.close(fig)
+
+
 def assembly_sheet(pdf, compound, title, number, dims_note, sheet, rev, mass):
     fig = plt.figure(figsize=A3)
     slots = {"TOP (from above)": (0.04, 0.17, 0.55, 0.78), "SIDE (from right)": (0.60, 0.56, 0.37, 0.38),

@@ -13,6 +13,7 @@ from typing import Dict, List
 
 from .analysis import cg, inertia
 from .cad import DetailModel, box, rot
+from .vanes import trim_roll, vane_moment
 
 
 @dataclass
@@ -209,7 +210,7 @@ def run_checks(m: DetailModel, tab) -> Dict[str, object]:
 
     P = land["P"]
     Is = tube_I(*q["d_strut"])
-    add("Member", "Strut tube 10x8 CFRP", "LC3 landing", f"bending at tailcone wall, P = {P:.0f} N per leg",
+    add("Member", "Strut tube 10x7 CFRP", "LC3 landing", f"bending at tailcone wall, P = {P:.0f} N per leg",
         land["M_wall"] * q["d_strut"][0] / 2 / Is, CF["s_comp"], "MPa", U)
     add("Member", "Leg tube 8x6 CFRP", "LC3 landing", "bending at socket mouth",
         land["M_leg"] * 4 / I8, CF["s_comp"], "MPa", U)
@@ -239,15 +240,15 @@ def run_checks(m: DetailModel, tab) -> Dict[str, object]:
     S_v = q["vane_chord"] * (q["vane_tip_r"] - 45.6) * 1e-6
     F_v = 1.2 * qj * S_v
     lev = (45.6 + q["vane_tip_r"]) / 2 - 38
-    add("Member", "Vane shaft d3 steel", "LC4 vane stalled at max thrust", f"cantilever, F = {F_v:.2f} N",
-        F_v * lev * 32 / (math.pi * 27), mat["STEEL"]["s_y"], "MPa", U)
-    add("Member", "693ZZ outer bearing", "LC4 vane stalled at max thrust", "static radial load, C0 = 190 N",
-        F_v * (lev + 17.5) / 13.5, 190.0, "N", U)
+    add("Member", "Vane shaft d4 steel", "LC4 vane stalled at max thrust", f"cantilever, F = {F_v:.2f} N",
+        F_v * lev * 32 / (math.pi * q["vane_shaft_d"] ** 3), mat["STEEL"]["s_y"], "MPa", U)
+    add("Member", "684ZZ outer bearing", "LC4 vane stalled at max thrust", "static radial load, C0 = 225 N",
+        F_v * (lev + 13.5) / 13.5, 225.0, "N", U)
     hm = F_v * 0.25 * q["vane_chord"]
     add("Member", "Servo X08 at 3.8 V", "LC4 vane stalled at max thrust", "hinge moment, 1:1 linkage",
         hm, 1400 * 9.80665e-2, "N.mm", 2.5)
-    add("Member", "Vane shaft in bearing web", "LC4", "bearing seat 8 x 4 in PETG",
-        F_v * (lev + 17.5) / 13.5 / 32, PE["bearing"], "MPa", U)
+    add("Member", "Vane shaft in bearing web", "LC4", "bearing seat 9 x 4 in PETG",
+        F_v * (lev + 13.5) / 13.5 / 36, PE["bearing"], "MPa", U)
 
     # ------------------------------------------------ joints
     g10 = L["crash_g_aft"]
@@ -313,7 +314,10 @@ def run_checks(m: DetailModel, tab) -> Dict[str, object]:
     bolt("J19 stator pin", "LC3 landing", V=aft * L["g"] * land["n"] / 4, bearing=(("CFRP tube wall", CF["bearing"], 1),))
     bolt("J20 centerbody-stator", "LC4 four vanes", V=4 * F_v / 4 + aft * L["g"] * n / 4,
          bearing=(("PETG boss", P_pe, 5),))
-    bolt("J21 cone-centerbody", "LC5 10 g", V=0.02 * L["g"] * g10 / 4, insert=True)
+    m_c = sum(v[0] for k, v in tab.items() if k.startswith(("vane", "servo_vane", "servo_strap", "servo_horn", "bearing",
+                                                                   "tail_fair", "J22", "J23", "J26"))) / 1000
+    bolt("J21 cartridge-centerbody", "LC5 10 g + two vanes", V=m_c * L["g"] * g10 / 4 + 2 * F_v / 4,
+         T=m_c * L["g"] * g10 / 4 + 2 * F_v * 9 / (2 * 48.4), insert=True, bearing=(("PETG spider", P_pe, 2.6),))
     bolt("J22 servo strap", "LC5 10 g + horn load", T=0.009 * L["g"] * g10 / 2 + hm / 10 / 2, insert=True)
     bolt("J23 vane root", "LC4 vane stalled", V=F_v * lev / 5.0 / 2, bearing=(("vane laminate", CF["bearing"], 2),))
     bolt("J24 servo cover", "LC5 10 g", T=0.012 * L["g"] * g10 / 2, insert=True)
@@ -336,17 +340,52 @@ def run_checks(m: DetailModel, tab) -> Dict[str, object]:
         rod_a, math.pi ** 2 * E_st * I_rod / (m.ail_kin["xh"] - m.ail_kin["xa"]) ** 2, "N", 2.5)
     bolt_T = 0.6                                             # N.m, M3x3 socket set screw into aluminium
     F_ax = bolt_T * 1000 / (0.2 * 3)
-    add("Joint", "J26 set screws M3x3", "LC4 vane stalled at max thrust", "slip torque on shaft flat, mu 0.15, r 1.2",
-        hm, F_ax * 0.15 * 1.2, "N.mm", 2.5)
+    add("Joint", "J26 set screws M3x3", "LC4 vane stalled at max thrust", "slip torque on shaft flat, mu 0.15, r 1.7",
+        hm, F_ax * 0.15 * 1.7, "N.mm", 2.5)
     add("Joint", "J26 set screws M3x3", "LC5 10 g along shaft", "axial slip of vane and root, mu 0.15",
-        0.013 * L["g"] * g10, F_ax * 0.15, "N", 2.5)
+        0.016 * L["g"] * g10, F_ax * 0.15, "N", 2.5)
     R_in = F_v * lev / 13.5
-    P_b = max(R_in, F_v * (lev + 17.5) / 13.5)
-    add("Control", "693ZZ inner bearing", "LC4 vane stalled at max thrust", "static radial load, C0 = 190 N", R_in, 190.0, "N", U)
-    add("Control", "693ZZ rating life", "LC4 held continuously", "L10 oscillating +/-20 deg at 2 Hz, C = 560 N; hours needed / available",
-        500.0, (560.0 / P_b) ** 3 * 1e6 / (2 * 3600 * 80 / 360), "h", 1.0)
-    add("Control", "Vane tip deflection", "LC4 vane stalled at max thrust", "shaft d3 cantilever from the outer bearing",
-        F_v * lev ** 2 * (lev + 13.5) / (3 * E_st * math.pi / 64 * 81), 0.5, "mm", 1.0)
+    I_sh = math.pi / 64 * q["vane_shaft_d"] ** 4
+    P_b = max(R_in, F_v * (lev + 13.5) / 13.5)
+    add("Control", "684ZZ inner bearing", "LC4 vane stalled at max thrust", "static radial load, C0 = 225 N", R_in, 225.0, "N", U)
+    add("Control", "684ZZ rating life", "LC4 held continuously", "L10 oscillating +/-20 deg at 2 Hz, C = 640 N; hours needed / available",
+        500.0, (640.0 / P_b) ** 3 * 1e6 / (2 * 3600 * 80 / 360), "h", 1.0)
+    add("Control", "Vane tip deflection", "LC4 vane stalled at max thrust", "shaft d4 cantilever from the outer bearing",
+        F_v * lev ** 2 * (lev + 13.5) / (3 * E_st * I_sh), 0.5, "mm", 1.0)
+    T_stall = 2200 * 9.80665e-2                              # X08 at 6 V
+    F_stop = T_stall / 6.5
+    add("Control", "Hard stop columns", "Servo stalls against the stop", "shear of a printed 2.4 x 1.6 column, two faces",
+        F_stop / (2 * 2.4 * 1.6), 0.6 * PE["s_layer"], "MPa", 1.0)
+    m_v = sum(tab[k][0] for k in ("vane_T", "vane_root_T")) / 1000
+    z_v = sum(tab[k][0] * tab[k][1][2] for k in ("vane_T", "vane_root_T")) / 1000 / m_v - 36
+    f_vb = math.sqrt(3 * E_st * I_sh / (z_v ** 2 * (z_v + 13.5)) * 1000 / m_v) / (2 * math.pi)
+    add("Control", "Vane bending mode over shaft speed", "LC4", "shaft d4, 1/rev at maximum speed x 1.2 separation",
+        prop["rpm_max"] / 60, f_vb, "Hz", 1.2)
+
+    # hover control: is there enough moment, and does the propeller reaction vanish?
+    vp = dict(n=4, chord=q["vane_chord"] / 1000, r_root=0.0471, r_tip=q["vane_tip_r"] / 1000,
+              ar_eff_factor=L["vane_ar_factor"], cl_max=L["vane_cl_max"])
+    ex = m.exit_design
+    d_max = math.radians(L["vane_delta_max"])
+    bare = trim_roll(ex, ex, None, vp, d_max)
+    trims = {md: trim_roll(ex, ex, {**m.fins, "m_dev": md}, vp, d_max) for md in L["m_dev_range"]}
+    worst = max(abs(math.degrees(t["delta"])) for t in trims.values())
+    add("Control", "Propeller reaction in hover", "Trim, deviation band", "vane angle left for torque trim, limit 5 deg",
+        worst, 5.0, "deg", 1.0)
+    full = vane_moment(ex, ex, m.fins, vp, d_max)
+    ten = vane_moment(ex, ex, m.fins, vp, math.radians(10))
+    arm_c = (q["x_vane_hinge"] - xcg) / 1000
+    S_w = w["chord"] * w["span"] * 1e-6
+    a_w = 0.5 * L["rho"] * L["Cd_plate"] * S_w * (m.x_le + .5 * w["chord"] - xcg) / 1000
+    wind = []
+    for arm_i in L["inlet_arm_range"]:                       # M = a V^2 + m_dot arm V
+        b_ = ex.mdot * arm_i
+        wind.append((-b_ + math.sqrt(b_ ** 2 + 4 * a_w * 2 * full["F"] * arm_c)) / (2 * a_w))
+    hover = dict(V=ex.V, q=ex.q, swirl=[math.degrees(ex.swirl(r / 1000)) for r in (40.6, 73.0, 104.5)], Q=ex.Q,
+                 overturn=math.degrees(m.fin_overturn), bare_have=bare["have"], bare_ok=bare["ok"], trim_deg=worst,
+                 roll10=ten["M"], roll20=full["M"], F10=ten["F"], F20=full["F"], pitch10=2 * ten["F"] * arm_c,
+                 pitch20=2 * full["F"] * arm_c, slope=ten["slope"], wind=sorted(wind), f_vane=f_vb,
+                 play=math.degrees(2 * 0.04 / 10))
 
     # ------------------------------------------------ vibration
     f1 = prop["rpm_hover"] / 60
@@ -365,8 +404,7 @@ def run_checks(m: DetailModel, tab) -> Dict[str, object]:
                m_aft=aft, F_imbalance=F_im)
     I_cg = inertia(m, tab)
     arm_v = (q["x_vane_hinge"] - xcg) / 1000
-    F10 = 5.34 * math.radians(10) * (W / (math.pi * 0.1015 ** 2)) * S_v * 1.0
-    ctl = dict(I=I_cg, arm=arm_v, ddot_pitch=math.degrees(2 * F10 * arm_v / I_cg[1]), ddot_yaw=math.degrees(2 * F10 * arm_v / I_cg[2]),
-               ddot_roll=math.degrees(4 * F10 * 0.0735 / I_cg[0]))
-    return dict(F_aileron=F_a, M=M, cg=xcg, checks=out, joints=jt, prop=prop, land=land, tip=tip, vib=vib, ctl=ctl,
+    ctl = dict(I=I_cg, arm=arm_v, ddot_pitch=math.degrees(hover["pitch10"] / I_cg[1]),
+               ddot_yaw=math.degrees(hover["pitch10"] / I_cg[2]), ddot_roll=math.degrees(hover["roll10"] / I_cg[0]))
+    return dict(hover=hover, F_aileron=F_a, M=M, cg=xcg, checks=out, joints=jt, prop=prop, land=land, tip=tip, vib=vib, ctl=ctl,
                 spar_defl=defl, F_pin=F_pin, F_vane=F_v)

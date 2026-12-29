@@ -143,6 +143,7 @@ class DetailModel:
         self.c = cfg
         self.x_le = x_wing_le
         self.hull = Hull(cfg["hull"])
+        self._hover_design()
         self.parts: Dict[str, Part] = {}
         self.fasteners: List[Fastener] = []
         self._fuselage()
@@ -170,11 +171,34 @@ class DetailModel:
             rec("duct", "LEG", 8 + 2 * FIT, polar(q["leg_root"][1], q["leg_root"][0], az),
                 (us / n, ur / n * u[1], ur / n * u[2]), "leg tube, 34 deep")
         for az in VANE_AZ.values():
-            rec("centerbody", "BRG", 8.05, polar(q["x_vane_hinge"], 34.0, az), radial(az), "693ZZ seats, r 20.5 and 34, 4 deep")
+            rec("vane_cartridge", "BRG", 9.05, polar(q["x_vane_hinge"], 34.0, az), radial(az), "684ZZ seats, r 20.5 and 34, 4 deep")
+        xv, dsh, fl = q["x_vane_hinge"], q["vane_shaft_d"], q["vane_shaft_d"] / 2 - .3
+        rr = self.hull.h["r_end"] + 1.0
+        for nm, az in VANE_AZ.items():
+            u, tg = radial(az), radial(az + 90)
+            neg = tuple(-t for t in tg)
+            rec(f"vane_lever_{nm}", "SHAFT", dsh, polar(xv, 24.55, az), u, "bore H7, through")
+            rec(f"vane_lever_{nm}", "J26", 2.5, polar(xv, 27.6, az), tg, "tap M3 to the bore")
+            rec(f"vane_lever_{nm}", "ROD", 1.52, tuple(a + 10 * b for a, b in zip(polar(xv, 30.7, az), tg)), u, "through")
+            rec(f"vane_root_{nm}", "SHAFT", dsh, polar(xv, rr, az), u, "bore H7, through")
+            for d_ in (tg, neg):
+                rec(f"vane_root_{nm}", "J26", 2.5, polar(xv, rr + 2.5, az), d_, "tap M3 to the bore")
+            for r_, d_, n_ in ((27.6, tg, "5 long"), (rr + 2.5, tg, "4 long"), (rr + 2.5, neg, "4 long")):
+                rec(f"vane_shaft_{nm}", "FLAT", 2 * fl, tuple(a + fl * b for a, b in zip(polar(xv, r_, az), d_)), d_,
+                    f"flat 0.3 deep, {n_}")
         for sd, sg in (("L", -1), ("R", 1)):
             yl = self.c["frame"]["y_lon"] * sg
             rec(f"saddle_spar_{sd}", "SPAR", 8 + 2 * FIT, (self.x_spar, yl, w["z_spar"]), (0, 1, 0), "through")
             rec(f"saddle_pin_{sd}", "PIN", 4 + 2 * FIT, (self.x_pin, yl, self.z_pin), (0, 1, 0), "through")
+
+    def _hover_design(self):
+        """Duct-exit flow the fins are cut for (fixed design mass, so geometry is stable)."""
+        from .vanes import hover_exit, solve_overturn
+        L, q, f = self.c["loads"], self.c["tail"], self.c["tail"]["fins"]
+        self.exit_design = hover_exit(q["hover_T"], q["hover_Q"], L["rho"], self.c["hull"]["r_end"] / 1000,
+                                      q["r_duct_in"] / 1000)
+        self.fins = dict(n=f["n"], chord=(f["x"][1] - f["x"][0]) / 1000, m_dev=f["m_dev"], overturn=0.0)
+        self.fin_overturn = self.fins["overturn"] = solve_overturn(self.exit_design, self.fins)
 
     # -- bookkeeping
     def add(self, name, solid, material, kind, fill=1.0, mass=None, note=""):
@@ -205,7 +229,7 @@ class DetailModel:
         lid = shell.intersect(box(-1, h["x_lid_aft"], -BIG, BIG, -BIG, h["z_split"] - 0.2))
 
         # longeron landing pads: flat 0.65 mm fill so screws do not pull the skin in
-        self.x_side = [118.0, 150.0, 190.0, 235.0, self.x_spar, 394.5]
+        self.x_side = [118.0, 150.0, 190.0, 235.0, self.x_spar, self.x_pin + 12.05]   # last one: between J14 and J03
         y_seat = yl + s / 2 + 1.5            # recessed head seat, flush with the skin
         solid = H.body(0, h["x_tail"], -0.45)      # pads fuse into mid-skin
         for x in self.x_side:
@@ -263,7 +287,7 @@ class DetailModel:
                 if x == 150.0:
                     self.fix("J02 bulkhead-longeron", "M3", 20, (x, y0, 0), (0, -sg, 0),
                              clear + ["payload_bulkhead"], "nut", grip=grip + 5)
-                elif x >= 390:
+                elif x == self.x_side[-1]:
                     self.fix("J04 tailcone-longeron", "M3", 20, (x, y0, 0), (0, -sg, 0),
                              clear + ["tailcone"], "nut", grip=grip + 5)
                 else:
@@ -635,13 +659,15 @@ class DetailModel:
         f = self.c["frame"]
         # -- tailcone, one print, tongues onto the longerons
         tc = H.body(h["x_tail"] + .2, h["L"]).cut(H.body(h["x_tail"] - 1, h["L"] + 1, -h["t_tail"]))
-        lip = (H.body(h["x_tail"] - 6, h["x_tail"] + 8, -h["t_skin"] - .15)
+        lip = (H.body(h["x_tail"] - 4.5, h["x_tail"] + 8, -h["t_skin"] - .15)
                .cut(H.body(h["x_tail"] - 7, h["x_tail"] + 9, -h["t_skin"] - 1.8)))
         lip = lip.cut(box(390, 412, -60, 60, -4.6, 5.4))
+        for sg in (-1, 1):                          # room for the pin saddles
+            lip = lip.cut(box(390, 400, sg * 37, sg * 60, 3.0, 15.5))
         tc = tc.union(lip)
         yi = f["y_lon"] - f["side"] / 2
         for sg in (-1, 1):
-            tongue = box(388, 430, sg * (yi - 5), sg * yi, -9, 3.9)
+            tongue = box(387, 430, sg * (yi - 5), sg * yi, -9, 3.9)
             web = box(424.3, 430, sg * (yi - 5), sg * 60, -9, 3.9).intersect(H.body(400, 440, -0.8))
             pad = box(405, 417, sg * (yi + 8.05), sg * 60, -4, 4).intersect(H.body(401, 440, -0.6))
             tc = tc.union(tongue).union(web).union(pad)
@@ -802,6 +828,39 @@ class DetailModel:
             hub = hub.union(rot(blade, 120 * k + 60).cut(keep_out))
         return hub.cut(cyl((x0 - 1, 0, 0), (1, 0, 0), 30, 5.0))
 
+    def _fins(self):
+        """Swirl fins: circular-arc camber, nose on the local swirl, tail overturned."""
+        from .vanes import fin_angles
+        q = self.c["tail"]
+        f = q["fins"]
+        x0, x1 = f["x"]
+        n = 14
+        wires = []
+        for r in (39.8, 48.0, 58.0, 70.0, 82.0, 94.0, f["r_tip"]):
+            a = fin_angles(self.exit_design, r / 1000, self.fin_overturn)
+            ang = [a["le"] + (a["te"] - a["le"]) * i / n for i in range(n + 1)]
+            dx = (x1 - x0) / n
+            t = [0.0]
+            for i in range(n):
+                t.append(t[-1] + math.tan(.5 * (ang[i] + ang[i + 1])) * dx)
+            mid = .5 * (max(t) + min(t))
+            up, lo = [], []
+            for i in range(n + 1):
+                h = f["t"] / 2 * (0.55 if i in (0, n) else 1.0)
+                s_, c_ = math.sin(ang[i]), math.cos(ang[i])
+                x, y = x0 + i * dx, t[i] - mid               # y counted along the swirl
+                up.append((-(x - h * s_), -(y + h * c_)))
+                lo.append((-(x + h * s_), -(y - h * c_)))
+            wires.append(cq.Workplane("XY", origin=(0, 0, r)).moveTo(*up[0])
+                         .spline(up[1:], includeCurrent=True).lineTo(*lo[-1])
+                         .spline(lo[::-1][1:], includeCurrent=True).close().wires().val())
+        fin = cq.Workplane(obj=cq.Solid.makeLoft(wires, False))
+        out = None
+        for k in range(f["n"]):
+            g = rot(fin, 360.0 * k / f["n"])
+            out = g if out is None else out.union(g)
+        return out
+
     def _centerbody(self):
         q, c = self.c["tail"], self.c["cots"]
         a, b = q["x_cb"]
@@ -812,23 +871,39 @@ class DetailModel:
         for x, az in zip(q["x_stator"], DIAG):
             for s in (0, 180):
                 cb = cb.union(cyl(polar(x, 24, az + s), radial(az + s), R - 24.8, 15))
-        # vane bearing webs: two 8x4 mm pockets for F693ZZ either side of the lever
+        # drive cartridge: everything that moves, bearings and servos included, sits on
+        # one spider that slides in from aft and is held by the four J21 screws
+        cart = cyl((b - 2.8, 0, 0), (1, 0, 0), 2.8, 2 * (R - t - .25), 34)
         xv = q["x_vane_hinge"]
+        dsh, (bi, bo, bw) = q["vane_shaft_d"], q["vane_bearing"]
+        fl = dsh / 2 - .3                                   # depth of the shaft flats
         for az in VANE_AZ.values():
             blk = (box(xv - 7, xv + 7, -7, 7, 19.0, 24.5)
-                   .union(box(xv - 7, xv + 7, -7, 7, 34.0, R - .4))
-                   .union(box(xv - 7, xv + 7, 5.6, 7.4, 19.0, R - .8)))
+                   .union(box(xv - 7, xv + 7, -7, 7, 34.0, 45).intersect(
+                       cyl((xv - 12, 0, 0), (1, 0, 0), 24, 2 * (R - t - .25))))
+                   .union(box(xv - 7, xv + 7, 5.8, 7.6, 19.0, R - t - 1.0)))
+            # hard stops: two columns between the bearing webs catch the lever arm at 25 deg
+            y_s = 6.2
+            t25, c25 = math.tan(math.radians(q["vane_stop_deg"])), math.cos(math.radians(q["vane_stop_deg"]))
+            x_s = y_s * t25 + 1.8 / c25
+            for sg in (-1, 1):
+                blk = blk.union(box(xv + sg * x_s, xv + sg * 7.0, -7.0, -5.4, 19.0, R - t - 1.0))
             sx0, sx1 = q["x_servo"]
             rt, W = q["r_servo_top"], c["servo"]["dims"][1]
             cradle = (box(sx0 - .1 - 1.6, sx1 + .1 + 1.6, -W / 2 - 1.8, W / 2 + 1.8, rt - 13, rt - 3.5)
                       .cut(box(sx0 - .1, sx1 + .1, -W / 2 - .15, W / 2 + .15, 0, 40)))
-            # cradle feet to the front wall
-            cradle = cradle.union(box(a + .5, sx0 - .1, -W / 2 - 1.8, W / 2 + 1.8, 13.2, rt - 3.5))
             # side ears carry the servo strap screws
             for sg in (-1, 1):
                 cradle = cradle.union(box(588, 596, sg * (W / 2 + .15), sg * (W / 2 + 6.3), rt - 11.5, rt - 3.5))
-            tie = box(sx1 + .1, xv - 6, -W / 2 - 1.8, W / 2 + 1.8, 19.0, 24.5)
-            cb = cb.union(rot(cradle.union(blk).union(tie), az))
+            tie = box(sx1 + .6, xv - 6, -W / 2 - 1.5, W / 2 + 1.5, 19.2, 24.3)
+            # bore the arm in its own axes, then join: keeps the boolean clean at every azimuth
+            arm = blk.union(tie).union(cradle)
+            for z0, h_, d_ in ((18, 30, 6.8), (20.5, bw + .01, bo + .05), (34.0, bw + .01, bo + .05)):
+                arm = arm.cut(cyl((xv, 0, z0), (0, 0, 1), h_, d_))
+            cart = cart.union(rot(arm, az))
+            # open slot: the shaft enters the shell from aft with the cartridge
+            cb = cb.cut(rot(box(xv - 3.8, b + 1, -3.8, 3.8, 20, 60), az))
+        cb = cb.union(self._fins())
         # clear bores through everything
         for x, az in zip(q["x_stator"], DIAG):
             cb = cb.cut(cyl(polar(x, 60, az + 180), radial(az), 120, q["d_stator"][0] + 2 * FIT))
@@ -836,17 +911,14 @@ class DetailModel:
                      tuple(m_ + 7.5 * n_ for m_, n_ in zip(polar(x, 31, az), (1, 0, 0))),
                      (-1, 0, 0), ["centerbody", "stator_tube_%d" % (1 if az == DIAG[0] else 2)],
                      "nut", grip=15)
-        for az in VANE_AZ.values():
-            cb = cb.cut(rot(cyl((xv, 0, 18), (0, 0, 1), 30, 6.0), az))
-            cb = cb.cut(rot(cyl((xv, 0, 20.5), (0, 0, 1), 4.01, 8.05), az))
-            cb = cb.cut(rot(cyl((xv, 0, 34.0), (0, 0, 1), 4.01, 8.05), az))
         # cone screw bosses at 45 deg
         for az in (45, 135, 225, 315):
-            cb = cb.union(cyl(polar(b - 9, 34.2, az), (1, 0, 0), 9, 11.0)
+            cb = cb.union(cyl(polar(b - 11, 34.2, az), (1, 0, 0), 8.1, 11.0)
                           .intersect(cyl((a, 0, 0), (1, 0, 0), b - a, 2 * R - .8)))
-            self.fix("J21 cone-centerbody", "M3", 10, polar(b + 2.5, 34.2, az), (-1, 0, 0),
-                     ["tail_fairing"], "insert", "centerbody", grip=2.5, light=True)
-        self.add("centerbody", cb, "PETG", "print", 0.80)
+            self.fix("J21 cartridge-centerbody", "M3", 12, polar(b + 2.5, 34.2, az), (-1, 0, 0),
+                     ["tail_fairing", "vane_cartridge"], "insert", "centerbody", grip=5.4)
+        self.add("centerbody", cb, "PETG", "print", 0.85)
+        self.add("vane_cartridge", cart, "PETG", "print", 0.80)
         Lc = q["L_cone"]
         cone = revolve([(b + .1, R), (b + 2.5, R), (b + Lc, 14), (b + Lc, 5), (b + Lc - 1.2, 5),
                         (b + Lc - 1.2, 12.6), (b + 3.4, R - 2.2), (b + 2.5, R - 2.2), (b + 2.5, 28), (b + .1, 28)])
@@ -873,46 +945,55 @@ class DetailModel:
             for sg in (-1, 1):
                 p = tuple(m_ + sg * (W / 2 + 3.3) * t_ for m_, t_ in zip(polar(592, rt + 1.55, az), tg))
                 self.fix("J22 servo strap", "M2", 10, p, tuple(-x for x in u),
-                         [f"servo_strap_{nm}"], "insert", "centerbody", grip=5.05)
+                         [f"servo_strap_{nm}"], "insert", "vane_cartridge", grip=5.05)
             # horn, lever, pushrod
             horn = cyl((xsft, 0, rt + 1.7), (0, 0, 1), 1.8, 7, 4.0).union(
                 box(xsft - 1.8, xsft + 1.8, -12, -3.2, rt + 1.7, rt + 3.5)).cut(
-                cyl((xsft, -10, rt + 1), (0, 0, 1), 4, 1.6))
+                cyl((xsft, -10, rt + 1), (0, 0, 1), 4, 1.54))
             self.add(f"servo_horn_{nm}", rot(horn, az), "AL6061", "cots", mass=0.8, note="KST 15T arm, 10 mm")
-            # long lever hub fills the space between the bearings (0.2 shim each side), so it
+            # long lever hub fills the space between the bearings and touches only their inner
+            # rings (d5.4 bosses, 0.05 clearance each side), so it
             # locates the shaft both ways and has room for an M3 set screw on the shaft flat
-            lever = cyl((xv, 0, 24.7), (0, 0, 1), 9.1, 9, 3.0).union(
-                box(xv - 1.8, xv + 1.8, -12, -3.6, rt + 1.7, rt + 3.5))
-            lever = lever.cut(cyl((xv, 1.2, 28.0), (0, 1, 0), 4, 3.0)).cut(
-                cyl((xv, -10, rt + 1), (0, 0, 1), 4, 1.6))
+            lever = cyl((xv, 0, 24.9), (0, 0, 1), 8.7, 10.5).union(
+                cyl((xv, 0, 24.55), (0, 0, 1), 9.4, 5.4)).cut(cyl((xv, 0, 24), (0, 0, 1), 11, dsh)).union(
+                box(xv - 1.8, xv + 1.8, -12, -4.4, rt + 1.7, rt + 3.5))
+            lever = lever.cut(cyl((xv, -fl, 27.6), (0, -1, 0), 5, 3.0)).cut(
+                cyl((xv, -10, rt + 1), (0, 0, 1), 4, 1.54))
             self.add(f"vane_lever_{nm}", rot(lever, az), "AL6061", "cut", note="turned hub, 10 mm arm")
-            self.add(f"J26_{nm}1_setscrew", rot(cyl((xv, 1.2, 28.0), (0, 1, 0), 3, 3.0), az), "STEEL",
+            self.add(f"J26_{nm}1_setscrew", rot(cyl((xv, -fl, 27.6), (0, -1, 0), 3, 3.0), az), "STEEL",
                      "fastener", note="M3x3 set screw DIN 913 A2")
             rod = cyl((xsft, -10, rt + 4.4), (1, 0, 0), xv - xsft, 1.5)
             self.add(f"vane_pushrod_{nm}", rot(rod, az), "STEEL", "cots", mass=0.8,
                      note="1.5 mm wire, Z-bend + M2 keeper")
             for k, r0 in ((1, 20.5), (2, 34.0)):
-                self.add(f"bearing_{nm}{k}", rot(cyl((xv, 0, r0), (0, 0, 1), 4, 8, 3.0), az),
-                         "STEEL", "cots", mass=0.6, note="693ZZ 3x8x4")
-            sh = cyl((xv, 0, 19.2), (0, 0, 1), 34.8, 3)
-            sh = sh.cut(box(xv - 2, xv + 2, 1.2, 2, 25.5, 30.5))
+                self.add(f"bearing_{nm}{k}", rot(cyl((xv, 0, r0), (0, 0, 1), bw, bo, bi), az),
+                         "STEEL", "cots", mass=1.0, note="684ZZ 4x9x4")
+            sh = cyl((xv, 0, 19.2), (0, 0, 1), 34.8, dsh)
+            sh = sh.cut(box(xv - 3, xv + 3, -fl, -3, 25.1, 30.1))
             for sg in (-1, 1):
-                sh = sh.cut(box(xv - 2, xv + 2, sg * 1.2, sg * 2, R + 1.5, R + 5.5))
-            self.add(f"vane_shaft_{nm}", rot(sh, az), "STEEL", "cut", note="3 mm h6 ground pin, three flats")
+                sh = sh.cut(box(xv - 3, xv + 3, sg * fl, sg * 3, R + 1.5, R + 5.5))
+            self.add(f"vane_shaft_{nm}", rot(sh, az), "STEEL", "cut", note="4 mm h6 ground pin, three flats")
             x0, x1 = xv - .25 * ch, xv + .75 * ch
             rr = R + 1.0
-            vane = box(x0, x1, -tv / 2, tv / 2, rr + 5.5, q["vane_tip_r"]).cut(
-                cyl((xv, 0, rr + 4), (0, 0, 1), 10.5, 7.0))
-            root = (box(x0, x1 - 2, -5, 5, rr, rr + 5)
-                    .union(cyl((xv, 0, rr), (0, 0, 1), 12.9, 6.9))
-                    .union(box(xv + 3, x1 - 2, tv / 2 + .05, 5, rr + 4.5, rr + 13.5))
-                    .union(box(xv + 3, x1 - 2, -5, -tv / 2 - .05, rr + 4.5, rr + 13.5))
-                    .cut(cyl((xv, 0, rr - 1), (0, 0, 1), 20, 3.02)))
+            # plate with an elliptical nose and a tail tapered over the last quarter
+            nose = [(x0 + 2 * tv * (1 - math.cos(math.radians(a_))), tv / 2 * math.sin(math.radians(a_)))
+                    for a_ in range(0, 91, 15)]
+            half = nose + [(x1 - ch / 4, tv / 2), (x1, .25)]
+            sec_ = half + [(x, -y) for x, y in half[::-1][:-1]]
+            vane = (cq.Workplane("XY", origin=(0, 0, rr + 5.5)).polyline([(-x, y) for x, y in sec_]).close()
+                    .extrude(q["vane_tip_r"] - rr - 5.5))
+            vane = vane.cut(cyl((xv, 0, rr + 4), (0, 0, 1), 10.5, 8.1))
+            xr = xv + 14.0
+            root = (box(xv - 5.5, xr, -5, 5, rr, rr + 5)
+                    .union(cyl((xv, 0, rr), (0, 0, 1), 12.9, 8.0))
+                    .union(box(xv + 3, xr, tv / 2 + .05, 5, rr + 4.5, rr + 13.5))
+                    .union(box(xv + 3, xr, -5, -tv / 2 - .05, rr + 4.5, rr + 13.5))
+                    .cut(cyl((xv, 0, rr - 1), (0, 0, 1), 20, dsh + .02)))
             for k, sg in ((2, -1), (3, 1)):
-                root = root.cut(cyl((xv, sg * 1.2, rr + 2.5), (0, sg, 0), 5, 3.0))
-                self.add(f"J26_{nm}{k}_setscrew", rot(cyl((xv, sg * 1.2, rr + 2.5), (0, sg, 0), 3, 3.0), az),
+                root = root.cut(cyl((xv, sg * fl, rr + 2.5), (0, sg, 0), 5, 3.0))
+                self.add(f"J26_{nm}{k}_setscrew", rot(cyl((xv, sg * fl, rr + 2.5), (0, sg, 0), 3, 3.0), az),
                          "STEEL", "fastener", note="M3x3 set screw DIN 913 A2")
-            self.add(f"vane_{nm}", rot(vane, az), "CFRP", "cut", note="2 mm CFRP sheet")
+            self.add(f"vane_{nm}", rot(vane, az), "CFRP", "cut", note="1.5 mm CFRP sheet")
             self.add(f"vane_root_{nm}", rot(root, az), "AL6061", "cut", note="CNC, slit root clamp")
             for dx in (6.0, 11.0):
                 p = tuple(m_ + 5 * t_ for m_, t_ in zip(polar(xv + dx, rr + 9.5, az), tg))

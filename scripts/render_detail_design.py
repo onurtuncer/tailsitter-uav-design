@@ -70,6 +70,45 @@ def shot(actors, fn, focus, direction, up, scale, size):
     p.Write()
 
 
+def module(m, A, out):
+    """The vane module on its own: complete, cut open, exploded, and one drive close up."""
+    cart = ("vane", "servo_vane", "servo_strap", "servo_horn", "bearing", "J22", "J23", "J26")
+    group = cart + ("centerbody", "tail_fairing", "J21")
+    is_in = lambda n: n.startswith(group)  # noqa: E731
+    shot(A(is_in), out / "vane-module.png", (-612, 0, 0), (-1, .62, -.55), (0, 0, -1), 112, (1300, 1100))
+    quarter = box(500, 700, 0, 200, -200, 0)
+    shot(A(is_in, {"centerbody", "tail_fairing", "vane_cartridge"}, None, quarter), out / "vane-module-cut.png",
+         (-608, 12, -22), (-.35, 1, -.62), (0, 0, -1), 62, (1400, 1100))
+
+    def offs(n):
+        if n.startswith("tail_fairing"):
+            return -150, 0, 0
+        if n.startswith("J21"):
+            return (-185 if n.endswith("screw") else 0), 0, 0
+        return (-75 if n.startswith(cart) else 0), 0, 0
+    shot(A(is_in, (), offs), out / "vane-module-exploded.png", (-690, 0, 0), (-.55, 1, -.5), (0, 0, -1), 130, (1900, 1050))
+
+    # one drive pulled apart along its own shaft
+    def one(n):
+        if not n.startswith(cart) or n == "vane_cartridge":
+            return False
+        c = m.parts[n].solid.val().Center()
+        return c.z < -10 and abs(c.y) < 13
+    z = {"vane_B": -62, "vane_root_B": -48, "J23": -48, "J26_B2": -48, "J26_B3": -48, "vane_shaft_B": -24, "bearing_B2": -13,
+         "vane_lever_B": 0, "J26_B1": 0, "bearing_B1": 13, "servo_strap_B": -22, "J22": -36, "servo_horn_B": -12,
+         "vane_pushrod_B": -16, "servo_vane_B": 0}
+
+    def pull(n):
+        for key, v in z.items():
+            if n.startswith(key):
+                dy = -16 if n.startswith("J26_B2") else 16 if n.startswith("J26_B3") else 0
+                if n.startswith("J23"):
+                    dy = 16 if n.endswith("nut") == (m.parts[n].solid.val().Center().y > 0) else 0
+                return 0, dy, v
+        return 0, 0, 0
+    shot(A(one, (), pull), out / "vane-drive.png", (-615, 0, -88), (-.35, 1, -.25), (0, 0, -1), 88, (1000, 1300))
+
+
 def main():
     cfg = yaml.safe_load((ROOT / "config/detail_design.yaml").read_text())
     x_le = json.loads((ROOT / "out/detail/summary.json").read_text())["wing_LE_station"]
@@ -81,7 +120,7 @@ def main():
         acts = []
         for n, p in m.parts.items():
             if keep(n):
-                s = p.solid.cut(cutter).val() if n in halve else p.solid.val()
+                s = p.solid.cut(cutter, clean=False).val() if n in halve else p.solid.val()
                 acts.append(actor(s, color_of(n, p.kind), offs(n) if offs else (0, 0, 0)))
         return acts
 
@@ -120,11 +159,7 @@ def main():
 
     # propeller alone, vane drive, aileron drive
     shot(A(lambda n: n.startswith(("propeller", "prop_"))), out / "propeller.png", (-m.x_prop, 0, 0), (-1, .35, -.3), (0, 0, -1), 108, (1000, 1000))
-    vane = ("vane", "servo_vane_T", "servo_horn_T", "servo_strap_T", "bearing_T", "J26_T", "J23")
-    cut = box(-10, 800, -300, -3.0, -200, 200)
-    shot(A(lambda n: (n.startswith(vane) and not n.endswith(("_B", "_L", "_R")) and m.parts[n].solid.val().Center().z > 10
-                      and abs(m.parts[n].solid.val().Center().y) < 14) or n == "centerbody", ("centerbody",), None, cut),
-         out / "vane-drive.png", (-606, 0, 55), (.25, -1, -.35), (0, 0, -1), 52, (1200, 1000))
+    module(m, A, out)
     k = m.ail_kin
     ail = ("aileron_R", "aileron_horn_R", "aileron_pushrod_R", "servo_aileron_R", "servo_arm_aileron_R", "hinge_wing_R",
            "hinge_aileron_R", "hinge_pin_R", "wing_R_outer")

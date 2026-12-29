@@ -155,3 +155,29 @@ def _rot(axis, deg):
     t = gp_Trsf()
     t.SetRotation(gp_Ax1(gp_Pnt(0, 0, 0), gp_Dir(axis.x, axis.y, axis.z)), math.radians(deg))
     return cq.Matrix(t)
+
+
+CARTRIDGE = ("vane", "servo_vane", "servo_strap", "servo_horn", "bearing", "J22", "J23", "J26")
+
+
+def withdraw_clashes(m: DetailModel, steps=(2, 5, 9, 14, 20, 27, 35, 45)) -> List[Tuple[str, str, float, float]]:
+    """Slide the vane cartridge out aft, fairing and J21 screws removed, tubes in place."""
+    import cadquery as cq
+
+    gone = CARTRIDGE + ("tail_fairing", "J21")
+    mv = {n: p.solid.val() for n, p in m.parts.items() if n.startswith(CARTRIDGE)}
+    st = {n: (p.solid.val(), p.solid.val().BoundingBox()) for n, p in m.parts.items()
+          if not n.startswith(gone) and -p.solid.val().BoundingBox().xmin > 560}
+    out = []
+    for d in steps:
+        for n, s in mv.items():
+            t = s.translate(cq.Vector(-d, 0, 0))
+            b = t.BoundingBox()
+            for o, (so, bo) in st.items():
+                if (b.xmin > bo.xmax or bo.xmin > b.xmax or b.ymin > bo.ymax or bo.ymin > b.ymax
+                        or b.zmin > bo.zmax or bo.zmin > b.zmax):
+                    continue
+                v = t.intersect(so).Volume()
+                if v > TOL_MM3:
+                    out.append((n, o, float(d), v))
+    return out

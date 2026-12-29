@@ -11,12 +11,17 @@ is tagged.
 
 ### Added
 
-- **Detail mechanical design** (ADR-0020 to 0022, proposed): 343-solid
+- **Detail mechanical design** (ADR-0020 to 0022, proposed): 340-plus-solid
   CAD model including every screw, nut and insert, hand-calculated strength
   checks, torque table, BOM and A3 part drawings. Build it with
   `scripts/build_detail_design.py`; docs are in `docs/detail-design/`.
 
+- Swirl fins, larger vanes and a removable vane-drive cartridge (ADR-0023).
+
 ### Findings
+
+- The vanes cannot cancel the propeller reaction in hover, and the vane
+  model overstates jet pressure and swaps pitch and yaw (ADR-0023).
 
 - The frozen X4120 KV465 motor is too slow to hover the vehicle on 6S with
   an 8x6 propeller (ADR-0022). No conceptual output has been changed.

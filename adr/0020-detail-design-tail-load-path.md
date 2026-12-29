@@ -20,7 +20,7 @@ Three more layout faults block a build:
 
 ## Decision
 
-1. **Tail load path.** Two diagonal carbon tubes (10 x 8) pass right
+1. **Tail load path.** Two diagonal carbon tubes (10 x 7) pass right
    through the tailcone and end in blocks on the duct. Two more pass
    through the centerbody behind the propeller. The duct joins them.
 2. **Blades alone cross the gap.** The propeller's own 15 mm hub sits on the

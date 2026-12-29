@@ -25,12 +25,31 @@ The stator tubes also carry the servo wires in their bores.
 
 ## How the control surfaces turn
 
-![Vane drive: servo, lever, two bearings, vane](img/vane-drive.png)
+![Vane module, cut open](img/vane-module-cut.png)
 
-Each vane shaft runs in two 693ZZ bearings 13.5 mm apart. The lever hub
-fills the space between them, so one set screw both drives the shaft and
-keeps it from sliding. The servo sits beside the shaft and turns it through
-a parallelogram, so its own bearing carries no air load.
+### Fins first, then vanes
+
+The propeller leaves the air spinning, and an equal torque tries to spin the
+aircraft. Twelve fixed fins turn the air straight again and hand that torque
+back. The vanes then start from zero and keep their travel for control.
+
+### One cartridge
+
+![Vane module exploded along its axis](img/vane-module-exploded.png)
+
+All four drives sit on one spider. Take off the tail fairing with its four
+screws and the whole set slides out aft, wires last. The stator tubes stay in
+place because the four arms pass between them.
+
+### One drive
+
+![One vane drive pulled apart along its shaft](img/vane-drive.png)
+
+The shaft runs in two 684ZZ bearings 13.5 mm apart. The lever hub fills the
+space between them and touches only their inner rings, so one set screw both
+drives the shaft and keeps it from sliding. The servo turns it through a
+parallelogram, so its own bearing carries no air load. Two printed columns
+catch the lever if the servo runs away.
 
 ![Aileron drive with the servo cover removed](img/aileron-drive.png)
 
@@ -42,7 +61,7 @@ script drives every surface through that travel and fails on any contact.
 
 | Part | Sized by |
 |---|---|
-| Strut tubes, 10 x 8 | Bending at touchdown |
+| Strut tubes, 10 x 7 | Bending at touchdown, and staying above shaft speed |
 | Stator tubes, 10 x 8 | Staying above shaft speed, not strength |
 | Wing spar length | Skin buckling outboard of a shorter spar |
 | Leg splay | Tipping in wind on the ground |

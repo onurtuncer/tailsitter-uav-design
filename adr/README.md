@@ -33,3 +33,4 @@ Format: one file per decision, `NNNN-kebab-title.md`, each with
 | [0020](0020-detail-design-tail-load-path.md) | Detail design: the vane group hangs on the duct | Proposed |
 | [0021](0021-detail-strength-criteria.md) | Strength criteria for the detail design | Proposed |
 | [0022](0022-motor-and-propeller-match.md) | The frozen motor cannot hover the vehicle | Proposed |
+| [0023](0023-swirl-fins-and-vane-cartridge.md) | Swirl fins behind the propeller, vane drives in a removable cartridge | Proposed |

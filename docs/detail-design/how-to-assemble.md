@@ -59,31 +59,37 @@ the battery disconnected whenever the propeller is fitted.**
 3. Check that the duct bore runs true to the motor axis within 0.5 mm, then
    tighten the clamps (J17).
 
-## 6. Centerbody, on the bench
+## 6. Vane cartridge, on the bench
 
-1. Press eight 693ZZ bearings into their seats, from the gap between the
-   two webs. The inner one drops in first.
-2. Lay each servo in its cradle and fit the strap (J22).
-3. Clamp each vane in its root (J23).
-4. Hold the lever between the bearings with a 0.2 mm shim on each side.
-   Push the shaft in from outside and lock the lever set screw on its flat.
-   The lever hub now holds the shaft both ways. End play is 0.1 mm or less.
-5. Power the servos to neutral. Fit the vane roots and lock both set
-   screws on the flats (J26, 0.6 N·m, medium threadlocker). Trim to 0° with
-   the pushrods.
-6. Check 20° each way without contact.
+1. Set eight M2 inserts in the cartridge ears.
+2. Ream each pair of bearing seats in line. Press in eight 684ZZ bearings
+   from the gap between the webs, inner one first, with retaining compound
+   on the outer ring only.
+3. Drop each servo in from outside. Fit the strap (J22).
+4. Hold a lever between its bearings and push the shaft in from outside.
+   Check 0.05 to 0.10 mm end play, or face the lever bosses. Lock the set
+   screw on the flat (J26, 0.6 N·m, medium threadlocker).
+5. Clamp each vane in its root (J23), slide it on the shaft and lock its two
+   set screws.
+6. Power the servos to neutral, then fit the pushrods. Trim to 0° against a
+   straightedge along the cartridge.
+7. Drive ±20°. Then push each lever by hand: it must meet its column near 25°.
 
 ## 7. Propeller and centerbody
 
 1. Fit the propeller with its lettered face forward, toward the motor. Add
    the washer and a **new** nyloc nut. Tighten to 2.5 N·m.
 2. Turn it by hand. Every tip must clear the duct by 2 mm or more.
-3. Slide the centerbody into the duct and push both stator tubes in from
-   outside.
-4. Fit J20 through the centerbody and J19 at the two pinned ends.
-5. Lead the servo wires out through the unpinned tube ends, along the
-   blocks and in through the strut tubes.
-6. Fit the tail fairing (J21).
+3. Set four inserts in the centerbody. Slide it into the duct with the fins
+   leading and push both stator tubes in from outside.
+4. Fit J20 from aft through the open centerbody, then J19 at the two pinned
+   ends.
+5. Lead the servo wires out through the unpinned tube ends, along the blocks
+   and in through the strut tubes.
+6. Slide the cartridge in from aft, shafts in their slots. Fit the tail
+   fairing over it with the four J21 screws, which hold both.
+
+To service a vane or servo, undo J21 and pull the cartridge out.
 
 ## 8. Legs
 

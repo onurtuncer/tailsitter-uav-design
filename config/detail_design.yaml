@@ -53,19 +53,27 @@ tail:
   r_duct_in: 104.5          # 2.5 mm tip clearance on the 204 mm prop
   t_duct: 1.0
   x_stator: [590.3, 600.5]
-  d_strut: [10.0, 8.0]      # landing case sizes it (docs/detail_design)
+  d_strut: [10.0, 7.0]      # landing case sizes it (docs/detail_design)
   d_stator: [10.0, 8.0]    # keeps the centerbody mode above 1/rev; bore carries servo wires
   L_strut: 250.0
   L_stator: 226.0
-  x_cb: [579.0, 628.0]      # stationary centerbody
+  x_cb: [579.0, 630.0]      # stationary centerbody
   L_cone: 18.0
   t_cb: 1.4
-  x_vane_hinge: 614.0
-  x_servo: [582.0, 605.5]
+  x_vane_hinge: 620.4
+  vane_stop_deg: 25.0       # printed hard stops; the controller limits at 20
+  vane_shaft_d: 4.0         # 3 mm put the vane bending mode on 1/rev
+  vane_bearing: [4.0, 9.0, 4.0]   # bore, OD, width: 684ZZ
+  hover_T: 25.4             # N, thrust the fins are cut for (2.59 kg)
+  hover_Q: 0.45             # N m, propeller torque there (vendor test power, 80 % drive efficiency)
+  # fixed fins behind the propeller: they take the swirl out, and with it the
+  # propeller reaction (ADR-0023).  Printed in one piece with the centerbody.
+  fins: {n: 12, x: [582.2, 607.0], r_tip: 104.2, t: 1.0, m_dev: 0.25}
+  x_servo: [583.5, 607.0]
   r_servo_top: 29.0
-  vane_chord: 20.7
+  vane_chord: 40.0
   vane_tip_r: 101.5
-  vane_t: 2.0
+  vane_t: 1.5
   leg_root: [117.0, 537.0]  # radius, station
   leg_foot: [218.0, 688.0]
 
@@ -119,6 +127,13 @@ loads:
   # vendor static test, EMAX 2812-930KV + 8060 3-blade at 25.2 V (g, W, rpm)
   prop_test: [[310, 63.0, 6180], [590, 124.74, 7940], [920, 219.74, 9710]]
   prop_test_max: [2980, 1217.16]
+  # hover control (ADR-0023)
+  vane_cl_max: 0.75         # flat plate, Re 70k [E]
+  vane_ar_factor: 1.5       # hub acts as a partial reflection plane [E]
+  vane_delta_max: 20.0      # deg
+  m_dev_range: [0.18, 0.32] # Carter deviation band used for the torque-trim check
+  wind_design: 5.0          # m/s, hover crosswind target
+  inlet_arm_range: [0.10, 0.20]  # m below the CG where momentum drag acts [E]
   imbalance_gmm: 5.0        # residual prop + bell unbalance [E]
 
 fasteners:   # As mm2, head_d, head_h (ISO 7380 button), nyloc (DIN 985) af,h ; T_insert/T_thru N.m

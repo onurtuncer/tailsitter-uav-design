@@ -6,7 +6,7 @@ import yaml
 
 pytest.importorskip("cadquery")
 
-from conceptual_design.detail.analysis import interferences, motion_clashes, solve_wing_station  # noqa: E402
+from conceptual_design.detail.analysis import interferences, motion_clashes, solve_wing_station, withdraw_clashes  # noqa: E402
 from conceptual_design.detail.calcs import run_checks  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -31,6 +31,30 @@ def test_no_interference(built):
 def test_control_surfaces_sweep_freely(built):
     """Vanes, ailerons, horns, rods and hinges through +/-20 degrees."""
     assert motion_clashes(built[1]) == []
+
+
+def test_vane_cartridge_slides_out_with_tubes_in_place(built):
+    assert withdraw_clashes(built[1]) == []
+
+
+def test_fins_cancel_the_propeller_reaction(built):
+    """Without fins the vanes cannot stop the airframe spinning; with them they barely move."""
+    h = built[2]["hover"]
+    assert h["bare_have"] < 0.7 * h["Q"]
+    assert h["trim_deg"] < 5.0
+
+
+def test_fin_nose_follows_the_propeller_swirl(built):
+    """On the +z fin air arrives moving toward -y (the way that blade moves), so the nose is at +y."""
+    import cadquery as cq
+    _, m, _ = built
+    x0, x1 = m.c["tail"]["fins"]["x"]
+    cb = m.parts["centerbody"].solid.val()
+
+    def y_at(st):
+        s = cb.intersect(cq.Solid.makeBox(0.4, 14, 0.4, cq.Vector(-st - 0.2, -7, 60)))
+        return s.Center().y
+    assert y_at(x0 + 1) > y_at((x0 + x1) / 2) + 1.0
 
 
 def test_propeller_matches_vendor_envelope(built):
@@ -102,6 +126,6 @@ def test_modes_clear_the_shaft_speed(built):
 
 def test_regression_pins(built):
     _, m, r = built
-    assert r["M"] == pytest.approx(2.54, abs=0.03)
-    assert r["cg"] == pytest.approx(302.7, abs=3.0)
-    assert r["prop"]["TW"] == pytest.approx(1.14, abs=0.03)
+    assert r["M"] == pytest.approx(2.58, abs=0.03)
+    assert r["cg"] == pytest.approx(309.0, abs=3.0)
+    assert r["prop"]["TW"] == pytest.approx(1.12, abs=0.03)
