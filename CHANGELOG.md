@@ -18,6 +18,11 @@ is tagged.
 
 - Larger vanes and a removable vane-drive cartridge (ADR-0023).
 
+### Fixed
+
+- Centerbody: cartridge bosses now have a full-width web and a print ramp, and
+  no longer block the screwdriver path to the J20 screws.
+
 ### Findings
 
 - The vanes cannot cancel the propeller reaction in hover, and the vane

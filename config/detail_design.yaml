@@ -61,6 +61,7 @@ tail:
   L_cone: 18.0
   t_cb: 1.4
   x_vane_hinge: 620.4
+  boss_turn: 14.0           # deg, J21 bosses off the diagonals, clear of the J20 screwdriver
   vane_stop_deg: 25.0       # printed hard stops; the controller limits at 20
   vane_shaft_d: 4.0         # 3 mm put the vane bending mode on 1/rev
   vane_bearing: [4.0, 9.0, 4.0]   # bore, OD, width: 684ZZ

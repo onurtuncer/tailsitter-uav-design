@@ -44,6 +44,31 @@ def test_vanes_cannot_hold_the_propeller_reaction(built):
     assert h["Q"] == pytest.approx(0.45, abs=0.01)
 
 
+def test_cartridge_bosses_grow_out_of_the_shell(built):
+    """Solid across the full boss width up to the wall, and ramped from below: nothing hangs free."""
+    import cadquery as cq
+
+    from conceptual_design.detail.cad import radial
+    cfg, m, _ = built
+    cb, b = m.parts["centerbody"].solid.val(), cfg["tail"]["x_cb"][1]
+    for az in (45, 135, 225, 315):
+        u, w = radial(az + cfg["tail"]["boss_turn"]), radial(az + cfg["tail"]["boss_turn"] + 90)
+        for st, r in ((b - 5, 38.5), (b - 10, 38.5), (b - 12.5, 32.0), (b - 16, 36.0)):
+            for s in (-5.0, 5.0) if r > 38 else (0.0,):
+                assert cb.isInside(cq.Vector(-st, r * u[1] + s * w[1], r * u[2] + s * w[2])), (az, st, r, s)
+
+
+def test_screwdriver_reaches_the_centerbody_screws(built):
+    """J20 goes in from aft before the cartridge: a 3.8 mm path must be open."""
+    import cadquery as cq
+    _, m, _ = built
+    cb = m.parts["centerbody"].solid.val()
+    for n in ("J20_1_screw", "J20_2_screw"):
+        bb = m.parts[n].solid.val().BoundingBox()
+        path = cq.Solid.makeCylinder(1.9, 60, cq.Vector(bb.xmin - .05, bb.center.y, bb.center.z), cq.Vector(-1, 0, 0))
+        assert cb.intersect(path).Volume() < 1e-6, n
+
+
 def test_propeller_matches_vendor_envelope(built):
     cfg, m, _ = built
     p = cfg["cots"]["prop"]

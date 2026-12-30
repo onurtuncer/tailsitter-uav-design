@@ -875,10 +875,15 @@ class DetailModel:
                      tuple(m_ + 7.5 * n_ for m_, n_ in zip(polar(x, 31, az), (1, 0, 0))),
                      (-1, 0, 0), ["centerbody", "stator_tube_%d" % (1 if az == DIAG[0] else 2)],
                      "nut", grip=15)
-        # cone screw bosses at 45 deg
-        for az in (45, 135, 225, 315):
-            cb = cb.union(cyl(polar(b - 11, 34.2, az), (1, 0, 0), 8.1, 11.0)
-                          .intersect(cyl((a, 0, 0), (1, 0, 0), b - a, 2 * R - .8)))
+        # J21 bosses: full-width web to the shell and a 45 deg ramp under each, so they print
+        # without support; turned off the diagonals to leave J20 a straight driver path
+        az21 = [az + q["boss_turn"] for az in (45, 135, 225, 315)]
+        r0 = 34.2 - 5.5
+        ramp = revolve([(b - 11 - (R - t - r0), R - .4), (b - 11 - (R - t - r0), R - t), (b - 11, r0),
+                        (b - 2.9, r0), (b - 2.9, R - .4)])
+        for az in az21:
+            prof = cyl((b - 25, 0, 34.2), (1, 0, 0), 25, 11.0).union(box(b - 25, b, -5.5, 5.5, 34.2, R))
+            cb = cb.union(rot(prof, az).intersect(ramp))
             self.fix("J21 cartridge-centerbody", "M3", 12, polar(b + 2.5, 34.2, az), (-1, 0, 0),
                      ["tail_fairing", "vane_cartridge"], "insert", "centerbody", grip=5.4)
         self.add("centerbody", cb, "PETG", "print", 0.85)
@@ -886,7 +891,7 @@ class DetailModel:
         Lc = q["L_cone"]
         cone = revolve([(b + .1, R), (b + 2.5, R), (b + Lc, 14), (b + Lc, 5), (b + Lc - 1.2, 5),
                         (b + Lc - 1.2, 12.6), (b + 3.4, R - 2.2), (b + 2.5, R - 2.2), (b + 2.5, 28), (b + .1, 28)])
-        for az in (45, 135, 225, 315):
+        for az in az21:
             cone = cone.cut(cyl(polar(b + 2.5, 34.2, az), (1, 0, 0), 20, 6.4))
         self.add("tail_fairing", cone, "PETG", "print")
 

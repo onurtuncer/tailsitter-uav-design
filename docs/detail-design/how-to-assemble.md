@@ -82,7 +82,7 @@ the battery disconnected whenever the propeller is fitted.**
 2. Turn it by hand. Every tip must clear the duct by 2 mm or more.
 3. Set four inserts in the centerbody. Slide it into the duct,
    closed end leading, and push both stator tubes in from outside.
-4. Fit J20 from aft through the open centerbody, then J19 at the two pinned
+4. Fit J20 from aft, between the four cartridge bosses, then J19 at the two pinned
    ends.
 5. Lead the servo wires out through the unpinned tube ends, along the blocks
    and in through the strut tubes.
