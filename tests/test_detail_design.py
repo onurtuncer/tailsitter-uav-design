@@ -144,6 +144,25 @@ def test_rod_and_its_screws_are_reachable_on_the_bench(built):
         assert [n for n, s in rest.items() if s.intersect(rod).Volume() > 0.05] == [], k
 
 
+def test_vanes_stay_inside_the_duct(built):
+    """Ducted fan: no vane or fairing edge past the outlet, and tip clearance over the whole travel."""
+    from conceptual_design.detail.cad import VANE_AZ, radial
+    cfg, m, _ = built
+    q = cfg["tail"]
+    a, b = q["x_duct"]
+    ax = (q["x_vane_hinge"], 0, 0)
+    import cadquery as cq
+    p0 = cq.Vector(-ax[0], 0, 0)
+    for k, az in VANE_AZ.items():
+        for th in (-25, 0, 25):
+            s = m.parts[f"vane_{k}"].solid.val().rotate(p0, p0 + cq.Vector(*radial(az)), th)
+            bb = s.BoundingBox()
+            assert a < -bb.xmax and -bb.xmin < b - 3, (k, th)
+            assert max((v.Y ** 2 + v.Z ** 2) ** .5 for v in s.Vertices()) < q["r_duct_in"] - 1.5, (k, th)
+    assert -m.parts["tail_fairing"].solid.val().BoundingBox().xmin < b
+    assert q["leg_foot"][1] - b > 80        # room for the jet to leave above the ground
+
+
 def test_propeller_matches_vendor_envelope(built):
     cfg, m, _ = built
     p = cfg["cots"]["prop"]
@@ -213,6 +232,6 @@ def test_modes_clear_the_shaft_speed(built):
 
 def test_regression_pins(built):
     _, m, r = built
-    assert r["M"] == pytest.approx(2.605, abs=0.03)
-    assert r["cg"] == pytest.approx(312.0, abs=3.0)
-    assert r["prop"]["TW"] == pytest.approx(1.12, abs=0.03)
+    assert r["M"] == pytest.approx(2.687, abs=0.03)
+    assert r["cg"] == pytest.approx(321.0, abs=3.0)
+    assert r["prop"]["TW"] == pytest.approx(1.08, abs=0.03)

@@ -235,7 +235,7 @@ class DetailModel:
         h, f, H = self.c["hull"], self.c["frame"], self.hull
         # wing-dependent crossbeams: ahead of the spar, behind it, aft of the pin
         self.x_tab = self.x_spar + 34.0
-        self.x_cross = [f["x_cross_1"], self.x_spar - 27.0, self.x_spar + 22.5, self.x_pin + 16.6]
+        self.x_cross = [f["x_cross_1"], self.x_spar - 27.0, self.x_spar + 22.5, self.x_pin + 24.4]    # last one aft of the J04 screws
         s, t = f["side"], f["wall"]
         yl, a, b = f["y_lon"], *f["x_lon"]
         fill = self.c["print_fill"]["default"]
@@ -687,10 +687,11 @@ class DetailModel:
         lip = lip.cut(box(390, 412, -60, 60, -4.6, 5.4))
         for sg in (-1, 1):                          # room for the pin saddles
             lip = lip.cut(box(390, 400, sg * 37, sg * 60, 3.0, 15.5))
+        lip = lip.cut(box(390, 398.5, -60, -37, -11, -4))   # room for the aft lid lug
         tc = tc.union(lip)
         yi = f["y_lon"] - f["side"] / 2
         for sg in (-1, 1):
-            tongue = box(387, 430, sg * (yi - 5), sg * yi, -9, 3.9)
+            tongue = box(398, 430, sg * (yi - 5), sg * yi, -9, 3.9)
             web = box(424.3, 430, sg * (yi - 5), sg * 60, -9, 3.9).intersect(H.body(400, 440, -0.8))
             pad = box(405, 417, sg * (yi + 8.05), sg * 60, -4, 4).intersect(H.body(401, 440, -0.6))
             tc = tc.union(tongue).union(web).union(pad)
@@ -766,7 +767,8 @@ class DetailModel:
             x_st = q["x_strut"][i % 2]
             x_sa = q["x_stator"][i % 2]
             # deep block at the strut takes the leg moment; slim rail runs to the stator
-            pod = (box(a + 1.5, b, -7, 7, ri + .3, 113.5)
+            e = q["x_pod_end"]
+            pod = (box(a + 1.5, e, -7, 7, ri + .3, 113.5)
                    .union(box(x_st - 8, LR[1] + 12, -9, 9, ri + .3, 127)))
             # sloping leg socket
             axis = (us, 0.0, ur)
@@ -774,7 +776,7 @@ class DetailModel:
             p0 = (LR[1] + back * us, 0.0, LR[0] + back * ur)
             sock = cyl(p0, axis, 34, 14)
             pod = pod.union(sock)
-            pod = pod.cut(box(LR[1] + 16, b - 19, -4.6, 4.6, ri + 2.2, 111.5))       # lightening core
+            pod = pod.cut(box(LR[1] + 16, e - 19, -4.6, 4.6, ri + 2.2, 111.5))       # lightening core
             pod = pod.cut(cyl((LR[1], 0, LR[0]), axis, 40, 8 + 2 * FIT))
             pod = pod.cut(cyl((x_st, 0, ri - 2), (0, 0, 1), 30, q["d_strut"][0] + 2 * FIT))
             pod = pod.cut(cyl((x_sa, 0, ri - 2), (0, 0, 1), 14, q["d_stator"][0] + 2 * FIT))
@@ -804,7 +806,7 @@ class DetailModel:
             self.fix("J19 stator pin", "M2", 20, hd(x_sa, 108.8, 7), neg,
                      ["duct", f"stator_tube_{i+1}"], "nut", grip=14)
         self.add("duct", duct.cut(bore_all.intersect(cyl((a + 3, 0, 0), (1, 0, 0), b, 2 * ri))),
-                 "PETG", "print", 0.56, note="1 mm skin solid, pods 3 walls + 25 % gyroid")
+                 "PETG", "print", 0.74, note="1 mm skin solid, pods 3 walls + 25 % gyroid (45 % full)")
         self._centerbody()
 
     def _hex(self, p, d, af, h, bore):

@@ -35,3 +35,4 @@ Format: one file per decision, `NNNN-kebab-title.md`, each with
 | [0022](0022-motor-and-propeller-match.md) | The frozen motor cannot hover the vehicle | Proposed |
 | [0023](0023-larger-vanes-and-drive-cartridge.md) | Larger vanes, vane drives in a removable cartridge | Proposed |
 | [0024](0024-servos-sold-in-turkey.md) | Servos sold in Turkey: EMAX ES3352, on four short stator tubes | Proposed |
+| [0025](0025-duct-encloses-the-vanes.md) | Duct encloses the vanes | Proposed |

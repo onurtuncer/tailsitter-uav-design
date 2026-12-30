@@ -21,7 +21,7 @@ You need Python 3.12, because CadQuery does not install on 3.14.
 
 4. In `config/detail_design.yaml`, set `d_strut` to `[8.0, 6.0]` and build
    again with `--no-drawings`. The strut tube check fails, which shows why
-   the tube is 10 x 7.
+   the tube is 10 x 6.
 
 5. Restore the value and run the tests.
 

@@ -63,7 +63,7 @@ script drives every surface through that travel and fails on any contact.
 
 | Part | Sized by |
 |---|---|
-| Strut tubes, 10 x 7 | Bending at touchdown, and staying above shaft speed |
+| Strut tubes, 10 x 6 | Bending at touchdown, and staying above shaft speed |
 | Stator tubes, 10 x 8 | Staying above shaft speed, not strength |
 | Wing spar length | Skin buckling outboard of a shorter spar |
 | Leg splay | Tipping in wind on the ground |

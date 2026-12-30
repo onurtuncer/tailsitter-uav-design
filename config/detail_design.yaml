@@ -49,11 +49,12 @@ tail:
   t_plate: 2.0
   d_plate: 76.0
   r_plate_bolt: 34.0
-  x_duct: [503.0, 607.0]
+  x_duct: [503.0, 656.0]    # encloses the vanes (trailing edge 650.4) and the tail fairing
+  x_pod_end: 607.0          # strut/stator rails stop here, plain skin aft of it
   r_duct_in: 104.5          # 2.5 mm tip clearance on the 204 mm prop
   t_duct: 1.0
   x_stator: [590.3, 600.5]
-  d_strut: [10.0, 7.0]      # landing case sizes it (docs/detail_design)
+  d_strut: [10.0, 6.0]      # landing case sizes it (docs/detail_design)
   d_stator: [10.0, 8.0]    # keeps the centerbody mode above 1/rev; bore carries servo wires
   L_strut: 250.0
   r_stator_in: 24.2         # four short tubes: inner end at the socket mouth, outer end in the duct pod
@@ -75,7 +76,7 @@ tail:
   vane_tip_r: 101.5
   vane_t: 1.5
   leg_root: [117.0, 537.0]  # radius, station
-  leg_foot: [218.0, 688.0]
+  leg_foot: [232.0, 737.0]  # keeps 87 mm from duct outlet to ground
 
 cots:   # mass g, envelope mm.  source tag
   motor:   {pn: "EMAX Pro 2812 1100KV", mass: 80.0, d: 33.2, L_body: 27.0, L_shaft: 17.5, d_shaft: 5.0, pcd: 19.0}  # [V] 71.6 g bare + leads [E]

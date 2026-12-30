@@ -210,7 +210,7 @@ def run_checks(m: DetailModel, tab) -> Dict[str, object]:
 
     P = land["P"]
     Is = tube_I(*q["d_strut"])
-    add("Member", "Strut tube 10x7 CFRP", "LC3 landing", f"bending at tailcone wall, P = {P:.0f} N per leg",
+    add("Member", "Strut tube 10x6 CFRP", "LC3 landing", f"bending at tailcone wall, P = {P:.0f} N per leg",
         land["M_wall"] * q["d_strut"][0] / 2 / Is, CF["s_comp"], "MPa", U)
     add("Member", "Leg tube 8x6 CFRP", "LC3 landing", "bending at socket mouth",
         land["M_leg"] * 4 / I8, CF["s_comp"], "MPa", U)

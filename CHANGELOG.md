@@ -20,6 +20,8 @@ is tagged.
 
 ### Changed
 
+- The duct runs to station 656 and encloses the vanes; longer legs, 10 x 6 strut
+  tubes, corrected duct mass (ADR-0025).
 - Servos are EMAX ES3352, which Turkish shops stock, instead of KST X08. Four
   short stator tubes replace the two that crossed the hub (ADR-0024).
 

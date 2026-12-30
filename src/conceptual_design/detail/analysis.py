@@ -162,7 +162,7 @@ def _rot(axis, deg):
 CARTRIDGE = ("vane", "servo_vane", "servo_strap", "servo_horn", "bearing", "J22", "J23", "J26")
 
 
-def withdraw_clashes(m: DetailModel, steps=(2, 5, 9, 14, 20, 27, 35, 45)) -> List[Tuple[str, str, float, float]]:
+def withdraw_clashes(m: DetailModel, steps=(2, 5, 9, 14, 20, 27, 35, 45, 60, 80)) -> List[Tuple[str, str, float, float]]:
     """Slide the vane cartridge out aft, fairing and J21 screws removed, tubes in place."""
     import cadquery as cq
 
