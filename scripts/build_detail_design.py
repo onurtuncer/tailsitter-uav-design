@@ -26,11 +26,13 @@ from conceptual_design.detail.analysis import (  # noqa: E402
     interferences, motion_clashes, part_mass, solve_wing_station, withdraw_clashes)
 from conceptual_design.detail.calcs import run_checks  # noqa: E402
 from conceptual_design.detail.colors import color_of  # noqa: E402
+from conceptual_design.detail.printing import DOWN, SAYS, check_fuselage, oriented  # noqa: E402
 
 REV = "B"
 TITLES = {
     "shell_lower_fwd": "Lower shell, forward", "shell_lower_aft": "Lower shell, aft", "lid_fwd": "Lid, forward",
     "lid_aft": "Lid, aft", "longeron": "Longeron", "crossbeam": "Crossbeam", "payload_bulkhead": "Payload bulkhead",
+    "nose_ring": "Nose ring", "pitot_mast": "Pitot mast", "pitot_block": "Pitot mast inner block",
     "payload_plate": "Payload interface plate", "esc_cold_plate": "ESC cold plate", "fc_tray": "Flight controller tray",
     "gps_bridge": "GPS bridge", "avionics_shelf": "Avionics shelf", "battery_tray": "Battery tray",
     "wing_inner": "Wing panel, inner", "wing_outer": "Wing panel, outer", "aileron": "Aileron",
@@ -61,6 +63,8 @@ def notes_for(fam, part, cfg):
         od, bore, length = stock
         n += [f"CUT LENGTH {length:.1f}.  Stock: OD {od:g}" + (f" x ID {bore:g}" if bore else " solid")
               + ".  Drawn as installed, so view sizes are projections."]
+    if part.name in DOWN and fam != "tailcone":
+        n += [f"Print {SAYS[DOWN[part.name]]}, no support" + (", 8 mm brim." if fam.startswith(("shell", "lid")) else ".")]
     if part.kind == "print":
         n += [f"Printed {part.material}. Linear tolerance +/-0.2, bores for tubes +0.2/+0.1: ream after printing."]
     if part.material == "PETG":
@@ -74,18 +78,20 @@ def notes_for(fam, part, cfg):
     if part.material in ("AL6060", "AL6061"):
         n += ["ISO 2768-m. Deburr all holes; no countersinks unless shown."]
     n += {
-        "tailcone": [f"Wall {h['t_tail']}. Print aft end down. Strut bores {q['d_strut'][0] + .2:.1f}, drilled through in one pass."],
+        "tailcone": [f"Wall {h['t_tail']}. Print nose end down with 12 mm of support under the front lip. Strut bores {q['d_strut'][0] + .2:.1f}, drilled through in one pass."],
         "duct": [f"Bore dia {2 * q['r_duct_in']:.1f} +0.4/0: prop dia 204 leaves 2.5 radial clearance. Runout to motor axis 0.5 max.",
                  "Print inlet lip down, axis vertical, so the leg sockets need no support. Blocks: 5 perimeters."],
         "motor_plate": ["4x 3.3 on PCD 19 and 4x 3.3 on PCD 68. Flatness 0.05. PCD 19 true position 0.1 to the outside diameter."],
-        "longeron": ["8 x 8 x 1 EN AW-6060 tube. L part mirrors R except three 5.0 rivet-nut holes on the top face, L only."],
+        "longeron": ["8 x 8 x 1 EN AW-6060 tube. L and R are mirror images. Two 5.0 rivet-nut holes in the top face."],
         "vane_shaft": ["4 h6 ground pin. Two opposed flats 0.6 deep, 4 long, at the vane root. Round at the lever, where the set screw sets neutral."],
         "wing_inner": ["L panel is the mirror image. Bond to the outer panel on spar and joint rod with 30-min epoxy."],
         "wing_outer": ["L panel is the mirror image. Two pin hinges on the camber line; glue stems with the pin axis 0.6 behind the rear wall."],
         "vane": ["1.5 CFRP sheet, 0/90. Elliptical nose over 3, tail tapered to 0.5 over the last 10."],
         "centerbody": ["One print, forward face down, no support. Set the four M2 inserts from the forward face, 11.7 and 1.5 deep."],
-        "payload_plate": ["Print flat side down, ribs up, 100 % full, no support.",
+        "payload_plate": ["Flat side down, ribs up, 100 % full.",
                           "Payload M3 pattern: 30.5 square; 25 x 39 to 60; 39 to 60 x 25. Payload screws go in from the ribbed side, before the plate is on the bulkhead."],
+        "nose_ring": ["100 % full. Measure the dome first: the spigot must slide into it with 0.1 clearance."],
+        "payload_bulkhead": ["Keyhole seat 4.0 +0.2/0: the lower isolator washers must slide in with light drag."],
         "tail_fairing": ["Print wide side down, support inside the cone."],
         "vane_cartridge": ["One print, aft face down. Ream the four pairs of 9.05 +0.02/0 seats in line with a piloted reamer.",
                            "Slides in the centerbody with 0.25 radial clearance. Coaxiality of a seat pair 0.03."],
@@ -108,6 +114,7 @@ def main():
     r = run_checks(m, tab)
     clash = interferences(m)
     motion = motion_clashes(m) + withdraw_clashes(m)
+    prints = check_fuselage(m)
     out = ROOT / "out/detail"
     for d in ("step", "stl"):
         (out / d).mkdir(parents=True, exist_ok=True)
@@ -141,7 +148,7 @@ def main():
     # washers and consumables that are not modelled as solids
     extra = [["M3 washer DIN 125 A2 (under every nut on aluminium or foam)", 26, 0.12],
              ["Bearing retaining compound, medium strength", 1, 0.0],
-             ["Hook-and-loop strap 20 x 250 mm", 2, 4.0], ["VHB tape 25 x 25 mm (FC, GPS, avionics)", 8, 0.4], ["Threadlocker, medium (blue)", 1, 0.0],
+             ["Neutral-cure clear silicone (dome to ring)", 1, 1.0], ["Rubber grommet, 9 mm hole (pitot hoses)", 1, 0.5], ["Threadlocker, medium (blue)", 1, 0.0],
              ["3-pin micro plug and socket pair, 1.25 mm (vane servo wires)", 4, 0.5],
              ["Double-sided transfer tape 0.13 mm (servo pockets)", 1, 0.0],
              ["Epoxy, 30 min", 1, 0.0], ["Thermal pad 1 mm, 58 x 25 mm (ESC)", 1, 3.0]]
@@ -165,7 +172,10 @@ def main():
             cq.exporters.export(p.solid, str(out / f"step/{num[f]}_{f}.step"))
         if p.kind == "print":
             for x in names if f in ("wing_inner", "wing_outer", "aileron", "servo_cover", "saddle_spar", "saddle_pin") else names[:1]:
-                cq.exporters.export(p.solid if x == names[0] else m.parts[x].solid, str(out / f"stl/{x}.stl"),
+                s_ = m.parts[x].solid
+                if x in DOWN:                      # fuselage parts come out standing on the bed, ready to slice
+                    s_ = cq.Workplane(obj=oriented(s_.val(), DOWN[x]))
+                cq.exporters.export(s_, str(out / f"stl/{x}.stl"),
                                     tolerance=0.05, angularTolerance=0.1)
 
     # ---- machine-readable summary
@@ -175,7 +185,7 @@ def main():
                 min_margins=sorted(((round(c.margin, 2), c.item, c.case, c.method) for c in r["checks"]))[:12],
                 joints={k: dict(n=j["n"], size=j["size"], T=j["T"], F=j["F"]) for k, j in r["joints"].items()})
     (out / "summary.json").write_text(json.dumps(summ, indent=1, default=float))
-    write_reference(cfg, m, tab, r, rows, hw, extra, clash, motion)
+    write_reference(cfg, m, tab, r, rows, hw, extra, clash, motion, prints)
 
     if not a.no_drawings:
         from matplotlib.backends.backend_pdf import PdfPages
@@ -199,11 +209,12 @@ def main():
             vane_module_sheet(pdf, m, f"{tot}/{tot}", REV)
     bad = [c for c in r["checks"] if not c.ok]
     print(f"{len(m.parts)} solids, {r['M']:.3f} kg, CG {r['cg']:.1f}, {len(r['checks'])} checks, "
-          f"{len(bad)} failed, {len(clash)} clashes, {len(motion)} contacts in motion")
-    return 1 if bad or clash or motion else 0
+          f"{len(bad)} failed, {len(clash)} clashes, {len(motion)} contacts in motion, "
+          f"not printable: {[k for k, v in prints.items() if not v['ok']]}")
+    return 1 if bad or clash or motion or not all(v["ok"] for v in prints.values()) else 0
 
 
-def write_reference(cfg, m, tab, r, rows, hw, extra, clash, motion):
+def write_reference(cfg, m, tab, r, rows, hw, extra, clash, motion, prints):
     Hv = r["hover"]
     P, L, T, V, C = r["prop"], r["land"], r["tip"], r["vib"], r["ctl"]
     o = ["# Detail design reference", "", "<!-- GENERATED by scripts/build_detail_design.py. Do not edit. -->", "",
@@ -268,7 +279,16 @@ def write_reference(cfg, m, tab, r, rows, hw, extra, clash, motion):
           f"| Static tip-over angle | {T['angle']:.1f}° |",
           f"| Broadside wind to tip over, before and after splayed legs | {T['V_old']:.1f}, {T['V_tip']:.1f} m/s |",
           f"| Vane authority at 10° in hover: pitch, yaw, roll | {C['ddot_pitch']:.0f}, {C['ddot_yaw']:.0f}, {C['ddot_roll']:.0f} °/s² |",
-          "", "## Parts", "", "| No. | Item | Qty | Specification | Unit g | Total g |", "|---|---|---:|---|---:|---:|"]
+          ]
+    pr = cfg["printer"]
+    o += ["", "## Printing the fuselage", "",
+          f"Bed {pr['bed'][0]:.0f} x {pr['bed'][1]:.0f} x {pr['bed'][2]:.0f} mm. The STL files already stand the right way up.", "",
+          "A ledge is held on one side, a bridge on both. Low support stands on the bed only.", "",
+          "| Part | Stand it | Size mm | Largest ledge mm | Largest bridge mm | Low support mm |", "|---|---|---|---:|---:|---:|"]
+    for k, v in prints.items():
+        o.append(f"| {k.replace('_', ' ')} | {v['how']} | {' x '.join(f'{x:.0f}' for x in v['size'])} | {v['ledge']:.1f} | "
+                 f"{v['bridge']:.1f} | {v['support']:.0f} |")
+    o += ["", "## Parts", "", "| No. | Item | Qty | Specification | Unit g | Total g |", "|---|---|---:|---|---:|---:|"]
     for x in rows:
         o.append(f"| {x[0]} | {x[1]} | {x[2]} | {x[4]} | {x[5]} | {x[6]} |")
     o += ["", "## Fasteners and hardware", "", "| Item | Qty | Total g |", "|---|---:|---:|"]

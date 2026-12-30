@@ -16,6 +16,8 @@ is tagged.
   checks, torque table, BOM and A3 part drawings. Build it with
   `scripts/build_detail_design.py`; docs are in `docs/detail-design/`.
 
+- Clear nose dome for a camera that looks forward and down, pitot tube mount,
+  and a layer-by-layer print check of every fuselage part (ADR-0027).
 - Larger vanes and a removable vane-drive cartridge (ADR-0023).
 
 ### Changed
@@ -29,6 +31,9 @@ is tagged.
 
 ### Fixed
 
+- Fuselage: the lid could not be fitted, the battery could reach screw heads,
+  the payload could not be swapped, avionics had no mount, and strap slots were
+  too narrow (ADR-0027).
 - Centerbody: cartridge bosses now have a full-width web and a print ramp, and
   no longer block the screwdriver path to the J20 screws.
 - Pushrods have plain 90 degree ends held by snap keepers, so they drop in after

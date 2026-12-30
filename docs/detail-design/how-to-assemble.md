@@ -31,10 +31,9 @@ the battery disconnected whenever the propeller is fitted.**
    screws). Bolt the payload on with M3 screws from the ribbed side: use the
    30.5 mm square or the slots. If the payload covers the isolator screw
    heads, put 2 mm spacers under it.
-   Then screw the isolators to the bulkhead from behind (J08). Leave the
-   battery out; it blocks the driver at the two upper screws. Do
-   this before the frame goes into the shell: the battery tray then hides the
-   two lower screws. To change the payload later, take the frame out again.
+   On the two lower isolators fit a 4 mm spacer, a washer and an M3x8 with low
+   strength threadlocker. They stay there. Hook them into the bulkhead
+   keyholes and push down, then fit the two upper screws (J08).
 3. Fit the battery tray above and the avionics shelf below crossbeams 1 and
    2 with the same screws (J11).
 4. Fit four isolators on crossbeams 3 and 4 (J09). Screw the GPS bridge to
@@ -45,10 +44,15 @@ the battery disconnected whenever the propeller is fitted.**
 
 1. Bond the forward and aft shells at the lap joint, on the frame, so they
    cure straight. Do the same with the lid.
+   Fit the pitot mast to the belly (J28) and glue the tube in it. Put a
+   grommet in the hose hole.
 2. Fit the ESC cold plate (J07). Fix the ESC to it with the thermal pad.
 3. Drop the frame into the shell. Slide the bulkhead lugs inside the
    longerons.
 4. Fit the side screws J01 and J02, then the belly screws J05.
+5. Measure the dome. Bond it to the nose ring with neutral-cure clear
+   silicone; super glue fogs it. Let it cure for a day.
+6. Slide the ring into the lower shell and fit its three screws (J27).
 
 ## 4. Tailcone
 
@@ -142,10 +146,16 @@ Push each leg fully into its socket, drill through the block with a sharp
 ## 10. Battery, lid and balance
 
 1. Seat the battery against the aft stop and pull both straps tight.
-2. Hook the lid on the right and close it. Fit three screws left, one aft
-   (J06).
+2. Lower the lid straight on. Fit four screws in the longerons, one aft
+   (J06) and one in the nose ring (J27).
 3. Weigh the aircraft and find the CG. It must lie within 5 mm of the
    station in the reference. Move payload ballast, not the battery.
+
+## Change the payload
+
+1. Take off the lid, the battery and the nose ring (J27).
+2. Undo the two upper J08 screws at the back of the bulkhead.
+3. Lift the payload 8 mm, move it 8 mm forward and lift it out.
 
 ## 11. Ground checks
 

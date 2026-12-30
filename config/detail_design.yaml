@@ -17,6 +17,30 @@ hull:
   x_seam: 200.0       # print-bed seam in both shells
   x_lid_aft: 396.0
 
+nose:                 # clear dome and its ring (ADR-0027)
+  dome_d: 80.0        # [M] stock 80 mm hemisphere, no flange (or flange cut off); measure before printing the ring
+  dome_t: 2.0         # [M]
+  x_dome: 39.85       # dome rim; hull radius is 40 here, so the nose length does not change
+  x_ring: 50.0        # ring / shell joint
+  x_lip: 60.0         # ring lip under the shells
+  x_screw: 54.0       # four M2: three in the lower shell, one in the lid
+  az_screw: [0.0, 72.0, 288.0]
+  camera: {x: 22.0, d: 36.0, neck: 30.0, x_body: 62.0}   # payload space: tilting head, neck, body
+
+pitot:                # [M] measure the tube in the airspeed kit
+  d: 4.0
+  L: 86.0
+  x_tip: 112.0
+  z: 75.0             # 22 mm below the belly skin
+  x_mast: [160.0, 176.0]
+
+printer:              # fuselage parts must fit this bed and need no support inside
+  bed: [220.0, 220.0, 250.0]
+  max_spot: 4.0       # mm2; smaller sags at the top of a round hole are harmless
+  bed_support: 12.0   # mm; support this low, standing on the bed only, is accepted
+  max_ledge: 2.2      # one-sided overhang beyond 50 deg
+  max_bridge: 12.0
+
 frame:                # 8x8x1 mm aluminium square tube (EN AW-6060), stock
   side: 8.0
   wall: 1.0
@@ -27,6 +51,8 @@ frame:                # 8x8x1 mm aluminium square tube (EN AW-6060), stock
   t_payload_plate: 2.0   # printed PETG ring with two ribs on the isolator side (ADR-0026)
   payload_slot: {offset: 12.5, y0: 19.5, y1: 30.0, w: 3.4}   # M3 slots, level with the vehicle: 25 mm x 39 to 60 mm, both ways
   payload_square: 30.5   # M3 round holes on the common 30.5 mm square
+  keyhole: {seat: 4.0, rise: 8.0, slot: 5.4, entry: 7.8}   # lower payload isolators hook in from above
+  x_bulkhead_screw: 151.5
   h_payload_rib: 2.8     # leaves 2.2 mm of isolator stroke to the bulkhead
 
 wing:
@@ -100,7 +126,7 @@ cots:   # mass g, envelope mm.  source tag
   radio:   {pn: "SiK 100 mW", mass: 22.0, dims: [53.0, 28.0, 11.0]}                                # [E]
   rx:      {pn: "ELRS receiver", mass: 5.0, dims: [20.0, 14.0, 4.0]}                               # [E]
   pm:      {pn: "Holybro PM02", mass: 20.0, dims: [36.0, 20.0, 11.0]}                              # [E]
-  airspeed: {pn: "Digital airspeed + pitot", mass: 10.0, dims: [22.0, 18.0, 9.0]}                  # [E]
+  airspeed: {pn: "Digital airspeed sensor board", mass: 5.0, dims: [22.0, 18.0, 9.0]}                  # [E]
   payload_mass: 500.0
   harness_mass: 80.0       # [E] power + signal looms, connectors, tape, adhesive
 

@@ -1,6 +1,9 @@
 """detail/colors.py -- one colour per function, shared by STEP export and renders."""
 
 PALETTE = [  # first matching prefix wins
+    (("nose_dome",), (0.72, 0.88, 0.97)),                               # clear dome: pale blue
+    (("nose_ring", "pitot_mast", "pitot_block"), (0.16, 0.60, 0.56)),   # nose ring and pitot mount: teal
+    (("strap_battery", "tape_", "pitot_tube"), (0.13, 0.14, 0.17)),     # straps, foam tape: black
     (("vane_root", "payload_plate"), (0.98, 0.62, 0.22)),               # printed parts that were aluminium: orange
     (("vane_keeper", "aileron_keeper"), (0.93, 0.94, 0.95)),            # nylon keepers: white
     (("aileron_push", "aileron_horn", "servo_arm", "vane_push", "bearing", "hinge"), (0.66, 0.69, 0.73)),  # linkage: grey metal

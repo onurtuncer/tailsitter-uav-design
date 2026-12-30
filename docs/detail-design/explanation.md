@@ -91,6 +91,16 @@ Both improve with less mass or a shorter hover. See
   is 29 cm² against the 246 cm² that model asks for. Measure the ESC loss on
   the thrust stand before closing the skin.
 
+## Nose and fuselage
+
+![Fuselage cut open](img/fuselage-cut.png)
+
+The nose tip is a stock clear hemisphere, so one tilting camera sees forward
+and down. The hull radius is 40 mm where the 80 mm dome starts, which keeps
+the nose length. Without a closed tip the shells also print upright without
+support. The reasons for the other changes are in
+[ADR-0027](../../adr/0027-clear-nose-and-printable-fuselage.md).
+
 ## Which small parts are printed, and which stay metal
 
 The vane clamp sees about 2.4 N, so strength does not pick its material. Creep

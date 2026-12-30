@@ -296,6 +296,16 @@ def run_checks(m: DetailModel, tab) -> Dict[str, object]:
     bolt("J10 GPS bridge", "LC5 10 g", V=0.04 * L["g"] * g10 / 4, insert=True, bearing=(("PETG tray", P_pe, 2),))
     bolt("J11 tray-crossbeam-shelf", "LC5 10 g battery", V=0.48 * L["g"] * g10 / 4,
          bearing=(("PETG tray", P_pe, 2),))
+    q_dome = 0.5 * L["rho"] * L["V_max"] ** 2 * math.pi * (c["nose"]["dome_d"] / 2000) ** 2
+    m_dome = sum(tab[k][0] for k in ("nose_dome", "nose_ring")) / 1000
+    bolt("J27 nose ring", "LC5 10 g + dome drag at 35 m/s", V=(q_dome + m_dome * L["g"] * g10) / 4,
+         T=2 * m_dome * L["g"] * g10 * 25 / 90, insert=True, bearing=(("PETG shell", P_pe, 1.0),))
+    bolt("J28 pitot mast", "20 N knock on the tube", V=10.0, T=20 * (c["pitot"]["z"] - m.hull.R) / 17, insert=True)
+    b_st = 70.0                                     # forward stop is 2.5 mm thick and 70 wide
+    add("Joint", "Battery forward stop", "LC5 10 g battery", "2.5 mm wall bending over 6 mm",
+        0.45 * L["g"] * g10 * 6 * 6 / (b_st * 2.5 ** 2), PE["s_plane"], "MPa", J)
+    add("Joint", "Payload keyhole", "LC5 10 g aft", "washer on 4 mm PETG seat, two of four isolators",
+        pl * g10 / 4 * 3.0 * 6 / (12.0 * c["frame"]["keyhole"]["seat"] ** 2), PE["s_plane"], "MPa", J)
     add("Joint", "Battery aft stop", "LC5 10 g battery", "2.5 mm wall bending over 6 mm",
         0.45 * L["g"] * g10 * 6 * 6 / (72 * 2.5 ** 2), PE["s_plane"], "MPa", J)
     bolt("J12 wing retention", "Handling 40 N pull", V=40.0,
