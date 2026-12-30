@@ -236,7 +236,7 @@ Torque is the lowest of the screw, insert and head-bearing limits. K = 0.20, dry
 | TS-P17 | Aileron | 2 | 3D print, LW-ASA | 2.58 | 5.2 |
 | TS-C15 | aileron horn | 2 | glass-epoxy horn 1.5 mm, glued slot | 0.5 | 1.0 |
 | TS-C16 | servo arm aileron | 2 | arm supplied with servo, hole at 12 mm | 0.4 | 0.8 |
-| TS-C17 | aileron pushrod | 2 | 1.5 mm wire, clevis one end | 1.1 | 2.2 |
+| TS-C17 | aileron pushrod | 2 | 1.5 mm spring wire, Z-bend both ends | 1.1 | 2.2 |
 | TS-C18 | servo aileron | 2 | EMAX ES3352 | 12.4 | 24.8 |
 | TS-P18 | Wing joint rod | 2 | cut stock, CFRP | 0.8 | 1.6 |
 | TS-P19 | Wing spar | 1 | cut stock, CFRP | 35.19 | 35.2 |
@@ -259,7 +259,7 @@ Torque is the lowest of the screw, insert and head-bearing limits. K = 0.20, dry
 | TS-P32 | Vane servo strap | 4 | 3D print, PETG | 0.69 | 2.8 |
 | TS-C23 | servo horn | 4 | arm supplied with servo, hole at 10 mm | 0.4 | 1.6 |
 | TS-P33 | Vane lever | 4 | cut stock, AL6061 | 1.85 | 7.4 |
-| TS-C24 | vane pushrod | 4 | 1.5 mm wire, Z-bend + M2 keeper | 0.8 | 3.2 |
+| TS-C24 | vane pushrod | 4 | 1.5 mm spring wire, hooked ends, both facing aft | 0.8 | 3.2 |
 | TS-C25 | bearing | 8 | 684ZZ 4x9x4 | 1.0 | 8.0 |
 | TS-P34 | Vane shaft | 4 | cut stock, STEEL | 3.39 | 13.6 |
 | TS-P35 | Jet vane | 4 | cut stock, CFRP | 4.51 | 18.0 |

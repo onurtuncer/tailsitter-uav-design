@@ -385,7 +385,7 @@ def vane_module_sheet(pdf, m, sheet, rev):
             ["5", "Lever", "Al 6061 turned", "bore 4 H7; M3x3 on flat, 0.6 N·m"],
             ["6", "Servo EMAX ES3352", "23.2 x 9.2 x 24", "pocket +0.1; measure one first"],
             ["7", "Servo arm", "supplied, r 10", "drill 1.52"],
-            ["8", "Pushrod", "1.5 spring wire", "Z-bends in 1.52 holes, play 0.04"],
+            ["8", "Pushrod", "1.5 spring wire", "hooks through 1.52 holes, both aft"],
             ["9", "Servo strap", "PETG", "2x M2x10 in inserts, 0.05 N·m"],
             ["10", "Centerbody", "PETG, one print", "wall 1.4; open slots 7.6 for the shafts"],
             ["11", "Drive cartridge", "PETG, one print", "slides in from aft; 4x M3x12, 0.20 N·m"]]

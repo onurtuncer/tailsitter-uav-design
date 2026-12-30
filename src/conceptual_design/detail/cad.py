@@ -84,6 +84,22 @@ def polar(st: float, r: float, az: float) -> Vec:
     return (st, r * u[1], r * u[2])
 
 
+def z_rod(p: Vec, q: Vec, into: Vec, depth: float, dia: float = 1.5, tail: float = 2.2,
+          turn: Tuple[int, int] = (-1, 1)) -> cq.Workplane:
+    """Pushrod from p to q: at each end a leg along `into` through the hole, then a hook along +/- the rod."""
+    ax = tuple(b - a for a, b in zip(p, q))
+    n = math.sqrt(sum(v * v for v in ax))
+    ax = tuple(v / n for v in ax)
+    wp = cyl(p, ax, n, dia)
+    for e, sg in ((p, turn[0]), (q, turn[1])):
+        k = tuple(a + depth * b for a, b in zip(e, into))
+        wp = wp.union(cyl(e, into, depth, dia)).union(cyl(k, tuple(sg * v for v in ax), tail, dia))
+        for c in (e, k):
+            wp = wp.union(cq.Workplane(obj=cq.Solid.makeSphere(dia / 2, cq.Vector(), cq.Vector(0, 0, 1), -90, 90, 360).moved(
+                cq.Location(_v(c)))))
+    return wp
+
+
 def rot(wp: cq.Workplane, az: float) -> cq.Workplane:
     return wp.rotate((0, 0, 0), (1, 0, 0), az)
 
@@ -621,8 +637,8 @@ class DetailModel:
                 box(xa - 1.8, xa + 1.8, ys + 8.7, ys + 10.5, za + 2, za + 14)).cut(
                 cyl((xa, ys + 8, zh + 9.0), (0, 1, 0), 4, 1.6))
             self.add(f"servo_arm_aileron_{nm}", put(arm), "COTS", "cots", mass=0.4, note="arm supplied with servo, hole at 12 mm")
-            rod = cyl((xa, yr, zh + 9.0), (1, 0, 0), xh - xa, 1.5)
-            self.add(f"aileron_pushrod_{nm}", put(rod), "STEEL", "cots", mass=1.1, note="1.5 mm wire, clevis one end")
+            rod = z_rod((xa, yr, zh + 9.0), (xh, yr, zh + 9.0), (0, -1, 0), 3.7)
+            self.add(f"aileron_pushrod_{nm}", put(rod), "STEEL", "cots", mass=1.1, note="1.5 mm spring wire, Z-bend both ends")
             self.ail_kin = dict(xh=xh, zh=zh, xa=xa, za=za, arm=zh + 9.0 - za, horn=9.0)
             ya0, ya1 = sgn(yi, ys + 8.4)
             self.add(f"servo_aileron_{nm}", box(xsv + 23.75 - sv["dims"][0], xsv + 23.75, ya0, ya1, zs - 2.9, zs - 2.9 + sv["dims"][1]),
@@ -949,9 +965,10 @@ class DetailModel:
             self.add(f"vane_lever_{nm}", rot(lever, az), "AL6061", "cut", note="turned hub, 10 mm arm")
             self.add(f"J26_{nm}1_setscrew", rot(cyl((xv, -fl, 27.6), (0, -1, 0), 3, 3.0), az), "STEEL",
                      "fastener", note="M3x3 set screw DIN 913 A2")
-            rod = cyl((xsft, -10, rt + 4.4), (1, 0, 0), xv - xsft, 1.5)
+            rod = z_rod((xsft, -10, rt + 4.4), (xv, -10, rt + 4.4), (0, 0, -1), 3.6,
+                        turn=(1, 1))              # both hooks aft: a forward hook would meet the servo strap
             self.add(f"vane_pushrod_{nm}", rot(rod, az), "STEEL", "cots", mass=0.8,
-                     note="1.5 mm wire, Z-bend + M2 keeper")
+                     note="1.5 mm spring wire, hooked ends, both facing aft")
             for k, r0 in ((1, 20.5), (2, 34.0)):
                 self.add(f"bearing_{nm}{k}", rot(cyl((xv, 0, r0), (0, 0, 1), bw, bo, bi), az),
                          "STEEL", "cots", mass=1.0, note="684ZZ 4x9x4")

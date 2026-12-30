@@ -75,8 +75,8 @@ the battery disconnected whenever the propeller is fitted.**
    screw on the flat (J26, 0.6 N·m, medium threadlocker).
 5. Clamp each vane in its root (J23), slide it on the shaft and lock its two
    set screws.
-6. Power the servos to neutral. Take each servo arm off, hook the pushrod into
-   the arm and the lever, then screw the arm back on. Trim to 0° against a
+6. Power the servos to neutral. Take each servo arm off, hook the pushrod through
+   the arm and the lever with both hooks facing aft, then screw the arm back on. Trim to 0° against a
    straightedge along the cartridge.
 7. Drive ±20°. Then push each lever by hand: it must meet its column near 25°.
 

@@ -27,6 +27,8 @@ is tagged.
 
 - Centerbody: cartridge bosses now have a full-width web and a print ramp, and
   no longer block the screwdriver path to the J20 screws.
+- Pushrods are drawn with hooked ends that pass through the servo arm, lever and
+  horn holes. Vane rods hook aft at both ends to clear the servo straps.
 - Vane drive: the lever can now be fitted between the stop columns, the stator
   tubes have servo wire holes, and captive inserts replace the J20 nuts that
   could spin and sat open toward the propeller. Overhangs got print ramps.

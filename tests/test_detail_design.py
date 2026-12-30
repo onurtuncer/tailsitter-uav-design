@@ -106,6 +106,26 @@ def test_servo_wires_reach_every_stator_tube(built):
         assert all(m.parts[n].solid.val().intersect(probe).Volume() < 0.05 for n in fixed), i
 
 
+def test_pushrods_hook_through_both_holes(built):
+    """Wire passes through the arm hole at each end, sticks out behind it and does not touch the arm."""
+    import cadquery as cq
+
+    from conceptual_design.detail.cad import VANE_AZ, radial
+    cfg, m, _ = built
+    q, rt = cfg["tail"], cfg["tail"]["r_servo_top"]
+    for k, az in VANE_AZ.items():
+        u, w = radial(az), radial(az + 90)
+        rod = m.parts[f"vane_pushrod_{k}"].solid.val()
+        for st in (q["x_servo"][1] - 5.5, q["x_vane_hinge"]):
+            for r in (rt + 1.2, rt + 2.6, rt + 4.4):
+                assert rod.isInside(cq.Vector(-st, r * u[1] + 10 * w[1], r * u[2] + 10 * w[2])), (k, st, r)
+    for s in ("L", "R"):
+        rod, arm, horn = (m.parts[n + s].solid.val().BoundingBox() for n in ("aileron_pushrod_", "servo_arm_aileron_", "aileron_horn_"))
+        for o in (arm, horn):
+            assert rod.ymin < o.ymin or rod.ymax > o.ymax
+            assert rod.ymin < o.ymin + 0.1 if s == "R" else rod.ymax > o.ymax - 0.1
+
+
 def test_propeller_matches_vendor_envelope(built):
     cfg, m, _ = built
     p = cfg["cots"]["prop"]
