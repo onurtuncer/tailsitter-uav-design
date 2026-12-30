@@ -32,8 +32,9 @@ the battery disconnected whenever the propeller is fitted.**
    30.5 mm square or the slots. If the payload covers the isolator screw
    heads, put 2 mm spacers under it.
    Then screw the isolators to the bulkhead from behind (J08). Leave the
-   battery out; it blocks the driver at the two upper screws. To
-   change the payload later, undo only these four rear screws.
+   battery out; it blocks the driver at the two upper screws. Do
+   this before the frame goes into the shell: the battery tray then hides the
+   two lower screws. To change the payload later, take the frame out again.
 3. Fit the battery tray above and the avionics shelf below crossbeams 1 and
    2 with the same screws (J11).
 4. Fit four isolators on crossbeams 3 and 4 (J09). Screw the GPS bridge to
