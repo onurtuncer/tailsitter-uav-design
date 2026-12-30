@@ -364,7 +364,8 @@ def vane_module_sheet(pdf, m, sheet, rev):
         for cx in (xs, xv):
             t = math.radians(th)
             a, b = (cx, 0), (cx - 11 * math.sin(t), -11 * math.cos(t))
-            nx, ny = 1.8 * math.cos(t), -1.8 * math.sin(t)
+            hw = q["lever_w"] / 2 if cx == xv else 1.8
+            nx, ny = hw * math.cos(t), -hw * math.sin(t)
             ax.plot([a[0] + nx, b[0] + nx, b[0] - nx, a[0] - nx], [a[1] + ny, b[1] + ny, b[1] - ny, a[1] - ny],
                     color="0.3", lw=0.6, ls=(0, (5, 2)))
         d = 10 * math.sin(math.radians(th))

@@ -313,7 +313,7 @@ def run_checks(m: DetailModel, tab) -> Dict[str, object]:
     m.m_aft = aft
     bolt("J19 stator pin", "LC3 landing", V=aft * L["g"] * land["n"] / 4, bearing=(("CFRP tube wall", CF["bearing"], 1),))
     bolt("J20 centerbody-stator", "LC4 four vanes", V=4 * F_v / 4 + aft * L["g"] * n / 4,
-         bearing=(("PETG boss", P_pe, 5),))
+         insert=True, bearing=(("PETG boss", P_pe, 5),))
     m_c = sum(v[0] for k, v in tab.items() if k.startswith(("vane", "servo_vane", "servo_strap", "servo_horn", "bearing",
                                                                    "tail_fair", "J22", "J23", "J26"))) / 1000
     bolt("J21 cartridge-centerbody", "LC5 10 g + two vanes", V=m_c * L["g"] * g10 / 4 + 2 * F_v / 4,
@@ -354,8 +354,8 @@ def run_checks(m: DetailModel, tab) -> Dict[str, object]:
         F_v * lev ** 2 * (lev + 13.5) / (3 * E_st * I_sh), 0.5, "mm", 1.0)
     T_stall = 2200 * 9.80665e-2                              # X08 at 6 V
     F_stop = T_stall / 6.5
-    add("Control", "Hard stop columns", "Servo stalls against the stop", "shear of a printed 2.4 x 1.6 column, two faces",
-        F_stop / (2 * 2.4 * 1.6), 0.6 * PE["s_layer"], "MPa", 1.0)
+    add("Control", "Hard stop columns", "Servo stalls against the stop", "shear of a printed 2.1 x 1.6 column, two faces",
+        F_stop / (2 * 2.1 * 1.6), 0.6 * PE["s_layer"], "MPa", 1.0)
     m_v = sum(tab[k][0] for k in ("vane_T", "vane_root_T")) / 1000
     z_v = sum(tab[k][0] * tab[k][1][2] for k in ("vane_T", "vane_root_T")) / 1000 / m_v - 36
     f_vb = math.sqrt(3 * E_st * I_sh / (z_v ** 2 * (z_v + 13.5)) * 1000 / m_v) / (2 * math.pi)

@@ -83,7 +83,8 @@ def notes_for(fam, part, cfg):
         "wing_inner": ["L panel is the mirror image. Bond to the outer panel on spar and joint rod with 30-min epoxy."],
         "wing_outer": ["L panel is the mirror image. Two pin hinges on the camber line; glue stems with the pin axis 0.6 behind the rear wall."],
         "vane": ["1.5 CFRP sheet, 0/90. Elliptical nose over 3, tail tapered to 0.5 over the last 10."],
-        "centerbody": ["One print, forward face down."],
+        "centerbody": ["One print, forward face down, no support. Set the two M2 inserts from the forward face, 11.7 and 1.5 deep."],
+        "tail_fairing": ["Print wide side down, support inside the cone."],
         "vane_cartridge": ["One print, aft face down. Ream the four pairs of 9.05 +0.02/0 seats in line with a piloted reamer.",
                            "Slides in the centerbody with 0.25 radial clearance. Coaxiality of a seat pair 0.03."],
         "aileron": ["Nose bevelled 25 deg each side of the hinge axis. L is the mirror image. Free travel +/-20 deg."],
@@ -138,6 +139,7 @@ def main():
     extra = [["M3 washer DIN 125 A2 (under every nut on aluminium or foam)", 26, 0.12],
              ["Bearing retaining compound, medium strength", 1, 0.0],
              ["Hook-and-loop strap 20 x 250 mm", 2, 4.0], ["VHB tape 25 x 25 mm (FC, GPS, avionics)", 8, 0.4], ["Threadlocker, medium (blue)", 1, 0.0],
+             ["3-pin micro plug and socket pair, 1.25 mm (vane servo wires)", 4, 0.5],
              ["Epoxy, 30 min", 1, 0.0], ["Thermal pad 1 mm, 58 x 25 mm (ESC)", 1, 3.0]]
     with open(out / "bom.csv", "w", newline="") as fh:
         wr = csv.writer(fh)

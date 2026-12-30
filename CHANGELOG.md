@@ -22,6 +22,9 @@ is tagged.
 
 - Centerbody: cartridge bosses now have a full-width web and a print ramp, and
   no longer block the screwdriver path to the J20 screws.
+- Vane drive: the lever can now be fitted between the stop columns, the stator
+  tubes have servo wire holes, and captive inserts replace the J20 nuts that
+  could spin and sat open toward the propeller. Overhangs got print ramps.
 
 ### Findings
 

@@ -780,6 +780,12 @@ class DetailModel:
         for i, (x, az) in enumerate(zip(q["x_stator"], DIAG), 1):
             self.add(f"stator_tube_{i}", cyl(polar(x, q["L_stator"] / 2, az + 180), radial(az),
                                              q["L_stator"], *q["d_stator"]), "CFRP", "cut")
+            # servo wires enter here and leave through the unpinned end of the same tube
+            u = radial(az + 180)
+            hole = (x + 5, q["r_wire"] * u[1], q["r_wire"] * u[2])
+            self.cut(f"stator_tube_{i}", cyl((x, *hole[1:]), (1, 0, 0), 8, q["d_wire"]))
+            self.parts[f"stator_tube_{i}"].holes.append(
+                dict(joint="WIRE", dia=q["d_wire"], p=hole, d=(-1, 0, 0), type="servo wires, one wall, deburr"))
         self._centerbody()
 
     def _hex(self, p, d, af, h, bore):
@@ -836,6 +842,11 @@ class DetailModel:
         for x, az in zip(q["x_stator"], DIAG):
             for s in (0, 180):
                 cb = cb.union(cyl(polar(x, 24, az + s), radial(az + s), R - 24.8, 15))
+                # 45 deg ramp down to the front wall: the socket prints without support
+                s0, r1 = a + 1.5, 24 + max(0.0, x - 7.5 - a - 1.5)
+                foot = revolve([(s0 + 2.5, R - .5), (s0, R - 3), (s0, min(r1, R - 3.1)), (x - 7.5, 24), (x, 24), (x, R - .5)] if r1 > 26
+                               else [(s0, R - 3), (s0, 24), (x, 24), (x, R - .5), (s0 + 2.5, R - .5)])
+                cb = cb.union(foot.intersect(rot(box(a, b, -5.5, 5.5, 20, R), az + s)))
         # drive cartridge: everything that moves, bearings and servos included, sits on
         # one spider that slides in from aft and is held by the four J21 screws
         cart = cyl((b - 2.8, 0, 0), (1, 0, 0), 2.8, 2 * (R - t - .25), 34)
@@ -850,9 +861,9 @@ class DetailModel:
             # hard stops: two columns between the bearing webs catch the lever arm at 25 deg
             y_s = 6.2
             t25, c25 = math.tan(math.radians(q["vane_stop_deg"])), math.cos(math.radians(q["vane_stop_deg"]))
-            x_s = y_s * t25 + 1.8 / c25
+            x_s = y_s * t25 + q["lever_w"] / 2 / c25          # leaves the 10.5 mm lever hub a way in
             for sg in (-1, 1):
-                blk = blk.union(box(xv + sg * x_s, xv + sg * 7.0, -7.0, -5.4, 19.0, R - t - 1.0))
+                blk = blk.union(box(xv + sg * x_s, xv + sg * 7.8, -7.0, -5.4, 19.0, R - t - 1.0))
             sx0, sx1 = q["x_servo"]
             rt, W = q["r_servo_top"], c["servo"]["dims"][1]
             cradle = (box(sx0 - .1 - 1.6, sx1 + .1 + 1.6, -W / 2 - 1.8, W / 2 + 1.8, rt - 13, rt - 3.5)
@@ -860,6 +871,13 @@ class DetailModel:
             # side ears carry the servo strap screws
             for sg in (-1, 1):
                 cradle = cradle.union(box(588, 596, sg * (W / 2 + .15), sg * (W / 2 + 6.3), rt - 11.5, rt - 3.5))
+                cradle = cradle.union(cq.Workplane("XY", origin=(0, 0, rt - 11.5)).polyline(
+                    [(-595.9, sg * (W / 2 + 1)), (-595.9, sg * (W / 2 + 6.3)), (-596, sg * (W / 2 + 6.3)),
+                     (-601.3, sg * (W / 2 + 1))]).close().extrude(8))          # print ramp under the ear
+            # print ramp under the cradle, down to the tie
+            xc = sx1 + 1.7
+            cradle = cradle.union(cq.Workplane("XZ", origin=(0, W / 2 + 1.8, 0)).polyline(
+                [(-xc + .1, rt - 13), (-xc, rt - 13), (-xc - 3.3, 19.3), (-xc + .1, 19.3)]).close().extrude(W + 3.6))
             tie = box(sx1 + .6, xv - 6, -W / 2 - 1.5, W / 2 + 1.5, 19.2, 24.3)
             # bore the arm in its own axes, then join: keeps the boolean clean at every azimuth
             arm = blk.union(tie).union(cradle)
@@ -871,10 +889,13 @@ class DetailModel:
         # clear bores through everything
         for x, az in zip(q["x_stator"], DIAG):
             cb = cb.cut(cyl(polar(x, 60, az + 180), radial(az), 120, q["d_stator"][0] + 2 * FIT))
-            self.fix("J20 centerbody-stator", "M2", 20,
+            self.fix("J20 centerbody-stator", "M2", 16,
                      tuple(m_ + 7.5 * n_ for m_, n_ in zip(polar(x, 31, az), (1, 0, 0))),
                      (-1, 0, 0), ["centerbody", "stator_tube_%d" % (1 if az == DIAG[0] else 2)],
-                     "nut", grip=15)
+                     "insert", "centerbody", grip=13.3)
+            # insert goes in from the front face, so the screw pulls it into the plastic
+            yz = polar(x, 31, az)[1:]
+            cb = cb.cut(cyl((a - 1, *yz), (1, 0, 0), x + 7.5 - 17.3 - a + 1.1, 3.6))
         # J21 bosses: full-width web to the shell and a 45 deg ramp under each, so they print
         # without support; turned off the diagonals to leave J20 a straight driver path
         az21 = [az + q["boss_turn"] for az in (45, 135, 225, 315)]
@@ -925,7 +946,7 @@ class DetailModel:
             # locates the shaft both ways and has room for an M3 set screw on the shaft flat
             lever = cyl((xv, 0, 24.9), (0, 0, 1), 8.7, 10.5).union(
                 cyl((xv, 0, 24.55), (0, 0, 1), 9.4, 5.4)).cut(cyl((xv, 0, 24), (0, 0, 1), 11, dsh)).union(
-                box(xv - 1.8, xv + 1.8, -12, -4.4, rt + 1.7, rt + 3.5))
+                box(xv - q["lever_w"] / 2, xv + q["lever_w"] / 2, -12, -4.4, rt + 1.7, rt + 3.5))
             lever = lever.cut(cyl((xv, -fl, 27.6), (0, -1, 0), 5, 3.0)).cut(
                 cyl((xv, -10, rt + 1), (0, 0, 1), 4, 1.54))
             self.add(f"vane_lever_{nm}", rot(lever, az), "AL6061", "cut", note="turned hub, 10 mm arm")

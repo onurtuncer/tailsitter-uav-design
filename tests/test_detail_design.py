@@ -58,6 +58,16 @@ def test_cartridge_bosses_grow_out_of_the_shell(built):
                 assert cb.isInside(cq.Vector(-st, r * u[1] + s * w[1], r * u[2] + s * w[2])), (az, st, r, s)
 
 
+def test_nothing_pokes_out_of_the_centerbody(built):
+    import cadquery as cq
+
+    from conceptual_design.detail.cad import revolve
+    cfg, m, _ = built
+    (a, b), R = cfg["tail"]["x_cb"], cfg["hull"]["r_end"]
+    hull = revolve([(a, 0), (a, R - 3), (a + 3, R), (b, R), (b, 0)])
+    assert cq.Workplane(obj=m.parts["centerbody"].solid.val()).cut(hull).val().Volume() < 0.1
+
+
 def test_screwdriver_reaches_the_centerbody_screws(built):
     """J20 goes in from aft before the cartridge: a 3.8 mm path must be open."""
     import cadquery as cq
@@ -67,6 +77,30 @@ def test_screwdriver_reaches_the_centerbody_screws(built):
         bb = m.parts[n].solid.val().BoundingBox()
         path = cq.Solid.makeCylinder(1.9, 60, cq.Vector(bb.xmin - .05, bb.center.y, bb.center.z), cq.Vector(-1, 0, 0))
         assert cb.intersect(path).Volume() < 1e-6, n
+
+
+def test_vane_drive_can_be_put_together(built):
+    """Lever in from the open side with both bearings seated; servo and shaft in from outside."""
+    import cadquery as cq
+    _, m, _ = built
+    P = {n: p.solid.val() for n, p in m.parts.items()}
+    for part, d, L, fixed in (("vane_lever_T", (0, -1, 0), 20, ("vane_cartridge", "bearing_T1", "bearing_T2")),
+                              ("servo_vane_T", (0, 0, 1), 24, ("vane_cartridge",)),
+                              ("vane_shaft_T", (0, 0, 1), 36, ("vane_cartridge",))):
+        for i in range(1, 11):
+            s = P[part].translate(cq.Vector(*d) * (L * i / 10))
+            assert all(s.intersect(P[f]).Volume() < 0.05 for f in fixed), (part, i)
+
+
+def test_servo_wires_have_a_way_into_each_tube(built):
+    import cadquery as cq
+    cfg, m, _ = built
+    q = cfg["tail"]
+    for i in (1, 2):
+        h = next(h for h in m.parts[f"stator_tube_{i}"].holes if h["joint"] == "WIRE")
+        probe = cq.Solid.makeCylinder(q["d_wire"] / 2 - .1, 14, cq.Vector(-h["p"][0] + 4, *h["p"][1:]), cq.Vector(-1, 0, 0))
+        fixed = [n for n in m.parts if n.startswith(("centerbody", "stator", "vane_cartridge", "servo_vane"))]
+        assert all(m.parts[n].solid.val().intersect(probe).Volume() < 0.05 for n in fixed), i
 
 
 def test_propeller_matches_vendor_envelope(built):

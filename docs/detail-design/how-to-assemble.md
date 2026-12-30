@@ -66,12 +66,14 @@ the battery disconnected whenever the propeller is fitted.**
    from the gap between the webs, inner one first, with retaining compound
    on the outer ring only.
 3. Drop each servo in from outside. Fit the strap (J22).
-4. Hold a lever between its bearings and push the shaft in from outside.
+4. Slide a lever in sideways between the two stop columns, arm outward, until
+   it sits between its bearings. Push the shaft in from outside.
    Check 0.05 to 0.10 mm end play, or face the lever bosses. Lock the set
    screw on the flat (J26, 0.6 N·m, medium threadlocker).
 5. Clamp each vane in its root (J23), slide it on the shaft and lock its two
    set screws.
-6. Power the servos to neutral, then fit the pushrods. Trim to 0° against a
+6. Power the servos to neutral. Take each servo arm off, hook the pushrod into
+   the arm and the lever, then screw the arm back on. Trim to 0° against a
    straightedge along the cartridge.
 7. Drive ±20°. Then push each lever by hand: it must meet its column near 25°.
 
@@ -80,16 +82,21 @@ the battery disconnected whenever the propeller is fitted.**
 1. Fit the propeller with its lettered face forward, toward the motor. Add
    the washer and a **new** nyloc nut. Tighten to 2.5 N·m.
 2. Turn it by hand. Every tip must clear the duct by 2 mm or more.
-3. Set four inserts in the centerbody. Slide it into the duct,
-   closed end leading, and push both stator tubes in from outside.
+3. Set four M3 inserts in the centerbody from aft and two M2 inserts from the
+   forward face, 1.5 and 11.7 mm deep. Slide it into the duct,
+   closed end leading, and push both stator tubes in from outside, wire holes
+   facing aft.
 4. Fit J20 from aft, between the four cartridge bosses, then J19 at the two pinned
    ends.
-5. Lead the servo wires out through the unpinned tube ends, along the blocks
-   and in through the strut tubes.
-6. Slide the cartridge in from aft, shafts in their slots. Fit the tail
+5. A standard servo plug is about as wide as the 8 mm tube bore. Lead bare wires, two servos per
+   tube, from the wire hole near the hub to the unpinned tube end, along the
+   blocks and in through the strut tubes. Sleeve them at the hole. Crimp a
+   micro plug on each hub end and on each servo lead.
+6. Join the four plugs. Slide the cartridge in from aft, shafts in their slots,
+   and tuck the plugs into its centre hole. Fit the tail
    fairing over it with the four J21 screws, which hold both.
 
-To service a vane or servo, undo J21 and pull the cartridge out.
+To service a vane or servo, undo J21, pull the cartridge out and part the four plugs.
 
 ## 8. Legs
 
