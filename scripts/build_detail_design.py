@@ -84,6 +84,8 @@ def notes_for(fam, part, cfg):
         "wing_outer": ["L panel is the mirror image. Two pin hinges on the camber line; glue stems with the pin axis 0.6 behind the rear wall."],
         "vane": ["1.5 CFRP sheet, 0/90. Elliptical nose over 3, tail tapered to 0.5 over the last 10."],
         "centerbody": ["One print, forward face down, no support. Set the four M2 inserts from the forward face, 11.7 and 1.5 deep."],
+        "payload_plate": ["Print flat side down, ribs up, 100 % full, no support.",
+                          "No payload bolt pattern is given. Add the holes for the payload in CAD before printing."],
         "tail_fairing": ["Print wide side down, support inside the cone."],
         "vane_cartridge": ["One print, aft face down. Ream the four pairs of 9.05 +0.02/0 seats in line with a piloted reamer.",
                            "Slides in the centerbody with 0.25 radial clearance. Coaxiality of a seat pair 0.03."],

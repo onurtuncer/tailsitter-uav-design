@@ -275,6 +275,16 @@ def run_checks(m: DetailModel, tab) -> Dict[str, object]:
     T8 = pl * n * 58 / (2 * 42.4)
     bolt("J08 payload isolator", "LC1 lateral 2.5 g", V=pl * n / 4, T=T8)
     add("Joint", "J08 payload isolator", "LC1 lateral 2.5 g", "bobbin tension, rated 25 N [E]", T8, 25.0, "N", U)
+    # printed payload plate: payload screws assumed half way between the isolators, the worst place
+    tp_, h_rib, b_pl, w_rib, L_pl = c["frame"]["t_payload_plate"], c["frame"]["h_payload_rib"], 22.0, 4.5, 42.4
+    A1, A2 = (b_pl - 3.2) * tp_, w_rib * h_rib                # base less one screw hole, two ribs
+    yb = (A1 * tp_ / 2 + A2 * (tp_ + h_rib / 2)) / (A1 + A2)
+    I_pl = ((b_pl - 3.2) * tp_ ** 3 + w_rib * h_rib ** 3) / 12 + A1 * (yb - tp_ / 2) ** 2 + A2 * (tp_ + h_rib / 2 - yb) ** 2
+    add("Member", "Payload plate, printed", "LC5 10 g", "ribbed beam between two isolators, load at mid-span",
+        max(pl * g10 / 4, T8) * L_pl / 4 * (tp_ + h_rib - yb) / I_pl, PE["s_plane"], "MPa", U)
+    k_iso = pl / L["g"] * (2 * math.pi * 56.0) ** 2 / 4 / 1000
+    add("Member", "Payload plate stiffness", "Isolation", "plate at least 4 x stiffer than one rubber isolator",
+        k_iso, 48 * mat["PETG"]["E"] * I_pl / L_pl ** 3, "N/mm", 4.0)
     fcm = (c["cots"]["fc"]["mass"] + c["cots"]["gps"]["mass"] + 18) / 1000 * L["g"]
     bolt("J09 FC isolator", "LC5 10 g", V=fcm * g10 / 4)
     add("Joint", "J09 FC isolator", "LC5 10 g", "bobbin shear, rated 15 N [E]", fcm * g10 / 4, 15.0, "N", U)

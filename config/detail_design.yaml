@@ -24,6 +24,8 @@ frame:                # 8x8x1 mm aluminium square tube (EN AW-6060), stock
   x_lon: [106.0, 424.0]
   x_cross_1: 168.0    # crossbeams 2-4 follow the wing station
   L_cross: 96.0
+  t_payload_plate: 2.0   # printed PETG ring with two ribs on the isolator side (ADR-0026)
+  h_payload_rib: 2.8     # leaves 2.2 mm of isolator stroke to the bulkhead
 
 wing:
   naca: "4412"

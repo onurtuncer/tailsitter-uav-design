@@ -101,6 +101,7 @@ relax. PETG is enough and is already used for the rest of the tail.
 | Part | Material | Why |
 |---|---|---|
 | Vane clamp | PETG print | Low load, shape-locked on the shaft |
+| Payload plate | PETG print, two ribs | Low load; the ribs keep it stiffer than the rubber isolators |
 | Vane lever | Aluminium | One set screw holds the vane angle by friction, and the pushrod hole must not wear |
 | Motor plate | Aluminium | Carries full thrust and sits against the hot motor |
 | ESC cold plate | Aluminium | Conducts heat |

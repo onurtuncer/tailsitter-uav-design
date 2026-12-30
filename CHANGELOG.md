@@ -20,7 +20,8 @@ is tagged.
 
 ### Changed
 
-- Vane clamps are printed in two halves that lock on shaft flats (ADR-0026).
+- Vane clamps are printed in two halves that lock on shaft flats, and the
+  payload plate is a ribbed print (ADR-0026).
 - The duct runs to station 656 and encloses the vanes; longer legs, 10 x 6 strut
   tubes, corrected duct mass (ADR-0025).
 - Servos are EMAX ES3352, which Turkish shops stock, instead of KST X08. Four

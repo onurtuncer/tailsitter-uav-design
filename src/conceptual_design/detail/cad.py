@@ -377,25 +377,29 @@ class DetailModel:
     def _payload_and_avionics(self):
         c, H = self.c["cots"], self.hull
         t = self.c["hull"]["t_skin"]
-        ss = H.stations(22, 137.4)
+        tp = self.c["frame"]["t_payload_plate"]
+        xf = 139.5 - tp                             # payload side of the plate; the isolators do not move
+        ss = H.stations(22, xf - .1)
         prof = [(s, min(39.8, H.r(s) - t - 3.0)) for s in ss]
-        self.add("payload_envelope", revolve([(22, 0)] + prof + [(137.4, 0)]),
+        self.add("payload_envelope", revolve([(22, 0)] + prof + [(xf - .1, 0)]),
                  "COTS", "cots", mass=c["payload_mass"], note="EO payload envelope")
         for sg in (-1, 1):                          # relief for J01 nuts
             self.cut("payload_envelope", box(113, 123, sg * 34.5, sg * 45, -4.5, 4.5))
         self.cut("payload_envelope", box(128, 142, 37.5, 50, -21, 7))   # lid hook relief
-        self.add("payload_plate", cyl((137.5, 0, 0), (1, 0, 0), 2, 78, 34)
-                 .cut(box(130, 142, 37.5, 50, -21, 7)), "AL6061", "cut")
+        self.add("payload_plate", cyl((xf, 0, 0), (1, 0, 0), tp, 78, 34)
+                 .union(cyl((xf, 0, 0), (1, 0, 0), tp + self.c["frame"]["h_payload_rib"], 78, 73))
+                 .union(cyl((xf, 0, 0), (1, 0, 0), tp + self.c["frame"]["h_payload_rib"], 38, 34))
+                 .cut(box(130, 146, 37.5, 50, -21, 7)), "PETG", "print", 1.0, note="printed flat, 100 % full")
         for i, az in enumerate((45, 135, 225, 315), 1):
             p = polar(139.5, 30, az)
             self.add(f"isolator_payload_{i}", cyl(p, (1, 0, 0), 8, 8.0, 3.0),
                      "COTS", "cots", mass=1.0, note="M3 FF bobbin 8x8, 40-55 ShA")
             self.fix("J08 payload isolator", "M3", 8, polar(152.5, 30, az), (-1, 0, 0),
                      ["payload_bulkhead"], "tapped", f"isolator_payload_{i}", grip=5)
-            self.fix("J08 payload isolator", "M3", 6, polar(137.5, 30, az), (1, 0, 0),
-                     ["payload_plate"], "tapped", f"isolator_payload_{i}", grip=2)
+            self.fix("J08 payload isolator", "M3", 6, polar(xf, 30, az), (1, 0, 0),
+                     ["payload_plate"], "tapped", f"isolator_payload_{i}", grip=tp)
             # head relief in the payload envelope
-            self.cut("payload_envelope", cyl(polar(134.5, 30, az), (1, 0, 0), 4, 7))
+            self.cut("payload_envelope", cyl(polar(xf - 3, 30, az), (1, 0, 0), 4, 7))
 
         x1, x2, x3, x4 = self.x_cross
         xm = (x3 + x4) / 2
