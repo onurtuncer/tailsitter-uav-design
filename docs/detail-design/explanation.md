@@ -101,6 +101,16 @@ the nose length. Without a closed tip the shells also print upright without
 support. The reasons for the other changes are in
 [ADR-0027](../../adr/0027-clear-nose-and-printable-fuselage.md).
 
+## Nose camera
+
+![Camera at 0, 45 and 90 degrees](img/camera-tilt.png)
+
+One small camera is turned by a servo instead of a ready-made gimbal, because
+no gimbal camera that fits the dome was found in Turkish shops. The servo sits
+behind the camera, since there is no room beside it in the dome. Equal arms
+make the camera turn by the same angle as the servo.
+[ADR-0028](../../adr/0028-servo-tilted-nose-camera.md) gives the limits.
+
 ## Which small parts are printed, and which stay metal
 
 The vane clamp sees about 2.4 N, so strength does not pick its material. Creep

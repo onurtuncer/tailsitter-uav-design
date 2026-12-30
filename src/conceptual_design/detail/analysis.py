@@ -150,6 +150,47 @@ def motion_clashes(m: DetailModel, angles=(-20.0, -10.0, 10.0, 20.0)) -> List[Tu
     return out
 
 
+def camera_group(m: DetailModel, tilt: float) -> dict:
+    """Moving parts of the nose camera at a tilt angle: 0 = forward (as drawn), 90 = straight down."""
+    import cadquery as cq
+    from .cad import _v
+
+    q = m.c["camera"]
+    ax = cq.Vector(0, 1, 0)
+
+    def turn(n, x):
+        o = _v((x, 0, 0))
+        return m.parts[n].solid.val().rotate(o, o + ax, -tilt)
+
+    mv = {n: turn(n, q["x_pivot"]) for n in m.parts
+          if n in ("camera_module", "camera_cradle", "tilt_lever") or n.startswith(("J30_", "J31_"))}
+    mv["servo_arm_camera"] = turn("servo_arm_camera", q["x_servo"][1])
+    k = q["arm"] * 0.5 ** 0.5
+    a = _v((k, 0, -k))
+    d = a.transform(_rot(ax, -tilt)) - a
+    for n in ("camera_pushrod", "camera_keeper_1", "camera_keeper_2"):
+        mv[n] = m.parts[n].solid.val().translate(d)
+    return mv
+
+
+def camera_clashes(m: DetailModel, step: float = 15.0) -> List[Tuple[str, str, float, float]]:
+    """Tilt the camera through its range; every pair with at least one moving part is checked."""
+    lo, hi = m.c["camera"]["tilt"]
+    near = {n: p.solid.val() for n, p in m.parts.items() if -p.solid.val().BoundingBox().xmax < 75}
+    out = []
+    for i in range(int((hi - lo) / step) + 1):
+        th = lo + i * step
+        mv = camera_group(m, th)
+        every = {**near, **mv}
+        for a, b in itertools.combinations(every, 2):
+            if a not in mv and b not in mv:
+                continue
+            v = every[a].intersect(every[b]).Volume()
+            if v > TOL_MM3:
+                out.append((a, b, th, v))
+    return out
+
+
 def _rot(axis, deg):
     import cadquery as cq
     from OCP.gp import gp_Ax1, gp_Dir, gp_Pnt, gp_Trsf

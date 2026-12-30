@@ -52,7 +52,19 @@ the battery disconnected whenever the propeller is fitted.**
 4. Fit the side screws J01 and J02, then the belly screws J05.
 5. Measure the dome. Bond it to the nose ring with neutral-cure clear
    silicone; super glue fogs it. Let it cure for a day.
-6. Slide the ring into the lower shell and fit its three screws (J27).
+6. Build the camera unit:
+   - Measure the camera board and the servo before printing the parts.
+   - Bond the lever into the cradle. With the camera forward it points up and aft.
+   - Screw the camera board to the cradle (J30), the servo under its strap (J32)
+     and the computer on its spacers (J33).
+   - Hang the cradle between the arms (J31), with the 2 mm spacer on the lever
+     side. Put low-strength threadlocker on these two screws and do not clamp:
+     the cradle must swing freely.
+   - Set the servo to mid travel, then fit its arm pointing straight up with
+     the camera at 45 deg. Drop in the rod and clip both keepers on.
+   - Leave a loose loop in the camera cable, on the side away from the lever.
+   - Screw the unit into the nose ring from behind (J29).
+7. Slide the ring into the lower shell and fit its three screws (J27).
 
 ## 4. Tailcone
 
@@ -153,7 +165,7 @@ Push each leg fully into its socket, drill through the block with a sharp
 
 ## Change the payload
 
-1. Take off the lid, the battery and the nose ring (J27).
+1. Take off the lid and the battery.
 2. Undo the two upper J08 screws at the back of the bulkhead.
 3. Lift the payload 8 mm, move it 8 mm forward and lift it out.
 

@@ -16,6 +16,7 @@ is tagged.
   checks, torque table, BOM and A3 part drawings. Build it with
   `scripts/build_detail_design.py`; docs are in `docs/detail-design/`.
 
+- Nose camera on a servo-driven tilt mount, with its computer (ADR-0028).
 - Clear nose dome for a camera that looks forward and down, pitot tube mount,
   and a layer-by-layer print check of every fuselage part (ADR-0027).
 - Larger vanes and a removable vane-drive cartridge (ADR-0023).

@@ -23,7 +23,7 @@ sys.path.insert(0, str(ROOT / "src"))
 import cadquery as cq  # noqa: E402
 
 from conceptual_design.detail.analysis import (  # noqa: E402
-    interferences, motion_clashes, part_mass, solve_wing_station, withdraw_clashes)
+    camera_clashes, interferences, motion_clashes, part_mass, solve_wing_station, withdraw_clashes)
 from conceptual_design.detail.calcs import run_checks  # noqa: E402
 from conceptual_design.detail.colors import color_of  # noqa: E402
 from conceptual_design.detail.printing import DOWN, SAYS, check_fuselage, oriented  # noqa: E402
@@ -32,7 +32,8 @@ REV = "B"
 TITLES = {
     "shell_lower_fwd": "Lower shell, forward", "shell_lower_aft": "Lower shell, aft", "lid_fwd": "Lid, forward",
     "lid_aft": "Lid, aft", "longeron": "Longeron", "crossbeam": "Crossbeam", "payload_bulkhead": "Payload bulkhead",
-    "nose_ring": "Nose ring", "pitot_mast": "Pitot mast", "pitot_block": "Pitot mast inner block",
+    "nose_ring": "Nose ring", "camera_frame": "Camera frame", "camera_cradle": "Camera cradle",
+    "camera_strap": "Camera servo strap", "tilt_lever": "Camera tilt lever", "pitot_mast": "Pitot mast", "pitot_block": "Pitot mast inner block",
     "payload_plate": "Payload interface plate", "esc_cold_plate": "ESC cold plate", "fc_tray": "Flight controller tray",
     "gps_bridge": "GPS bridge", "avionics_shelf": "Avionics shelf", "battery_tray": "Battery tray",
     "wing_inner": "Wing panel, inner", "wing_outer": "Wing panel, outer", "aileron": "Aileron",
@@ -90,6 +91,9 @@ def notes_for(fam, part, cfg):
         "centerbody": ["One print, forward face down, no support. Set the four M2 inserts from the forward face, 11.7 and 1.5 deep."],
         "payload_plate": ["Flat side down, ribs up, 100 % full.",
                           "Payload M3 pattern: 30.5 square; 25 x 39 to 60; 39 to 60 x 25. Payload screws go in from the ribbed side, before the plate is on the bulkhead."],
+        "camera_frame": ["100 % full."],
+        "camera_cradle": ["100 % full. Measure the camera board first."],
+        "tilt_lever": ["100 % full. Bond the square end into the cradle, lever up and back with the camera forward."],
         "nose_ring": ["100 % full. Measure the dome first: the spigot must slide into it with 0.1 clearance."],
         "payload_bulkhead": ["Keyhole seat 4.0 +0.2/0: the lower isolator washers must slide in with light drag."],
         "tail_fairing": ["Print wide side down, support inside the cone."],
@@ -113,7 +117,7 @@ def main():
     m, tab = solve_wing_station(cfg, 265.0)
     r = run_checks(m, tab)
     clash = interferences(m)
-    motion = motion_clashes(m) + withdraw_clashes(m)
+    motion = motion_clashes(m) + withdraw_clashes(m) + camera_clashes(m)
     prints = check_fuselage(m)
     out = ROOT / "out/detail"
     for d in ("step", "stl"):

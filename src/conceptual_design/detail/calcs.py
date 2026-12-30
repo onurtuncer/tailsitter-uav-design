@@ -300,6 +300,26 @@ def run_checks(m: DetailModel, tab) -> Dict[str, object]:
     m_dome = sum(tab[k][0] for k in ("nose_dome", "nose_ring")) / 1000
     bolt("J27 nose ring", "LC5 10 g + dome drag at 35 m/s", V=(q_dome + m_dome * L["g"] * g10) / 4,
          T=2 * m_dome * L["g"] * g10 * 25 / 90, insert=True, bearing=(("PETG shell", P_pe, 1.0),))
+    cm = c["camera"]
+    m_tilt = sum(tab[k][0] for k in ("camera_module", "camera_cradle", "tilt_lever")) + 2.0      # g, with screws
+    m_unit = sum(tab[k][0] for k in m.camera_parts) + 6.0
+    W_u, W_t = m_unit / 1000 * L["g"] * g10, m_tilt / 1000 * L["g"] * g10
+    bolt("J29 camera unit", "LC5 10 g", V=W_u / 4, T=W_u * 15 / (2 * 49), insert=True, bearing=(("PETG frame", P_pe, 2.5),))
+    bolt("J30 camera board", "LC5 10 g", V=W_t / 4, T=W_t / 4, insert=True)
+    bolt("J31 tilt pivot", "LC5 10 g", V=W_t / 2, insert=True, bearing=(("PETG frame", P_pe, 2.5),))
+    bolt("J32 camera servo strap", "LC5 10 g", T=c["cots"]["servo"]["mass"] / 1000 * L["g"] * g10 / 2, insert=True)
+    bolt("J33 camera computer", "LC5 10 g", V=cm["computer"]["mass"] / 1000 * L["g"] * g10 / 4,
+         T=cm["computer"]["mass"] / 1000 * L["g"] * g10 / 4, insert=True)
+    add("Joint", "Camera tilt servo", "LC5 10 g", "camera held 8 mm off the pivot, half of 4.8 V torque",
+        W_t * 8 / 1000, 0.5 * c["cots"]["servo"]["T_4V8"] * 9.80665e-5, "N m", J)
+    # pivot arm: 2.5 mm web 12 mm deep at mid length plus a 3 x 5.5 mm rib, cantilever from the frame plate
+    A1, A2 = 12 * 2.5, 3 * 5.5
+    yb = (A1 * 1.25 + A2 * 5.25) / (A1 + A2)
+    I_a = 12 * 2.5 ** 3 / 12 + A1 * (yb - 1.25) ** 2 + 3 * 5.5 ** 3 / 12 + A2 * (5.25 - yb) ** 2
+    k_a = 2 * 3 * mat["PETG"]["E"] * I_a / (c["nose"]["x_lip"] - cm["x_pivot"]) ** 3
+    rps = L["prop_test"][-1][2] / 60 * math.sqrt(c["tail"]["hover_T"] / (L["prop_test"][-1][0] / 1000 * L["g"]))
+    add("Member", "Camera pivot arms", "Vibration", "sideways mode above 1/rev in hover, frame plate taken as rigid",
+        rps, math.sqrt(k_a * 1000 / (m_tilt / 1000)) / 2 / math.pi, "Hz", 1.15)
     bolt("J28 pitot mast", "20 N knock on the tube", V=10.0, T=20 * (c["pitot"]["z"] - m.hull.R) / 17, insert=True)
     b_st = 70.0                                     # forward stop is 2.5 mm thick and 70 wide
     add("Joint", "Battery forward stop", "LC5 10 g battery", "2.5 mm wall bending over 6 mm",

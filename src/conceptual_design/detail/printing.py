@@ -18,9 +18,14 @@ DOWN: Dict[str, Tuple[int, int, int]] = {      # body direction that faces the b
     "nose_ring": AFT, "shell_lower_fwd": NOSE, "lid_fwd": NOSE, "shell_lower_aft": AFT, "lid_aft": AFT,
     "payload_bulkhead": NOSE, "payload_plate": NOSE, "battery_tray": BELLY, "avionics_shelf": BELLY,
     "fc_tray": BELLY, "gps_bridge": TOP, "pitot_mast": NOSE, "pitot_block": NOSE,
+    "camera_frame": AFT, "camera_cradle": AFT, "camera_strap": NOSE,
     "saddle_spar_R": NOSE, "saddle_pin_R": NOSE, "saddle_spar_L": NOSE, "saddle_pin_L": NOSE, "tailcone": NOSE,
 }
-SAYS = {NOSE: "nose end down", AFT: "aft end down", BELLY: "belly side down", TOP: "top side down"}
+RIGHT = (0, 1, 0)
+SAYS = {RIGHT: "lever side down", NOSE: "nose end down", AFT: "aft end down", BELLY: "belly side down", TOP: "top side down"}
+
+
+DOWN["tilt_lever"] = RIGHT
 
 
 def oriented(shape: cq.Shape, down) -> cq.Shape:
@@ -30,6 +35,8 @@ def oriented(shape: cq.Shape, down) -> cq.Shape:
         shape = shape.rotate(o, cq.Vector(0, 1, 0), 90)
     elif down == AFT:
         shape = shape.rotate(o, cq.Vector(0, 1, 0), -90)
+    elif down == RIGHT:
+        shape = shape.rotate(o, cq.Vector(1, 0, 0), -90)
     elif down == BELLY:
         shape = shape.rotate(o, cq.Vector(1, 0, 0), 180)
     b = shape.BoundingBox()

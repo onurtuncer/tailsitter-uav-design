@@ -405,13 +405,15 @@ class DetailModel:
         t = self.c["hull"]["t_skin"]
         tp = self.c["frame"]["t_payload_plate"]
         xf = 139.5 - tp                             # payload side of the plate; the isolators do not move
-        cam = self.c["nose"]["camera"]
-        ss = H.stations(cam["x_body"], xf - .1)
-        prof = [(s, min(39.8, H.r(s) - t - 3.0)) for s in ss]
-        env = revolve([(cam["x_body"], 0)] + prof + [(xf - .1, 0)])
-        env = env.union(cyl((cam["x"], 0, 0), (1, 0, 0), cam["x_body"] - cam["x"] + 1, cam["neck"]))
-        env = env.union(cq.Workplane("XY", origin=(-cam["x"], 0, 0)).sphere(cam["d"] / 2))
-        self.add("payload_envelope", env, "COTS", "cots", mass=c["payload_mass"], note="EO payload envelope, tilting head in the dome")
+        xb = self.c["nose"]["x_bay"]
+        prof = [(s, min(39.8, H.r(s) - t - 3.0)) for s in H.stations(xb, xf - .1)]
+        env = revolve([(xb, 0)] + prof + [(xf - .1, 0)])
+        self._camera_unit()
+        used = sum(self.parts[n].mass_g if self.parts[n].mass_g is not None else
+                   self.parts[n].solid.val().Volume() / 1000 * self.c["materials"][self.parts[n].material]["rho"]
+                   for n in self.camera_parts)
+        self.add("payload_envelope", env, "COTS", "cots", mass=c["payload_mass"] - used,
+                 note="Free payload space; carries the rest of the 500 g allowance")
         for sg in (-1, 1):                          # relief for J01 nuts
             self.cut("payload_envelope", box(113, 131, sg * 34.5, sg * 45, -4.5, 25))   # runs down so the payload lifts out
         self.add("payload_plate", cyl((xf, 0, 0), (1, 0, 0), tp, 78, 34)
@@ -572,6 +574,10 @@ class DetailModel:
             up = H.body(a, b, -t - .2).cut(H.body(a - 1, b + 1, -t - 1.2)).intersect(box(a, b, y0, y1, -9, -3.9))
             up = up.intersect(wedge([(a, -3.8), (a, -4), (a + 5.2, -9.1), (b, -9.1), (b, -3.8)], y0, y1, "z"))
             self.grow("shell_lower_fwd", low.union(up))
+        # four lugs carry the camera unit; they run down to the aft end, which is the print bed
+        for az in (36, 126, 234, 324):
+            lug = box(48, xl, -4, 4, 31, 50).intersect(H.body(46, xl, -t - .4))
+            self.grow("nose_ring", rot(lug, az))
         # pitot tube on a belly mast; mast and inner block are plain prisms along x
         m0, m1 = p["x_mast"]
         zf = H.R + 3.0
@@ -589,6 +595,93 @@ class DetailModel:
             self.fix("J28 pitot mast", "M3", 10, ((m0 + m1) / 2, y, zf), (0, 0, -1), ["pitot_mast", "shell_lower_fwd"],
                      "insert", "pitot_block", grip=zf - mouth + .3, light=True)
         self.cut("shell_lower_fwd", cyl((m1 + 8, 0, 45), (0, 0, 1), 15, 9.0))      # hoses, rubber grommet
+
+    # ------------------------------------------------ servo-tilted camera
+    def _camera_unit(self):
+        """Drawn looking forward.  Lever, rod and servo arm form a parallelogram, so camera angle = servo angle."""
+        q, sv = self.c["camera"], self.c["cots"]["servo"]
+        xp, r = q["x_pivot"], q["arm"]
+        bw, bt = q["board"]
+        up, dn = q["above_lens"], q["below_lens"]
+        hy, hz = q["holes"][0] / 2, q["holes"][1]
+        first = set(self.parts)
+        xw = xp + bt + 4.0                          # front face of the cradle plate
+        # camera board, front face on the pivot axis
+        cam = box(xp, xp + bt, -bw / 2, bw / 2, -up, dn).union(cyl((xp - q["lens"][1], 0, 0), (1, 0, 0), q["lens"][1], q["lens"][0]))
+        cam = cam.union(box(xp + bt, xp + bt + 2.7, -9, 9, 4.5, dn))              # cable socket
+        self.add("camera_module", cam, "COTS", "cots", mass=q["mass"], note=q["pn"])
+        # cradle: plate, four standoffs, two cheeks with the pivots
+        cr = box(xw, xw + 2, -17, 14.8, -up, 3.2)
+        for y in (-hy, hy):
+            for z in (0, -hz):
+                cr = cr.union(cyl((xp + bt, y, z), (1, 0, 0), 4.5, 5.2))
+                self.fix("J30 camera board", "M2", 5, (xp, y, z), (1, 0, 0), ["camera_module"], "insert", "camera_cradle", grip=bt)
+        cr = cr.union(box(xp - 4.4, xw + 1, 12.8, 14.8, -5, 4.4)).union(box(xp - 4.4, xw + 1, -17, -12.8, -5, 4.4))
+        cr = cr.cut(box(xp - 2.6, xp + 2.6, 12, 15, -2.6, 2.6))
+        self.add("camera_cradle", cr, "PETG", "print", 1.0)
+        # lever, bonded into the square hole of the cheek; points up and aft when the camera looks forward
+        k = math.sqrt(.5)
+        tip = (xp + r * k, -r * k)
+        bar = wedge([(xp + 1.6 * k, 1.6 * k), (tip[0] + 1.4 * k, tip[1] + 1.4 * k), (tip[0] - 1.4 * k, tip[1] - 1.4 * k),
+                     (xp - 1.6 * k, -1.6 * k)], 17, 19, "z")
+        lv = (box(xp - 2.5, xp + 2.5, 12.8, 15, -2.5, 2.5).union(cyl((xp, 14.8, 0), (0, 1, 0), 4.2, 8.8)).union(bar)
+              .union(cyl((tip[0], 17, tip[1]), (0, 1, 0), 2, 4.0)).cut(cyl((tip[0], 16, tip[1]), (0, 1, 0), 4, 1.6)))
+        self.add("tilt_lever", lv, "PETG", "print", 1.0, note="square end bonded into the cradle with epoxy")
+        self.add("tilt_spacer", cyl((xp, 19.1, 0), (0, 1, 0), 2.0, 4.0, 2.2), "AL6061", "fastener", note="M2 round spacer, OD 4, 2 mm, Al")
+        self.fix("J31 tilt pivot", "M2", 8, (xp, 23.7, 0), (0, -1, 0), ["camera_frame"], "insert", "tilt_lever", grip=4.7)
+        self.fix("J31 tilt pivot", "M2", 6, (xp, -19.7, 0), (0, 1, 0), ["camera_frame"], "insert", "camera_cradle", grip=2.7)
+        # servo across the hull, shaft to the right, same arm radius
+        x0, xs = q["x_servo"]
+        L, W, h = sv["dims"]
+        y1 = 13.0
+        z0, z1 = -5.5, L - 5.5
+        body = box(x0, x0 + W, y1 - h, y1, z0, z1).union(cyl((xs, y1, 0), (0, 1, 0), 6, sv["d_shaft"]))
+        self.add("servo_camera", body, "COTS", "cots", mass=sv["mass"], note=sv["pn"])
+        st = (xs + r * k, -r * k)
+        bar = wedge([(xs + 1.6 * k, 1.6 * k), (st[0] + 1.4 * k, st[1] + 1.4 * k), (st[0] - 1.4 * k, st[1] - 1.4 * k), (xs - 1.6 * k, -1.6 * k)], 17, 19, "z")
+        arm = (cyl((xs, 13.6, 0), (0, 1, 0), 5.4, 7.4).union(bar).union(cyl((st[0], 17, st[1]), (0, 1, 0), 2, 4.0))
+               .cut(cyl((xs, 13, 0), (0, 1, 0), 6, sv["d_shaft"])).cut(cyl((st[0], 16, st[1]), (0, 1, 0), 4, 1.6)))
+        self.add("servo_arm_camera", arm, "COTS", "cots", mass=.4, note="arm supplied with servo, hole at 8 mm")
+        ends = ((tip[0], 16.2, tip[1]), (st[0], 16.2, st[1]))
+        self.add("camera_pushrod", bent_rod(*ends, (0, 1, 0), 4.4), "STEEL", "cots", note="1.5 mm steel wire, 90 deg ends")
+        for i, (e, sx) in enumerate(zip(ends, (1, -1)), 1):
+            self.add(f"camera_keeper_{i}", keeper(e, (sx, 0, 0), (0, 1, 0), 2.8), "COTS", "cots", mass=.2,
+                     note="Snap keeper for 1.5 mm wire")
+        # frame: ring plate on the lugs, two pivot arms, servo seat, bosses for the computer
+        a, b = self.c["nose"]["x_lip"], self.c["nose"]["x_lip"] + 2.5
+        fr = cyl((a, 0, 0), (1, 0, 0), 2.5, 77, 63).union(box(a, b, -25.2, 29.2, -9.5, 9.5).union(box(a, b, -9, 11, -13.5, 25.5)).intersect(cyl((a, 0, 0), (1, 0, 0), 3, 77)))
+        fr = fr.union(box(a, b, -34, 34, 4, 12).intersect(cyl((a, 0, 0), (1, 0, 0), 3, 77)))
+        fr = fr.union(box(a, b, -4, 4, -34, 34))
+        for ya, yb in ((21.2, 23.7), (-19.7, -17.2)):
+            fr = fr.union(wedge([(xp - 4.2, -3), (xp - 4.2, 3), (xp - 1.5, 4.5), (a + 1, 9), (a + 1, -9), (xp - 1.5, -4.5)], ya, yb, "z"))
+        for ya, yb in ((23.6, 29.2), (-25.2, -19.6)):                             # ribs keep the arms above the rotor frequency
+            o, i_ = (yb, ya) if ya > 0 else (ya, yb)
+            fr = fr.union(wedge([(xp + 4.5, i_), (xp + 9.5, o), (a + 1, o), (a + 1, i_)], -1.5, 1.5))
+        fr = fr.union(box(x0 + W + .05, a + 1, -9, 11, z0, z1))                   # seat behind the case
+        fr = fr.union(box(x0 + .4, a + 1, -4, 4, z1 + .15, 25.5)).union(box(x0 + .4, a + 1, -4, 4, -13.5, z0 - .15))
+        fr = fr.union(box(x0 + 4, a + 1, y1 - h - 2, y1 - h - .15, 1, 13)).union(box(x0 + 4, a + 1, y1 + .15, y1 + 1.8, 7, 14))
+        fr = fr.cut(box(x0 + W - 1, b + 1, -6, 8, z0 + 3, z1 - 3))              # lighten the seat
+        pc = q["computer"]
+        for y in (-pc["holes"][0] / 2, pc["holes"][0] / 2):
+            for z in (-pc["holes"][1] / 2, pc["holes"][1] / 2):
+                fr = fr.union(cyl((56.4, y, z), (1, 0, 0), a - 56.4 + 1, 6.4))
+        self.add("camera_frame", fr, "PETG", "print", 1.0)
+        self.add("camera_strap", box(x0 - 2, x0, -4, 4, -13.5, 25.5), "PETG", "print", 1.0)
+        for z in (z1 + 4, z0 - 4):
+            self.fix("J32 camera servo strap", "M2", 8, (x0 - 2, 0, z), (1, 0, 0), ["camera_strap"], "insert", "camera_frame", grip=2.4)
+        for az in (36, 126, 234, 324):
+            self.fix("J29 camera unit", "M2", 6, polar(b, 34.5, az), (-1, 0, 0), ["camera_frame"], "insert", "nose_ring", grip=2.5)
+        # computer on 3 mm spacers behind the frame
+        w_, h_, t_ = pc["dims"]
+        self.add("camera_computer", box(b + 3, b + 3 + t_, -w_ / 2, w_ / 2, -h_ / 2, h_ / 2)
+                 .union(box(b + 3 + t_, b + 3 + t_ + pc["h"], -25, 25, -9, 9)), "COTS", "cots", mass=pc["mass"], note=pc["pn"])
+        i = 0
+        for y in (-pc["holes"][0] / 2, pc["holes"][0] / 2):
+            for z in (-pc["holes"][1] / 2, pc["holes"][1] / 2):
+                i += 1
+                self.add(f"computer_spacer_{i}", cyl((b, y, z), (1, 0, 0), 3, 4.0, 2.2), "AL6061", "fastener", note="M2 round spacer, OD 4, 3 mm, Al")
+                self.fix("J33 camera computer", "M2", 10, (b + 3 + t_, y, z), (-1, 0, 0), ["camera_computer"], "insert", "camera_frame", grip=3 + t_)
+        self.camera_parts = [n for n in self.parts if n not in first]
 
     # -------------------------------------------------------------- wing
     def _section(self, inset: float = 0.0, x0=0.0, x1=1.0, n=70):

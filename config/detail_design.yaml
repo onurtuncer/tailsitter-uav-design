@@ -25,7 +25,22 @@ nose:                 # clear dome and its ring (ADR-0027)
   x_lip: 60.0         # ring lip under the shells
   x_screw: 54.0       # four M2: three in the lower shell, one in the lid
   az_screw: [0.0, 72.0, 288.0]
-  camera: {x: 22.0, d: 36.0, neck: 30.0, x_body: 62.0}   # payload space: tilting head, neck, body
+  x_bay: 80.0         # front of the free payload bay, behind the camera unit
+
+camera:               # servo-tilted nose camera (ADR-0028); hangs on the nose ring and comes off with it
+  pn: "Waveshare IMX219-77 (or -120, same board)"
+  mass: 8.7           # [V] shop figure for the sister board
+  board: [25.0, 1.0]  # width, thickness; height is split at the lens
+  above_lens: 14.5    # [M] board edge to lens centre, screw-hole side
+  below_lens: 9.5     # [M] lens centre to board edge, cable side
+  holes: [21.0, 12.5] # [M] M2 pattern; one row level with the lens
+  lens: [8.0, 7.0]    # diameter, height above the board front
+  half_view: 26.0     # deg, vertical, -77 lens
+  x_pivot: 26.0
+  arm: 8.0            # lever and servo arm radius, equal
+  tilt: [0.0, 90.0]   # 0 = forward, 90 = straight down
+  x_servo: [47.0, 51.6]   # front face of the case, shaft
+  computer: {pn: "Raspberry Pi Zero 2 W", mass: 11.0, dims: [65.0, 30.0, 1.4], holes: [58.0, 23.0], h: 3.6}   # [V] size, [E] mass
 
 pitot:                # [M] measure the tube in the airspeed kit
   d: 4.0

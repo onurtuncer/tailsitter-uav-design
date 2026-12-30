@@ -1,6 +1,10 @@
 """detail/colors.py -- one colour per function, shared by STEP export and renders."""
 
 PALETTE = [  # first matching prefix wins
+    (("camera_module", "camera_computer"), (0.12, 0.50, 0.30)),         # camera and computer boards: green
+    (("camera_cradle", "tilt_lever"), (0.93, 0.44, 0.13)),              # tilting parts: orange
+    (("servo_arm_camera", "camera_pushrod", "camera_keeper"), (0.86, 0.22, 0.18)),   # linkage: red
+    (("camera_frame", "camera_strap"), (0.70, 0.60, 0.86)),             # printed mounts: lilac
     (("nose_dome",), (0.72, 0.88, 0.97)),                               # clear dome: pale blue
     (("nose_ring", "pitot_mast", "pitot_block"), (0.16, 0.60, 0.56)),   # nose ring and pitot mount: teal
     (("strap_battery", "tape_", "pitot_tube"), (0.13, 0.14, 0.17)),     # straps, foam tape: black

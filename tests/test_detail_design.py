@@ -215,29 +215,40 @@ def test_fuselage_parts_print_without_inner_support(built):
     assert not bad
 
 
-def test_camera_sees_forward_and_down(built):
-    """From the middle of the camera head: 90 deg up to 18 deg aft of straight down, only the clear dome in the way."""
-    import cadquery as cq
+def test_camera_tilts_from_forward_to_down_without_contact(built):
+    from conceptual_design.detail.analysis import camera_clashes, camera_group
     _, m, _ = built
-    x = -m.c["nose"]["camera"]["x"]
-    near = [(n, p.solid.val()) for n, p in m.parts.items()
-            if not n.startswith(("payload_envelope", "nose_dome")) and p.solid.val().BoundingBox().xmax > -230]
-    for deg in range(-90, 109, 6):                 # 0 = forward, 90 = straight down
-        a = math.radians(deg)
-        d = cq.Vector(math.cos(a), 0, math.sin(a))
-        ray = cq.Solid.makeCylinder(1.0, 200, cq.Vector(x, 0, 0) + d * 19, d)
-        assert not [n for n, s in near if s.intersect(ray).Volume() > 0.01], deg
+    assert not camera_clashes(m, 10.0)
+    lens = [camera_group(m, t)["camera_module"].BoundingBox() for t in (0, 90)]
+    assert lens[0].xmax > -m.c["camera"]["x_pivot"] + 6 and lens[1].zmax > 6     # lens leads forward, then down
+
+
+def test_camera_view_is_clear_forward_to_nearly_down(built):
+    """Upper and lower edge of the picture: only the clear dome in the way, up to 80 deg down."""
+    import cadquery as cq
+    from conceptual_design.detail.analysis import camera_group
+    _, m, _ = built
+    q = m.c["camera"]
+    for tilt in (0, 30, 60, 80):
+        own = camera_group(m, tilt)
+        near = [p.solid.val() for n, p in m.parts.items() if n != "nose_dome" and n not in own]
+        a = math.radians(tilt)
+        eye = cq.Vector(-q["x_pivot"], 0, 0) + cq.Vector(math.cos(a), 0, math.sin(a)) * (q["lens"][1] + 1)
+        for e in (-q["half_view"], 0, q["half_view"]):
+            b = math.radians(tilt + e)
+            ray = cq.Solid.makeCylinder(.5, 200, eye, cq.Vector(math.cos(b), 0, math.sin(b)))
+            assert not [s for s in near if s.intersect(ray).Volume() > 0.01], (tilt, e)
 
 
 def test_payload_lifts_out_without_taking_the_frame_apart(built):
-    """Lid, nose ring, battery and the two upper J08 screws off; up 8, forward 8, then out."""
+    """Lid, battery and the two upper J08 screws off; up 8, forward 8, then out."""
     _, m, _ = built
     top = [n for n in m.parts if n.startswith("J08") and -m.parts[n].solid.val().Center().x > 147
            and m.parts[n].solid.val().Center().z < 0]
     assert len(top) == 2
     group = [n for n in m.parts if n not in top and n.startswith(
         ("payload_env", "payload_plate", "payload_spacer", "payload_washer", "isolator_payload", "J08"))]
-    off = ["lid", "J06", "nose", "J27", "battery", "strap"] + top
+    off = ["lid", "J06", "J27", "battery", "strap"] + top
     assert {b for _, b in _hits(m, group, (0, 0, -4), off)} == set()
     for shift in ((0, 0, -8), (4, 0, -8), (8, 0, -8), (8, 0, -20), (8, 0, -40)):
         assert not _hits(m, group, shift, off), shift
