@@ -32,7 +32,11 @@ holes alone allowed about 1 degree of play.
    is built and trimmed on the bench, slides in from aft past the stator tubes
    and is held by four M3 screws. The shafts enter through open slots.
 4. Printed columns stop each lever at 25 degrees. The controller limits at 20.
-5. Pushrod holes are 1.52 mm for 1.5 mm wire.
+5. Pushrod holes are 1.52 mm for 1.5 mm wire. The wire has plain 90 degree ends
+   and snap keepers, so it drops in after the servo arm is screwed on.
+6. The shaft is round at the lever. Its set screw locks the vane at any angle,
+   which sets neutral. A screw-on rod connector was rejected: the common 1.5 mm
+   type is about 10 mm tall and 4 mm is free under the housing.
 
 ## Considered and not used
 

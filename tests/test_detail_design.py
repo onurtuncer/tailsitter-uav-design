@@ -126,6 +126,24 @@ def test_pushrods_hook_through_both_holes(built):
             assert rod.ymin < o.ymin + 0.1 if s == "R" else rod.ymax > o.ymax - 0.1
 
 
+def test_rod_and_its_screws_are_reachable_on_the_bench(built):
+    """Servo arm screw from outside, lever set screw under the fitted rod, rod straight in from outside."""
+    import cadquery as cq
+    _, m, _ = built
+    q = m.c["tail"]
+    P = {n: p.solid.val() for n, p in m.parts.items() if n.startswith(
+        ("vane", "servo_vane", "servo_strap", "servo_horn", "bearing", "J22", "J23", "J26"))}
+    rt, xs, xv = q["r_servo_top"], q["x_servo"][1] - 5.5, q["x_vane_hinge"]
+    tools = {"arm screw": cq.Solid.makeCylinder(2.5, 60, cq.Vector(-xs, 0, rt + 3.6), cq.Vector(0, 0, 1)),
+             "hex key": cq.Solid.makeCylinder(0.87, 60, cq.Vector(-xv, -5.3, 27.6), cq.Vector(0, -1, 0))}
+    for t, c in tools.items():
+        assert [n for n, s in P.items() if s.intersect(c).Volume() > 0.05] == [], t
+    rest = {n: s for n, s in P.items() if not n.startswith(("vane_pushrod_T", "vane_keeper_T"))}
+    for k in range(1, 9):
+        rod = P["vane_pushrod_T"].translate(cq.Vector(0, 0, k))
+        assert [n for n, s in rest.items() if s.intersect(rod).Volume() > 0.05] == [], k
+
+
 def test_propeller_matches_vendor_envelope(built):
     cfg, m, _ = built
     p = cfg["cots"]["prop"]

@@ -68,17 +68,28 @@ the battery disconnected whenever the propeller is fitted.**
 2. Ream each pair of bearing seats in line. Press in eight 684ZZ bearings
    from the gap between the webs, inner one first, with retaining compound
    on the outer ring only.
-3. Drop each servo in from outside. Fit the strap (J22).
+3. Line the two long sides of each servo pocket with 0.13 mm double-sided
+   tape. Drop the servo in from outside. Fit the strap (J22).
 4. Slide a lever in sideways between the two stop columns, arm outward, until
    it sits between its bearings. Push the shaft in from outside.
-   Check 0.05 to 0.10 mm end play, or face the lever bosses. Lock the set
-   screw on the flat (J26, 0.6 N·m, medium threadlocker).
+   Check 0.05 to 0.10 mm end play, or face the lever bosses. Leave the lever
+   set screw loose.
 5. Clamp each vane in its root (J23), slide it on the shaft and lock its two
-   set screws.
-6. Power the servos to neutral. Take each servo arm off, hook the pushrod through
-   the arm and the lever with both hooks facing aft, then screw the arm back on. Trim to 0° against a
-   straightedge along the cartridge.
-7. Drive ±20°. Then push each lever by hand: it must meet its column near 25°.
+   set screws on the flats (J26, 0.6 N·m, medium threadlocker).
+6. Power the servos to neutral. Press each servo arm on square to the rod and
+   fit its centre screw from outside. Do this before the rod goes on.
+7. Bend the rod: two 90° ends, 18.9 mm apart, legs 4.4 mm from the wire
+   centre. Drop it straight into the servo arm and the lever. Snap a keeper on
+   each leg from the open side. No tool is needed.
+8. Set neutral. Servo at neutral, vane held at 0° with a straightedge along
+   the cartridge, lock the lever set screw (J26, 0.6 N·m, medium
+   threadlocker). Use a plain 1.5 mm hex key: it passes under the rod, a
+   driver with a 4 mm shank does not.
+9. Drive ±20°. Then push each lever by hand: it must meet its column near 25°
+   on both sides. If the two sides differ by more than 2°, bend a new rod.
+
+Do steps 6 to 9 on the bench. The housing covers the servo arm screw and the
+lever set screw once the cartridge is in.
 
 ## 7. Propeller and centerbody
 
@@ -112,7 +123,9 @@ Push each leg fully into its socket, drill through the block with a sharp
    spar with release film so it still slides.
 2. Glue the two pin hinges into the aileron, then into the wing. Grease the
    pins first so no glue reaches them. Check ±20° by hand before it cures.
-3. Glue the horn into its slot. Fit the servo, arm and pushrod, then the
+3. Glue the horn into its slot. Fit the arm to the servo
+   first, because its screw cannot be reached in the wing. Fit the servo, drop
+   the pushrod in, snap its keepers on, then the
    cover (J24, finger-tight with threadlocker).
 4. Pass the spar and pin through the fuselage and slide both halves on until
    the tabs sit under the longerons.

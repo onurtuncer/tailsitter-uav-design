@@ -79,7 +79,7 @@ def notes_for(fam, part, cfg):
                  "Print inlet lip down, axis vertical, so the leg sockets need no support. Blocks: 5 perimeters."],
         "motor_plate": ["4x 3.3 on PCD 19 and 4x 3.3 on PCD 68. Flatness 0.05. PCD 19 true position 0.1 to the outside diameter."],
         "longeron": ["8 x 8 x 1 EN AW-6060 tube. L part mirrors R except three 5.0 rivet-nut holes on the top face, L only."],
-        "vane_shaft": ["4 h6 ground pin. Three flats 0.3 deep: one at the lever, two opposed at the vane root."],
+        "vane_shaft": ["4 h6 ground pin. Two opposed flats 0.3 deep at the vane root. Round at the lever, where the set screw sets neutral."],
         "wing_inner": ["L panel is the mirror image. Bond to the outer panel on spar and joint rod with 30-min epoxy."],
         "wing_outer": ["L panel is the mirror image. Two pin hinges on the camber line; glue stems with the pin axis 0.6 behind the rear wall."],
         "vane": ["1.5 CFRP sheet, 0/90. Elliptical nose over 3, tail tapered to 0.5 over the last 10."],
@@ -140,6 +140,7 @@ def main():
              ["Bearing retaining compound, medium strength", 1, 0.0],
              ["Hook-and-loop strap 20 x 250 mm", 2, 4.0], ["VHB tape 25 x 25 mm (FC, GPS, avionics)", 8, 0.4], ["Threadlocker, medium (blue)", 1, 0.0],
              ["3-pin micro plug and socket pair, 1.25 mm (vane servo wires)", 4, 0.5],
+             ["Double-sided transfer tape 0.13 mm (servo pockets)", 1, 0.0],
              ["Epoxy, 30 min", 1, 0.0], ["Thermal pad 1 mm, 58 x 25 mm (ESC)", 1, 3.0]]
     with open(out / "bom.csv", "w", newline="") as fh:
         wr = csv.writer(fh)

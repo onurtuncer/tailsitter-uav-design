@@ -84,20 +84,23 @@ def polar(st: float, r: float, az: float) -> Vec:
     return (st, r * u[1], r * u[2])
 
 
-def z_rod(p: Vec, q: Vec, into: Vec, depth: float, dia: float = 1.5, tail: float = 2.2,
-          turn: Tuple[int, int] = (-1, 1)) -> cq.Workplane:
-    """Pushrod from p to q: at each end a leg along `into` through the hole, then a hook along +/- the rod."""
+def bent_rod(p: Vec, q: Vec, into: Vec, depth: float, dia: float = 1.5) -> cq.Workplane:
+    """Pushrod from p to q with a plain 90 deg leg along `into` at each end: it drops straight into both arms."""
     ax = tuple(b - a for a, b in zip(p, q))
     n = math.sqrt(sum(v * v for v in ax))
-    ax = tuple(v / n for v in ax)
-    wp = cyl(p, ax, n, dia)
-    for e, sg in ((p, turn[0]), (q, turn[1])):
-        k = tuple(a + depth * b for a, b in zip(e, into))
-        wp = wp.union(cyl(e, into, depth, dia)).union(cyl(k, tuple(sg * v for v in ax), tail, dia))
-        for c in (e, k):
-            wp = wp.union(cq.Workplane(obj=cq.Solid.makeSphere(dia / 2, cq.Vector(), cq.Vector(0, 0, 1), -90, 90, 360).moved(
-                cq.Location(_v(c)))))
+    wp = cyl(p, tuple(v / n for v in ax), n, dia)
+    for e in (p, q):
+        wp = wp.union(cyl(e, into, depth, dia)).union(cq.Workplane(obj=cq.Solid.makeSphere(
+            dia / 2, cq.Vector(), cq.Vector(0, 0, 1), -90, 90, 360).moved(cq.Location(_v(e)))))
     return wp
+
+
+def keeper(e: Vec, along: Vec, into: Vec, face: float, dia: float = 1.5) -> cq.Workplane:
+    """Snap keeper: a plate on the leg behind the arm (from `face` below the wire) and a riser clipped on the wire."""
+    pl = cq.Plane(origin=_v(e), xDir=_v(along), normal=_v(into))
+    k = (cq.Workplane(pl).workplane(offset=face).center(1.65, 0).rect(5.7, 2.6).extrude(1.3)
+         .union(cq.Workplane(pl).workplane(offset=-.6).center(4.05, 0).rect(.9, 2.6).extrude(face + 1.9)))
+    return k.cut(cyl(e, into, 10, dia)).cut(cyl(e, along, 10, dia))
 
 
 def rot(wp: cq.Workplane, az: float) -> cq.Workplane:
@@ -199,7 +202,7 @@ class DetailModel:
             rec(f"vane_root_{nm}", "SHAFT", dsh, polar(xv, rr, az), u, "bore H7, through")
             for d_ in (tg, neg):
                 rec(f"vane_root_{nm}", "J26", 2.5, polar(xv, rr + 2.5, az), d_, "tap M3 to the bore")
-            for r_, d_, n_ in ((27.6, tg, "5 long"), (rr + 2.5, tg, "4 long"), (rr + 2.5, neg, "4 long")):
+            for r_, d_, n_ in ((rr + 2.5, tg, "4 long"), (rr + 2.5, neg, "4 long")):
                 rec(f"vane_shaft_{nm}", "FLAT", 2 * fl, tuple(a + fl * b for a, b in zip(polar(xv, r_, az), d_)), d_,
                     f"flat 0.3 deep, {n_}")
         for sd, sg in (("L", -1), ("R", 1)):
@@ -637,8 +640,12 @@ class DetailModel:
                 box(xa - 1.8, xa + 1.8, ys + 8.7, ys + 10.5, za + 2, za + 14)).cut(
                 cyl((xa, ys + 8, zh + 9.0), (0, 1, 0), 4, 1.6))
             self.add(f"servo_arm_aileron_{nm}", put(arm), "COTS", "cots", mass=0.4, note="arm supplied with servo, hole at 12 mm")
-            rod = z_rod((xa, yr, zh + 9.0), (xh, yr, zh + 9.0), (0, -1, 0), 3.7)
-            self.add(f"aileron_pushrod_{nm}", put(rod), "STEEL", "cots", mass=1.1, note="1.5 mm spring wire, Z-bend both ends")
+            ends = ((xa, yr, zh + 9.0), (xh, yr, zh + 9.0))
+            rod = bent_rod(*ends, (0, -1, 0), 4.6)
+            for k, (e, sx, fc) in enumerate(zip(ends, (1, -1), (2.9, 2.5)), 1):
+                self.add(f"aileron_keeper_{nm}{k}", put(keeper(e, (sx, 0, 0), (0, -1, 0), fc)), "COTS", "cots",
+                         mass=0.1, note="nylon snap keeper for 1.5 mm wire")
+            self.add(f"aileron_pushrod_{nm}", put(rod), "STEEL", "cots", mass=1.1, note="1.5 mm spring wire, 90 deg ends")
             self.ail_kin = dict(xh=xh, zh=zh, xa=xa, za=za, arm=zh + 9.0 - za, horn=9.0)
             ya0, ya1 = sgn(yi, ys + 8.4)
             self.add(f"servo_aileron_{nm}", box(xsv + 23.75 - sv["dims"][0], xsv + 23.75, ya0, ya1, zs - 2.9, zs - 2.9 + sv["dims"][1]),
@@ -960,23 +967,25 @@ class DetailModel:
             lever = cyl((xv, 0, 24.9), (0, 0, 1), 8.7, 10.5).union(
                 cyl((xv, 0, 24.55), (0, 0, 1), 9.4, 5.4)).cut(cyl((xv, 0, 24), (0, 0, 1), 11, dsh)).union(
                 box(xv - q["lever_w"] / 2, xv + q["lever_w"] / 2, -12, -4.4, rt + 1.7, rt + 3.5))
-            lever = lever.cut(cyl((xv, -fl, 27.6), (0, -1, 0), 5, 3.0)).cut(
+            lever = lever.cut(cyl((xv, 0, 27.6), (0, -1, 0), 7, 3.0)).cut(
                 cyl((xv, -10, rt + 1), (0, 0, 1), 4, 1.54))
             self.add(f"vane_lever_{nm}", rot(lever, az), "AL6061", "cut", note="turned hub, 10 mm arm")
-            self.add(f"J26_{nm}1_setscrew", rot(cyl((xv, -fl, 27.6), (0, -1, 0), 3, 3.0), az), "STEEL",
+            self.add(f"J26_{nm}1_setscrew", rot(cyl((xv, -dsh / 2, 27.6), (0, -1, 0), 3, 3.0), az), "STEEL",
                      "fastener", note="M3x3 set screw DIN 913 A2")
-            rod = z_rod((xsft, -10, rt + 4.4), (xv, -10, rt + 4.4), (0, 0, -1), 3.6,
-                        turn=(1, 1))              # both hooks aft: a forward hook would meet the servo strap
+            ends = ((xsft, -10, rt + 4.4), (xv, -10, rt + 4.4))
+            rod = bent_rod(*ends, (0, 0, -1), 4.4)
+            for k, (e, sg) in enumerate(zip(ends, (1, -1)), 1):
+                self.add(f"vane_keeper_{nm}{k}", rot(keeper(e, (sg, 0, 0), (0, 0, -1), 2.8), az), "COTS", "cots",
+                         mass=0.1, note="nylon snap keeper for 1.5 mm wire")
             self.add(f"vane_pushrod_{nm}", rot(rod, az), "STEEL", "cots", mass=0.8,
-                     note="1.5 mm spring wire, hooked ends, both facing aft")
+                     note="1.5 mm spring wire, 90 deg ends")
             for k, r0 in ((1, 20.5), (2, 34.0)):
                 self.add(f"bearing_{nm}{k}", rot(cyl((xv, 0, r0), (0, 0, 1), bw, bo, bi), az),
                          "STEEL", "cots", mass=1.0, note="684ZZ 4x9x4")
             sh = cyl((xv, 0, 19.2), (0, 0, 1), 34.8, dsh)
-            sh = sh.cut(box(xv - 3, xv + 3, -fl, -3, 25.1, 30.1))
             for sg in (-1, 1):
                 sh = sh.cut(box(xv - 3, xv + 3, sg * fl, sg * 3, R + 1.5, R + 5.5))
-            self.add(f"vane_shaft_{nm}", rot(sh, az), "STEEL", "cut", note="4 mm h6 ground pin, three flats")
+            self.add(f"vane_shaft_{nm}", rot(sh, az), "STEEL", "cut", note="4 mm h6 ground pin, two flats at the vane")
             x0, x1 = xv - .25 * ch, xv + .75 * ch
             rr = R + 1.0
             # plate with an elliptical nose and a tail tapered over the last quarter

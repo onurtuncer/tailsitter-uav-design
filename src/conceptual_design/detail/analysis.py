@@ -132,6 +132,8 @@ def motion_clashes(m: DetailModel, angles=(-20.0, -10.0, 10.0, 20.0)) -> List[Tu
             arm = _v(tuple(-10 * t for t in radial(az - 90)))
             a1 = arm.transform(_rot(_v(u), th)) - arm
             mv[f"vane_pushrod_{k}"] = m.parts[f"vane_pushrod_{k}"].solid.val().translate(a1)
+            for e in (1, 2):
+                mv[f"vane_keeper_{k}{e}"] = m.parts[f"vane_keeper_{k}{e}"].solid.val().translate(a1)
             del tip
             test(mv, th)
         g = m.ail_kin
@@ -142,8 +144,8 @@ def motion_clashes(m: DetailModel, angles=(-20.0, -10.0, 10.0, 20.0)) -> List[Tu
             ts = math.degrees(math.asin(g["horn"] * math.sin(r) / g["arm"]))
             mv[f"servo_arm_aileron_{s}"] = turn(f"servo_arm_aileron_{s}", (g["xa"], 0, g["za"]), ax, ts)
             h = _v((0, 0, g["horn"]))
-            mv[f"aileron_pushrod_{s}"] = m.parts[f"aileron_pushrod_{s}"].solid.val().translate(
-                h.transform(_rot(_v(ax), th)) - h)
+            for n in (f"aileron_pushrod_{s}", f"aileron_keeper_{s}1", f"aileron_keeper_{s}2"):
+                mv[n] = m.parts[n].solid.val().translate(h.transform(_rot(_v(ax), th)) - h)
             test(mv, th)
     return out
 

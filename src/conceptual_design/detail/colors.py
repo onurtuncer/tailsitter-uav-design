@@ -1,6 +1,7 @@
 """detail/colors.py -- one colour per function, shared by STEP export and renders."""
 
 PALETTE = [  # first matching prefix wins
+    (("vane_keeper", "aileron_keeper"), (0.93, 0.94, 0.95)),            # nylon keepers: white
     (("aileron_push", "aileron_horn", "servo_arm", "vane_push", "bearing", "hinge"), (0.66, 0.69, 0.73)),  # linkage: grey metal
     (("lid",), (0.97, 0.73, 0.26)),                                     # access lid: amber
     (("shell",), (0.95, 0.93, 0.86)),                                   # lower shell: ivory

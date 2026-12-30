@@ -380,12 +380,12 @@ def vane_module_sheet(pdf, m, sheet, rev):
     # ---- parts and fits
     rows = [["1", "Jet vane", "1.5 CFRP sheet 0/90", f"{ch:.0f} x 54.4, nose elliptical, tail 0.5"],
             ["2", "Vane root clamp", "Al 6061", "bore 4 H7; 2x M2x14, 0.18 N·m; 2x M3x3"],
-            ["3", "Shaft", "ground pin 4 h6 x 34.8", "flats 0.3; runs in both inner rings"],
+            ["3", "Shaft", "ground pin 4 h6 x 34.8", "2 flats 0.3 at the vane; round at the lever"],
             ["4", "Bearing 684ZZ, 2 off", "4 x 9 x 4", "seat 9.05 +0.02/0 reamed, retaining compound"],
-            ["5", "Lever", "Al 6061 turned", "bore 4 H7; M3x3 on flat, 0.6 N·m"],
+            ["5", "Lever", "Al 6061 turned", "bore 4 H7; M3x3 sets neutral, 0.6 N·m"],
             ["6", "Servo EMAX ES3352", "23.2 x 9.2 x 24", "pocket +0.1; measure one first"],
             ["7", "Servo arm", "supplied, r 10", "drill 1.52"],
-            ["8", "Pushrod", "1.5 spring wire", "hooks through 1.52 holes, both aft"],
+            ["8", "Pushrod", "1.5 spring wire", "90° ends in 1.52 holes, snap keepers"],
             ["9", "Servo strap", "PETG", "2x M2x10 in inserts, 0.05 N·m"],
             ["10", "Centerbody", "PETG, one print", "wall 1.4; open slots 7.6 for the shafts"],
             ["11", "Drive cartridge", "PETG, one print", "slides in from aft; 4x M3x12, 0.20 N·m"]]
@@ -401,7 +401,7 @@ def vane_module_sheet(pdf, m, sheet, rev):
     title_block(fig, "Vane drive, sub-assembly", "TS-A10", "see table", "4 drives in one centerbody",
                 "see BOM", sheet, rev,
                 ["Shaft end play 0.05 to 0.10: face the d5.4 bosses of item 5 to suit. They touch the inner rings only.",
-                 "Set to zero with the pushrod before locking items 2 and 5. Medium threadlocker on every set screw.",
+                 "Zero each vane with the set screw in item 5, servo at neutral. Medium threadlocker on every set screw.",
                  "Controller limit ±20°. Printed columns stop the lever at ±25° if the controller fails.",
                  "Rod, shown phantom in A-A, lies 10 outside the section plane."])
     pdf.savefig(fig)

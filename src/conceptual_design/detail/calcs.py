@@ -322,6 +322,8 @@ def run_checks(m: DetailModel, tab) -> Dict[str, object]:
                                                                    "tail_fair", "J22", "J23", "J26"))) / 1000
     bolt("J21 cartridge-centerbody", "LC5 10 g + two vanes", V=m_c * L["g"] * g10 / 4 + 2 * F_v / 4,
          T=m_c * L["g"] * g10 / 4 + 2 * F_v * 9 / (2 * 48.4), insert=True, bearing=(("PETG spider", P_pe, 2.6),))
+    add("Joint", "Servo in its pocket", "LC5 10 g toward the axis", "0.13 mm transfer tape on two 23 x 9 mm sides, shear",
+        sv["mass"] / 1000 * L["g"] * g10 / (2 * 23 * 9), 0.05, "MPa", 2.5)
     bolt("J22 servo strap", "LC5 10 g + horn load", T=sv["mass"] / 1000 * L["g"] * g10 / 2 + hm / 10 / 2, insert=True)
     bolt("J23 vane root", "LC4 vane stalled", V=F_v * lev / 5.0 / 2, bearing=(("vane laminate", CF["bearing"], 2),))
     bolt("J24 servo cover", "LC5 10 g", T=(sv["mass"] + 3) / 1000 * L["g"] * g10 / 2, insert=True)
@@ -344,7 +346,7 @@ def run_checks(m: DetailModel, tab) -> Dict[str, object]:
         rod_a, math.pi ** 2 * E_st * I_rod / (m.ail_kin["xh"] - m.ail_kin["xa"]) ** 2, "N", 2.5)
     bolt_T = 0.6                                             # N.m, M3x3 socket set screw into aluminium
     F_ax = bolt_T * 1000 / (0.2 * 3)
-    add("Joint", "J26 set screws M3x3", "LC4 vane stalled at max thrust", "slip torque on shaft flat, mu 0.15, r 1.7",
+    add("Joint", "J26 set screws M3x3", "LC4 vane stalled at max thrust", "slip torque on the shaft, mu 0.15, r 1.7 (lever end is round, r 2)",
         hm, F_ax * 0.15 * 1.7, "N.mm", 2.5)
     add("Joint", "J26 set screws M3x3", "LC5 10 g along shaft", "axial slip of vane and root, mu 0.15",
         0.016 * L["g"] * g10, F_ax * 0.15, "N", 2.5)
