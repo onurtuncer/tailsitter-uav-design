@@ -16,7 +16,7 @@ from scipy import ndimage
 NOSE, AFT, BELLY, TOP = (1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1)
 DOWN: Dict[str, Tuple[int, int, int]] = {      # body direction that faces the bed
     "nose_ring": AFT, "shell_lower_fwd": NOSE, "lid_fwd": NOSE, "shell_lower_aft": AFT, "lid_aft": AFT,
-    "payload_bulkhead": NOSE, "payload_plate": NOSE, "battery_tray": BELLY, "avionics_shelf": BELLY,
+    "battery_tray": BELLY, "avionics_shelf": BELLY,
     "fc_tray": BELLY, "gps_bridge": TOP, "pitot_mast": NOSE, "pitot_block": NOSE,
     "camera_frame": AFT, "camera_cradle": AFT, "camera_strap": NOSE,
     "saddle_spar_R": NOSE, "saddle_pin_R": NOSE, "saddle_spar_L": NOSE, "saddle_pin_L": NOSE, "tailcone": NOSE,

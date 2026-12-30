@@ -75,10 +75,10 @@ def module(m, A, out):
     cart = ("vane", "servo_vane", "servo_strap", "servo_horn", "bearing", "J22", "J23", "J26")
     group = cart + ("centerbody", "tail_fairing", "J21")
     is_in = lambda n: n.startswith(group)  # noqa: E731
-    shot(A(is_in), out / "vane-module.png", (-612, 0, 0), (-1, .62, -.55), (0, 0, -1), 112, (1300, 1100))
-    quarter = box(500, 700, 0, 200, -200, 0)
+    shot(A(is_in), out / "vane-module.png", (-651, 0, 0), (-1, .62, -.55), (0, 0, -1), 112, (1300, 1100))
+    quarter = box(539, 739, 0, 200, -200, 0)
     shot(A(is_in, {"centerbody", "tail_fairing", "vane_cartridge"}, None, quarter), out / "vane-module-cut.png",
-         (-608, 12, -22), (-.35, 1, -.62), (0, 0, -1), 62, (1400, 1100))
+         (-647, 12, -22), (-.35, 1, -.62), (0, 0, -1), 62, (1400, 1100))
 
     def offs(n):
         if n.startswith("tail_fairing"):
@@ -86,7 +86,7 @@ def module(m, A, out):
         if n.startswith("J21"):
             return (-185 if n.endswith("screw") else 0), 0, 0
         return (-75 if n.startswith(cart) else 0), 0, 0
-    shot(A(is_in, (), offs), out / "vane-module-exploded.png", (-690, 0, 0), (-.55, 1, -.5), (0, 0, -1), 130, (1900, 1050))
+    shot(A(is_in, (), offs), out / "vane-module-exploded.png", (-729, 0, 0), (-.55, 1, -.5), (0, 0, -1), 130, (1900, 1050))
 
     # one drive pulled apart along its own shaft
     def one(n):
@@ -106,7 +106,7 @@ def module(m, A, out):
                     dy = 16 if n.endswith("nut") == (m.parts[n].solid.val().Center().y > 0) else 0
                 return 0, dy, v
         return 0, 0, 0
-    shot(A(one, (), pull), out / "vane-drive.png", (-615, 0, -88), (-.35, 1, -.25), (0, 0, -1), 88, (1000, 1300))
+    shot(A(one, (), pull), out / "vane-drive.png", (-654, 0, -88), (-.35, 1, -.25), (0, 0, -1), 88, (1000, 1300))
 
 
 def main():
@@ -127,19 +127,19 @@ def main():
     right = box(-10, 800, 0, 300, -200, 200)
     shells = {n for n, p in m.parts.items() if p.kind == "print"} | {"motor_plate", "longeron_R"}
     wingish = ("wing", "spar", "servo_a", "servo_c", "aileron", "hinge", "J12", "J24")
-    shot(A(lambda n: True), out / "overview.png", (-345, 0, 0), (-.35, .75, -.55), (1, 0, 0), 440, (1300, 1100))
-    shot(A(lambda n: not n.startswith(("lid", "J06"))), out / "interior.png", (-290, 0, 0), (0, .35, -1), (0, -1, 0), 165, (1600, 760))
+    shot(A(lambda n: True), out / "overview.png", (-380, 0, 0), (-.35, .75, -.55), (1, 0, 0), 440, (1300, 1100))
+    shot(A(lambda n: not n.startswith(("lid", "J06"))), out / "interior.png", (-310, 0, 0), (0, .35, -1), (0, -1, 0), 165, (1600, 760))
     shot(A(lambda n: not n.startswith(wingish + ("lid", "shell"))
-           and -m.parts[n].solid.val().Center().x > 400, shells, None, right),
-         out / "tail-section.png", (-575, 0, 0), (.12, 1, -.22), (0, 0, -1), 130, (1500, 1000))
+           and -m.parts[n].solid.val().Center().x > 440, shells, None, right),
+         out / "tail-section.png", (-614, 0, 0), (.12, 1, -.22), (0, 0, -1), 130, (1500, 1000))
 
     def offs(n):
         x = z = 0
         if n.startswith(("lid", "J06")):
             z = -130
-        elif n.startswith(("shell", "J01", "J05", "J07", "esc")):
+        elif n.startswith(("shell", "J01", "J07", "esc")):
             z = 130
-        if n.startswith("payload_env"):
+        if n.startswith(("nose", "camera", "J27", "J29", "J30", "J31", "J32", "J33", "computer", "tilt", "servo_camera", "servo_arm_camera")):
             x = 110
         elif n.startswith(("duct", "leg", "foot", "J17", "J18", "J19")):
             x = -200
@@ -155,7 +155,7 @@ def main():
             z = -65
         return x, 0, z
     shot(A(lambda n: not n.startswith(wingish), (), offs), out / "exploded.png",
-         (-520, 0, 0), (-.35, .9, -.45), (0, 0, -1), 330, (2000, 1000))
+         (-550, 0, 0), (-.35, .9, -.45), (0, 0, -1), 345, (2000, 1000))
 
     # propeller alone, vane drive, aileron drive
     shot(A(lambda n: n.startswith(("propeller", "prop_"))), out / "propeller.png", (-m.x_prop, 0, 0), (-1, .35, -.3), (0, 0, -1), 108, (1000, 1000))

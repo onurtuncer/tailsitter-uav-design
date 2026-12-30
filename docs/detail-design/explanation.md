@@ -9,7 +9,7 @@ hands the load to a carbon tube that runs through the tailcone to the block
 on the far side. The tube is continuous, so the bending from opposite legs
 balances inside it, and the printed tailcone only sees bearing load. The
 tailcone passes the load to two aluminium longerons, and the battery,
-payload and wing all hang on those.
+electronics and wing all hang on those.
 
 The wing works the same way. A 1 m carbon tube runs through the fuselage
 under the longerons and carries bending. A thin pin further aft stops the
@@ -100,6 +100,14 @@ and down. The hull radius is 40 mm where the 80 mm dome starts, which keeps
 the nose length. Without a closed tip the shells also print upright without
 support. The reasons for the other changes are in
 [ADR-0027](../../adr/0027-clear-nose-and-printable-fuselage.md).
+
+## Why the battery sits behind the nose
+
+The camera is light, so the battery now balances the tail. It sits as far
+forward as the camera computer allows. The cylinder grew 39 mm, which moves
+the wing and tail away from the battery until the balance is right. Dead
+weight in the nose would have done the same, at the cost of thrust margin.
+[ADR-0029](../../adr/0029-forward-battery-layout.md) has the numbers.
 
 ## Nose camera
 

@@ -8,14 +8,14 @@ Every number below comes from `config/detail_design.yaml` and the solid model.
 
 | Quantity | Value |
 |---|---|
-| All-up mass | 2.739 kg |
-| CG station | 320.1 mm |
-| Wing leading edge station | 284.6 mm |
-| Inertia Ixx, Iyy, Izz | 0.0417, 0.0915, 0.1269 kg m² |
-| Solids in the model | 457 |
+| All-up mass | 2.275 kg |
+| CG station | 359.8 mm |
+| Wing leading edge station | 324.3 mm |
+| Inertia Ixx, Iyy, Izz | 0.0414, 0.0946, 0.1301 kg m² |
+| Solids in the model | 439 |
 | Interferences over 0.5 mm³ | 0 |
 | Contacts while surfaces sweep ±20° and the vane cartridge is withdrawn | 0 |
-| Strength checks, failed | 113, 1 |
+| Strength checks, failed | 103, 1 |
 
 ## Propulsion check
 
@@ -24,10 +24,10 @@ From the vendor static test of the EMAX 2812 (930 KV) with an 8060 three-blade p
 | Quantity | Value |
 |---|---|
 | Thrust coefficient | 0.153 |
-| Speed to hover | 17370 rpm |
-| Electrical power to hover | 1076 W |
+| Speed to hover | 15830 rpm |
+| Electrical power to hover | 821 W |
 | Maximum thrust at the 60 A battery limit | 28.4 N |
-| Thrust-to-weight | 1.06 |
+| Thrust-to-weight | 1.28 |
 | Previous 465 KV motor, no-load speed on 6S | 10044 rpm |
 | Thrust at that speed | 9.0 N |
 
@@ -37,15 +37,15 @@ Flow in the duct exit with four movable vanes and nothing else (ADR-0023).
 
 | Quantity | Value |
 |---|---|
-| Exit velocity, dynamic pressure | 26.7 m/s, 438 Pa |
+| Exit velocity, dynamic pressure | 25.1 m/s, 385 Pa |
 | Swirl angle at hub, middle, tip | 23°, 14°, 10° |
-| Propeller reaction | 0.45 N·m |
-| Most the vanes can cancel, all at 20° | 0.22 N·m |
-| **Reaction left over, vehicle spins** | 0.23 N·m |
-| Force of one vane at 0°, 20° | 0.63, 0.76 N |
-| Pitch or yaw moment at 10°, 20°, no roll moment held | 0.17, 0.31 N·m |
-| Roll moment from swirl alone, vanes at 0° | 0.18 N·m |
-| Hover crosswind that uses all vane travel, no roll moment held | 1.5 to 2.7 m/s |
+| Propeller reaction | 0.40 N·m |
+| Most the vanes can cancel, all at 20° | 0.20 N·m |
+| **Reaction left over, vehicle spins** | 0.20 N·m |
+| Force of one vane at 0°, 20° | 0.55, 0.67 N |
+| Pitch or yaw moment at 10°, 20°, no roll moment held | 0.15, 0.27 N·m |
+| Roll moment from swirl alone, vanes at 0° | 0.16 N·m |
+| Hover crosswind that uses all vane travel, no roll moment held | 1.4 to 2.5 m/s |
 | Linkage play at the vane | 0.5°, servo gear play not included |
 
 ## Load cases
@@ -53,7 +53,7 @@ Flow in the duct exit with four movable vanes and nothing else (ADR-0023).
 | Case | Definition |
 |---|---|
 | LC1 | Symmetric manoeuvre, 2.5 g limit |
-| LC3 | Touchdown at 1.0 m/s on two diagonal legs: 233 N total, 117 N per leg, 8.7 g, 15 mm stroke |
+| LC3 | Touchdown at 1.0 m/s on two diagonal legs: 210 N total, 105 N per leg, 9.4 g, 14 mm stroke |
 | LC4 | Maximum thrust and torque, vanes stalled, residual unbalance |
 | LC5 | 10 g equipment retention |
 | LC6 | 35 m/s dynamic pressure |
@@ -65,20 +65,20 @@ Margin = allowable / (factor x applied) - 1.
 
 | Item | Case | Method | Applied | Allowable | Unit | Factor | Margin |
 |---|---|---|---:|---:|---|---:|---:|
-| Wing spar 8x6 CFRP | LC1 2.5 g | bending at saddle, M = w(b/2-y)^2/2 | 218 | 600 | MPa | 1.50 | +0.83 |
-| Wing spar 8x6 CFRP | LC1 2.5 g | tip deflection, spar alone, limit 12 % semi-span | 32.31 | 63.78 | mm | 1.00 | +0.97 |
+| Wing spar 8x6 CFRP | LC1 2.5 g | bending at saddle, M = w(b/2-y)^2/2 | 181 | 600 | MPa | 1.50 | +1.21 |
+| Wing spar 8x6 CFRP | LC1 2.5 g | tip deflection, spar alone, limit 12 % semi-span | 26.84 | 63.78 | mm | 1.00 | +1.38 |
 | Wing skin, foamed ASA | LC6 35 m/s | Bredt shear flow, single cell | 0.44 | 2.00 | MPa | 1.50 | +2.00 |
-| Wing skin outboard of spar | LC1 2.5 g | skin bending, spanwise = interlayer | 0.03 | 4.00 | MPa | 1.50 | +78.97 |
-| Rear pin d4 CFRP | LC1 + LC6 | bending over 8 mm saddle-to-rib gap | 34.59 | 600 | MPa | 1.50 | +10.56 |
-| Pin sleeve in wing root | LC1 + LC6 | bearing over 36 mm | 0.19 | 6.00 | MPa | 1.50 | +20.20 |
-| Longerons 8x8x1, net section | LC1 2.5 g | two rails carry all bending, shell ignored | 74.27 | 150 | MPa | 1.50 | +0.35 |
-| Strut tube 10x6 CFRP | LC3 landing | bending at tailcone wall, P = 117 N per leg | 263 | 600 | MPa | 1.50 | +0.52 |
-| Leg tube 8x6 CFRP | LC3 landing | bending at socket mouth | 351 | 600 | MPa | 1.50 | +0.14 |
-| Pod, strut socket | LC3 landing | couple bearing 6M/(d L^2) | 17.73 | 30.00 | MPa | 1.50 | +0.13 |
-| Pod, leg socket | LC3 landing | couple bearing 6M/(d L^2), L = 26 | 13.39 | 30.00 | MPa | 1.50 | +0.49 |
-| Strut/leg block, station 533 | LC3 landing | bending across layers, Z = 1502 mm3 (from CAD) | 9.09 | 16.00 | MPa | 1.50 | +0.17 |
-| Tailcone strut bosses | LC3 landing | bearing 2P over 12 mm boss | 0.97 | 30.00 | MPa | 1.50 | +19.56 |
-| Tailcone shell, net at slots | LC3 + 30 % side | axial + bending across layers | 3.29 | 16.00 | MPa | 1.50 | +2.24 |
+| Wing skin outboard of spar | LC1 2.5 g | skin bending, spanwise = interlayer | 0.03 | 4.00 | MPa | 1.50 | +95.29 |
+| Rear pin d4 CFRP | LC1 + LC6 | bending over 8 mm saddle-to-rib gap | 33.38 | 600 | MPa | 1.50 | +10.98 |
+| Pin sleeve in wing root | LC1 + LC6 | bearing over 36 mm | 0.18 | 6.00 | MPa | 1.50 | +20.97 |
+| Longerons 8x8x1, net section | LC1 2.5 g | two rails carry all bending, shell ignored | 69.60 | 150 | MPa | 1.50 | +0.44 |
+| Strut tube 10x6 CFRP | LC3 landing | bending at tailcone wall, P = 105 N per leg | 237 | 600 | MPa | 1.50 | +0.69 |
+| Leg tube 8x6 CFRP | LC3 landing | bending at socket mouth | 316 | 600 | MPa | 1.50 | +0.26 |
+| Pod, strut socket | LC3 landing | couple bearing 6M/(d L^2) | 15.97 | 30.00 | MPa | 1.50 | +0.25 |
+| Pod, leg socket | LC3 landing | couple bearing 6M/(d L^2), L = 26 | 12.06 | 30.00 | MPa | 1.50 | +0.66 |
+| Strut/leg block, station 572 | LC3 landing | bending across layers, Z = 1502 mm3 (from CAD) | 8.19 | 16.00 | MPa | 1.50 | +0.30 |
+| Tailcone strut bosses | LC3 landing | bearing 2P over 12 mm boss | 0.88 | 30.00 | MPa | 1.50 | +21.82 |
+| Tailcone shell, net at slots | LC3 + 30 % side | axial + bending across layers | 2.96 | 16.00 | MPa | 1.50 | +2.60 |
 | Motor plate 2 mm 6061-T6 | LC4 max thrust | simply supported disc, ring load, x2 for cut-outs | 18.30 | 240 | MPa | 1.50 | +7.74 |
 | Vane shaft d4 steel | LC4 vane stalled at max thrust | cantilever, F = 2.36 N | 13.34 | 450 | MPa | 1.50 | +21.49 |
 | 684ZZ outer bearing | LC4 vane stalled at max thrust | static radial load, C0 = 225 N | 8.57 | 225 | N | 1.50 | +16.51 |
@@ -86,24 +86,15 @@ Margin = allowable / (factor x applied) - 1.
 | Vane shaft in bearing web | LC4 | bearing seat 9 x 4 in PETG | 0.24 | 30.00 | MPa | 1.50 | +83.04 |
 | J01 shell-longeron | LC5 10 g on shell mass | screw: preload 339 N + V 0.9 N, T 0.0 N per screw | 339 | 1509 | N | 1.00 | +3.45 |
 | J01 shell-longeron | LC5 10 g on shell mass | bearing in PETG shell pad, t = 1.5 mm | 0.20 | 30.00 | MPa | 1.72 | +87.67 |
-| J02 bulkhead-longeron | LC5 10 g aft | screw: preload 339 N + V 19.3 N, T 0.0 N per screw | 344 | 2264 | N | 1.00 | +5.58 |
-| J02 bulkhead-longeron | LC5 10 g aft | bearing in PETG lug, t = 5 mm | 1.29 | 30.00 | MPa | 1.72 | +12.51 |
-| J02 bulkhead-longeron | LC5 10 g aft | bearing in longeron wall, t = 1 mm | 6.44 | 250 | MPa | 1.72 | +21.52 |
+| Longerons 8x8x1, forward body | LC1 2.5 g | two tubes, cantilever from the spar, shell ignored | 45.51 | 150 | MPa | 1.50 | +1.20 |
 | J03 longeron-crossbeam | LC5 10 g battery | screw: preload 750 N + V 11.8 N, T 0.0 N per screw | 751 | 1509 | N | 1.00 | +1.01 |
 | J03 longeron-crossbeam | LC5 10 g battery | bearing in longeron wall, t = 2 mm | 1.96 | 250 | MPa | 1.72 | +72.89 |
-| J04 tailcone-longeron | LC3 + 30 % side | screw: preload 339 N + V 238.5 N, T 0.0 N per screw | 765 | 2264 | N | 1.00 | +1.96 |
-| J04 tailcone-longeron | LC3 + 30 % side | bearing in PETG tongue, t = 5 mm | 15.90 | 30.00 | MPa | 1.72 | +0.09 |
-| J04 tailcone-longeron | LC3 + 30 % side | bearing in longeron wall, t = 2 mm | 39.75 | 250 | MPa | 1.72 | +2.65 |
-| J05 bulkhead-belly | LC5 10 g aft | screw: preload 339 N + V 10.3 N, T 4.1 N per screw | 348 | 2264 | N | 1.00 | +5.51 |
-| J05 bulkhead-belly | LC5 10 g aft | bearing in PETG shell, t = 1 mm | 3.43 | 30.00 | MPa | 1.72 | +4.07 |
-| J05 bulkhead-belly | LC5 10 g aft | insert pull-out: preload + factored tension | 346 | 600 | N | 1.25 | +0.39 |
+| J04 tailcone-longeron | LC3 + 30 % side | screw: preload 339 N + V 212.7 N, T 0.0 N per screw | 699 | 2264 | N | 1.00 | +2.24 |
+| J04 tailcone-longeron | LC3 + 30 % side | bearing in PETG tongue, t = 5 mm | 14.18 | 30.00 | MPa | 1.72 | +0.23 |
+| J04 tailcone-longeron | LC3 + 30 % side | bearing in longeron wall, t = 2 mm | 35.46 | 250 | MPa | 1.72 | +3.09 |
 | J06 lid-longeron | LC6 suction on lid | screw: preload 339 N + V 0.0 N, T 2.1 N per screw (6 retention points) | 343 | 1509 | N | 1.00 | +3.40 |
 | J07 cold plate | LC5 10 g ESC | screw: preload 339 N + V 1.1 N, T 0.0 N per screw | 339 | 1509 | N | 1.00 | +3.45 |
 | J07 cold plate | LC5 10 g ESC | bearing in PETG shell, t = 1.5 mm | 0.25 | 30.00 | MPa | 1.72 | +69.94 |
-| J08 payload isolator | LC1 lateral 2.5 g | screw: preload 339 N + V 3.2 N, T 8.8 N per screw | 355 | 2264 | N | 1.00 | +5.38 |
-| J08 payload isolator | LC1 lateral 2.5 g | bobbin tension, rated 25 N [E] | 8.80 | 25.00 | N | 1.50 | +0.89 |
-| Payload plate, printed | LC5 10 g | ribbed beam between two isolators, net section at a slot | 4.94 | 30.00 | MPa | 1.50 | +3.05 |
-| Payload plate stiffness | Isolation | plate at least 4 x stiffer than one rubber isolator | 16.25 | 143 | N/mm | 4.00 | +1.20 |
 | J09 FC isolator | LC5 10 g | screw: preload 339 N + V 2.7 N, T 0.0 N per screw | 339 | 1509 | N | 1.00 | +3.45 |
 | J09 FC isolator | LC5 10 g | bobbin shear, rated 15 N [E] | 2.68 | 15.00 | N | 1.50 | +2.73 |
 | J10 GPS bridge | LC5 10 g | screw: preload 339 N + V 1.0 N, T 0.0 N per screw | 339 | 1509 | N | 1.00 | +3.45 |
@@ -127,19 +118,18 @@ Margin = allowable / (factor x applied) - 1.
 | J33 camera computer | LC5 10 g | screw: preload 126 N + V 0.3 N, T 0.3 N per screw | 126 | 931 | N | 1.00 | +6.37 |
 | J33 camera computer | LC5 10 g | insert pull-out: preload + factored tension | 126 | 180 | N | 1.25 | +0.14 |
 | Camera tilt servo | LC5 10 g | camera held 8 mm off the pivot, half of 4.8 V torque | 0.01 | 0.12 | N m | 1.72 | +5.55 |
-| Camera pivot arms | Vibration | sideways mode above 1/rev in hover, frame plate taken as rigid | 272 | 355 | Hz | 1.15 | +0.13 |
+| Camera pivot arms | Vibration | sideways mode above 1/rev in hover, frame plate taken as rigid | 255 | 355 | Hz | 1.15 | +0.21 |
 | J28 pitot mast | 20 N knock on the tube | screw: preload 339 N + V 10.0 N, T 25.5 N per screw | 384 | 1509 | N | 1.00 | +2.93 |
 | J28 pitot mast | 20 N knock on the tube | insert pull-out: preload + factored tension | 383 | 600 | N | 1.25 | +0.25 |
 | Battery forward stop | LC5 10 g battery | 2.5 mm wall bending over 6 mm | 3.63 | 30.00 | MPa | 1.72 | +3.79 |
-| Payload keyhole | LC5 10 g aft | washer on 4 mm PETG seat, two of four isolators | 1.21 | 30.00 | MPa | 1.72 | +13.41 |
 | Battery aft stop | LC5 10 g battery | 2.5 mm wall bending over 6 mm | 3.53 | 30.00 | MPa | 1.72 | +3.93 |
 | J12 wing retention | Handling 40 N pull | screw: preload 102 N + V 40.0 N, T 0.0 N per screw | 154 | 2264 | N | 1.00 | +13.74 |
 | J12 wing retention | Handling 40 N pull | bearing in longeron wall, t = 1 mm | 13.33 | 250 | MPa | 1.72 | +9.87 |
 | J12 wing retention | Handling 40 N pull | tab shear-out, foamed ASA | 0.44 | 4.00 | MPa | 1.50 | +5.00 |
-| J13 spar saddle | Inverted -1.25 g | screw: preload 339 N + V 0.0 N, T 8.4 N per screw | 354 | 2264 | N | 1.00 | +5.40 |
-| J13 spar saddle | LC1 2.5 g | spar bearing on saddle, 10 mm | 0.42 | 30.00 | MPa | 1.72 | +40.44 |
-| J13 spar saddle | Inverted -1.25 g | 3 mm strap bending between screws, 24 mm | 6.71 | 30.00 | MPa | 1.72 | +1.59 |
-| J14 pin saddle | LC1 + LC6 | screw: preload 339 N + V 0.0 N, T 13.6 N per screw | 363 | 2264 | N | 1.00 | +5.24 |
+| J13 spar saddle | Inverted -1.25 g | screw: preload 339 N + V 0.0 N, T 7.0 N per screw | 351 | 2264 | N | 1.00 | +5.44 |
+| J13 spar saddle | LC1 2.5 g | spar bearing on saddle, 10 mm | 0.35 | 30.00 | MPa | 1.72 | +48.90 |
+| J13 spar saddle | Inverted -1.25 g | 3 mm strap bending between screws, 24 mm | 5.58 | 30.00 | MPa | 1.72 | +2.12 |
+| J14 pin saddle | LC1 + LC6 | screw: preload 339 N + V 0.0 N, T 13.1 N per screw | 362 | 2264 | N | 1.00 | +5.25 |
 | J15 motor-plate | LC4 torque + imbalance | screw: preload 833 N + V 21.9 N, T 11.5 N per screw | 856 | 2264 | N | 1.00 | +1.65 |
 | J16 plate-tailcone | LC4 torque + imbalance | screw: preload 420 N + V 12.4 N, T 7.2 N per screw | 434 | 2264 | N | 1.00 | +4.22 |
 | J16 plate-tailcone | LC4 torque + imbalance | insert pull-out: preload + factored tension | 432 | 600 | N | 1.25 | +0.11 |
@@ -148,9 +138,9 @@ Margin = allowable / (factor x applied) - 1.
 | J17 strut clamp | LC3 landing | screw: preload 339 N + V 0.0 N, T 0.0 N per screw | 339 | 1509 | N | 1.00 | +3.45 |
 | J18 leg pin | Handling 60 N pull | screw: preload 339 N + V 30.0 N, T 0.0 N per screw | 350 | 2264 | N | 1.00 | +5.47 |
 | J18 leg pin | Handling 60 N pull | bearing in CFRP tube wall, t = 1 mm | 10.00 | 200 | MPa | 1.72 | +10.59 |
-| J19 stator pin | LC3 landing | screw: preload 116 N + V 5.0 N, T 0.0 N per screw | 117 | 931 | N | 1.00 | +6.94 |
-| J19 stator pin | LC3 landing | bearing in CFRP tube wall, t = 1 mm | 2.48 | 200 | MPa | 1.72 | +45.69 |
-| Stator tube socket | LC3 landing | couple bearing 6M/(d L^2), tube fixed both ends | 0.35 | 30.00 | MPa | 1.72 | +48.13 |
+| J19 stator pin | LC3 landing | screw: preload 116 N + V 5.4 N, T 0.0 N per screw | 117 | 931 | N | 1.00 | +6.93 |
+| J19 stator pin | LC3 landing | bearing in CFRP tube wall, t = 1 mm | 2.69 | 200 | MPa | 1.72 | +42.05 |
+| Stator tube socket | LC3 landing | couple bearing 6M/(d L^2), tube fixed both ends | 0.38 | 30.00 | MPa | 1.72 | +44.30 |
 | J20 centerbody-stator | LC4 four vanes | screw: preload 116 N + V 3.8 N, T 0.0 N per screw | 117 | 931 | N | 1.00 | +6.97 |
 | J20 centerbody-stator | LC4 four vanes | bearing in PETG boss, t = 5 mm | 0.38 | 30.00 | MPa | 1.72 | +44.94 |
 | J20 centerbody-stator | LC4 four vanes | insert pull-out: preload + factored tension | 116 | 180 | N | 1.25 | +0.24 |
@@ -177,7 +167,7 @@ Margin = allowable / (factor x applied) - 1.
 | Vane tip deflection | LC4 vane stalled at max thrust | shaft d4 cantilever from the outer bearing | 0.02 | 0.50 | mm | 1.00 | +24.79 |
 | Hard stop columns | Servo stalls against the stop | shear of a printed 2.1 x 1.6 column, two faces | 6.29 | 9.60 | MPa | 1.00 | +0.53 |
 | Vane bending mode over shaft speed | LC4 | shaft d4, 1/rev at maximum speed x 1.2 separation | 298 | 842 | Hz | 1.20 | +1.35 |
-| Propeller reaction in hover | All four vanes at full travel | propeller torque against the most the vanes can hold | 0.45 | 0.22 | N·m | 1.00 | -0.50 |
+| Propeller reaction in hover | All four vanes at full travel | propeller torque against the most the vanes can hold | 0.40 | 0.20 | N·m | 1.00 | -0.50 |
 
 ## Bolted joints
 
@@ -185,14 +175,11 @@ Torque is the lowest of the screw, insert and head-bearing limits. K = 0.20, dry
 
 | Joint | Qty | Screw | Material | Held by | Clamped parts | Torque N·m | Preload N |
 |---|---:|---|---|---|---|---:|---:|
-| J01 shell-longeron | 8 | M3x14 | Al 7075 | nyloc nut | longeron, shell lower aft, shell lower fwd | 0.20 | 339 |
-| J02 bulkhead-longeron | 2 | M3x20 | A2 | nyloc nut | longeron, payload bulkhead, shell lower fwd | 0.20 | 339 |
-| J03 longeron-crossbeam | 8 | M3x25 | Al 7075 | nyloc nut | crossbeam, longeron | 0.45 | 750 |
+| J01 shell-longeron | 10 | M3x8 | Al 7075 | rivnut in longeron | shell lower aft, shell lower fwd | 0.20 | 339 |
+| J03 longeron-crossbeam | 10 | M3x25 | Al 7075 | nyloc nut | crossbeam, longeron | 0.45 | 750 |
 | J04 tailcone-longeron | 4 | M3x20 | A2 | nyloc nut | longeron, shell lower aft, tailcone | 0.20 | 339 |
-| J05 bulkhead-belly | 2 | M3x10 | A2 | insert in payload bulkhead | shell lower fwd | 0.20 | 339 |
 | J06 lid-longeron | 5 | M3x8/12 | Al 7075 | rivnut in longeron, tailcone | lid aft, lid fwd | 0.20 | 339 |
 | J07 cold plate | 4 | M3x10 | Al 7075 | nyloc nut | esc cold plate, shell lower aft | 0.20 | 339 |
-| J08 payload isolator | 8 | M3x6/8 | A2 | tapped in isolator payload | payload bulkhead, payload plate | 0.20 | 339 |
 | J09 FC isolator | 8 | M3x6/12 | Al 7075 | tapped in isolator fc | crossbeam, fc tray | 0.20 | 339 |
 | J10 GPS bridge | 4 | M3x8 | Al 7075 | insert in gps bridge | fc tray | 0.20 | 339 |
 | J11 tray-crossbeam-shelf | 4 | M3x16 | Al 7075 | nyloc nut | avionics shelf, battery tray, crossbeam | 0.20 | 339 |
@@ -222,15 +209,14 @@ Torque is the lowest of the screw, insert and head-bearing limits. K = 0.20, dry
 
 | Quantity | Value |
 |---|---|
-| 1/rev at hover, at maximum | 289 Hz, 298 Hz |
+| 1/rev at hover, at maximum | 264 Hz, 298 Hz |
 | Centerbody on stator tubes, pinned to fixed ends | 363 to 727 Hz |
 | Duct assembly on strut tubes, pinned to fixed ends | 345 to 690 Hz |
 | Isolator stiffness to buy, FC | 3.4 N/mm each |
-| Isolator stiffness to buy, payload | 16.2 N/mm each |
 | Transmissibility at 1/rev | 0.06 |
 | Static tip-over angle | 21.5° |
-| Broadside wind to tip over, before and after splayed legs | 6.5, 9.4 m/s |
-| Vane authority at 10° in hover: pitch, yaw, roll | 108, 78, 61 °/s² |
+| Broadside wind to tip over, before and after splayed legs | 6.0, 8.5 m/s |
+| Vane authority at 10° in hover: pitch, yaw, roll | 91, 66, 54 °/s² |
 
 ## Printing the fuselage
 
@@ -241,14 +227,12 @@ A ledge is held on one side, a bridge on both. Low support stands on the bed onl
 | Part | Stand it | Size mm | Largest ledge mm | Largest bridge mm | Low support mm |
 |---|---|---|---:|---:|---:|
 | nose ring | aft end down | 91 x 91 x 23 | 1.0 | 0.0 | 0 |
-| shell lower fwd | nose end down | 62 x 107 x 158 | 1.6 | 0.0 | 0 |
-| lid fwd | nose end down | 49 x 106 x 158 | 0.0 | 2.0 | 0 |
-| shell lower aft | aft end down | 57 x 107 x 200 | 2.0 | 10.0 | 0 |
-| lid aft | aft end down | 49 x 106 x 196 | 0.0 | 2.0 | 0 |
-| payload bulkhead | nose end down | 104 x 103 x 11 | 0.0 | 2.0 | 0 |
-| payload plate | nose end down | 78 x 78 x 5 | 0.0 | 0.0 | 0 |
-| battery tray | belly side down | 150 x 73 x 14 | 0.0 | 0.0 | 0 |
-| avionics shelf | belly side down | 157 x 40 x 2 | 0.0 | 0.0 | 0 |
+| shell lower fwd | nose end down | 62 x 107 x 198 | 1.6 | 0.0 | 0 |
+| lid fwd | nose end down | 49 x 106 x 198 | 0.0 | 2.0 | 0 |
+| shell lower aft | aft end down | 57 x 107 x 199 | 2.0 | 10.0 | 0 |
+| lid aft | aft end down | 49 x 106 x 195 | 0.0 | 2.0 | 0 |
+| battery tray | belly side down | 171 x 73 x 14 | 0.0 | 0.0 | 0 |
+| avionics shelf | belly side down | 154 x 40 x 2 | 0.0 | 0.0 | 0 |
 | fc tray | belly side down | 86 x 68 x 2 | 0.0 | 0.0 | 0 |
 | gps bridge | top side down | 54 x 66 x 22 | 0.0 | 0.0 | 0 |
 | pitot mast | nose end down | 27 x 26 x 16 | 0.0 | 0.0 | 0 |
@@ -257,111 +241,107 @@ A ledge is held on one side, a bridge on both. Low support stands on the bed onl
 | camera cradle | aft end down | 20 x 32 x 11 | 0.0 | 5.0 | 0 |
 | camera strap | nose end down | 39 x 8 x 2 | 0.0 | 0.0 | 0 |
 | saddle spar R | nose end down | 12 x 12 x 34 | 1.1 | 3.0 | 0 |
-| saddle pin R | nose end down | 11 x 12 x 21 | 0.0 | 3.0 | 0 |
+| saddle pin R | nose end down | 11 x 12 x 20 | 0.0 | 3.0 | 0 |
 | saddle spar L | nose end down | 12 x 12 x 34 | 1.0 | 3.2 | 0 |
-| saddle pin L | nose end down | 11 x 12 x 21 | 0.0 | 3.0 | 0 |
-| tailcone | nose end down | 107 x 107 x 172 | 2.1 | 11.0 | 12 |
+| saddle pin L | nose end down | 11 x 12 x 20 | 0.0 | 3.0 | 0 |
+| tailcone | nose end down | 107 x 107 x 172 | 2.0 | 11.0 | 12 |
 | tilt lever | lever side down | 12 x 12 x 6 | 0.0 | 0.0 | 0 |
 
 ## Parts
 
 | No. | Item | Qty | Specification | Unit g | Total g |
 |---|---|---:|---|---:|---:|
-| TS-P01 | Lower shell, forward | 1 | 3D print, PETG | 39.15 | 39.2 |
-| TS-P02 | Lower shell, aft | 1 | 3D print, PETG | 42.3 | 42.3 |
-| TS-P03 | Lid, forward | 1 | 3D print, PETG | 34.1 | 34.1 |
-| TS-P04 | Lid, aft | 1 | 3D print, PETG | 40.41 | 40.4 |
-| TS-P05 | Longeron | 2 | cut stock, AL6060 | 23.2 | 46.4 |
-| TS-P06 | Crossbeam | 4 | cut stock, AL6060 | 7.07 | 28.3 |
-| TS-P07 | Payload bulkhead | 1 | 3D print, PETG | 24.82 | 24.8 |
-| TS-P08 | ESC cold plate | 1 | cut stock, AL6061 | 14.81 | 14.8 |
+| TS-P01 | Lower shell, forward | 1 | 3D print, PETG | 47.8 | 47.8 |
+| TS-P02 | Lower shell, aft | 1 | 3D print, PETG | 42.04 | 42.0 |
+| TS-P03 | Lid, forward | 1 | 3D print, PETG | 41.91 | 41.9 |
+| TS-P04 | Lid, aft | 1 | 3D print, PETG | 40.21 | 40.2 |
+| TS-P05 | Longeron | 2 | cut stock, AL6060 | 27.05 | 54.1 |
+| TS-P06 | Crossbeam | 5 | cut stock, AL6060 | 7.07 | 35.5 |
+| TS-P07 | ESC cold plate | 1 | cut stock, AL6061 | 14.81 | 14.8 |
 | TS-C01 | esc | 1 | APD 80F3[X] | 30.0 | 30.0 |
 | TS-C02 | camera module | 1 | Waveshare IMX219-77 (or -120, same board) | 8.7 | 8.7 |
-| TS-P09 | Camera cradle | 1 | 3D print, PETG | 2.21 | 2.2 |
-| TS-P10 | Camera tilt lever | 1 | 3D print, PETG | 0.37 | 0.4 |
+| TS-P08 | Camera cradle | 1 | 3D print, PETG | 2.21 | 2.2 |
+| TS-P09 | Camera tilt lever | 1 | 3D print, PETG | 0.37 | 0.4 |
 | TS-C03 | servo camera | 1 | EMAX ES3352 | 12.4 | 12.4 |
 | TS-C04 | servo arm camera | 1 | arm supplied with servo, hole at 8 mm | 0.4 | 0.4 |
 | TS-C05 | camera pushrod | 1 | 1.5 mm steel wire, 90 deg ends | 0.48 | 0.5 |
 | TS-C06 | camera keeper | 2 | Snap keeper for 1.5 mm wire | 0.2 | 0.4 |
-| TS-P11 | Camera frame | 1 | 3D print, PETG | 17.29 | 17.3 |
-| TS-P12 | Camera servo strap | 1 | 3D print, PETG | 0.75 | 0.8 |
+| TS-P10 | Camera frame | 1 | 3D print, PETG | 17.29 | 17.3 |
+| TS-P11 | Camera servo strap | 1 | 3D print, PETG | 0.75 | 0.8 |
 | TS-C07 | camera computer | 1 | Raspberry Pi Zero 2 W | 11.0 | 11.0 |
-| TS-C08 | payload envelope | 1 | Free payload space; carries the rest of the 500 g allowance | 445.03 | 445.0 |
-| TS-P13 | Payload interface plate | 1 | 3D print, PETG | 11.18 | 11.2 |
-| TS-C09 | isolator payload | 4 | M3 FF bobbin 8x8, 40-55 ShA | 1.0 | 4.0 |
-| TS-P14 | Flight controller tray | 1 | 3D print, PETG | 9.15 | 9.1 |
-| TS-C10 | flight controller | 1 | Holybro Pixhawk 6C | 59.3 | 59.3 |
-| TS-C11 | isolator fc | 4 | M3 FF bobbin 8x8, 40-55 ShA | 1.0 | 4.0 |
-| TS-P15 | GPS bridge | 1 | 3D print, PETG | 7.77 | 7.8 |
-| TS-C12 | gps | 1 | Holybro M9N | 32.0 | 32.0 |
-| TS-P16 | Avionics shelf | 1 | 3D print, PETG | 11.6 | 11.6 |
-| TS-C13 | strap battery | 2 | Hook-and-loop strap 20 x 250 mm | 4.0 | 8.0 |
-| TS-P17 | Battery tray | 1 | 3D print, PETG | 23.42 | 23.4 |
-| TS-C14 | battery | 1 | Molicel P50B 6S1P | 450.0 | 450.0 |
-| TS-C15 | radio | 1 | SiK 100 mW | 22.0 | 22.0 |
-| TS-C16 | tape radio | 1 | VHB foam tape 1 mm, cut to the box | 0.3 | 0.3 |
-| TS-C17 | pm | 1 | Holybro PM02 | 20.0 | 20.0 |
-| TS-C18 | tape pm | 1 | VHB foam tape 1 mm, cut to the box | 0.3 | 0.3 |
-| TS-C19 | airspeed | 1 | Digital airspeed sensor board | 5.0 | 5.0 |
-| TS-C20 | tape airspeed | 1 | VHB foam tape 1 mm, cut to the box | 0.3 | 0.3 |
-| TS-C21 | rx | 1 | ELRS receiver | 5.0 | 5.0 |
-| TS-C22 | tape rx | 1 | VHB foam tape 1 mm, cut to the box | 0.3 | 0.3 |
-| TS-C23 | tape flight controller | 2 | VHB foam tape 1 mm, cut to the box | 0.2 | 0.4 |
-| TS-C24 | nose dome | 1 | Clear acrylic hemisphere, OD 80, 2 mm, no flange | 22.75 | 22.7 |
-| TS-P18 | Nose ring | 1 | 3D print, PETG | 22.38 | 22.4 |
-| TS-P19 | Pitot mast | 1 | 3D print, PETG | 3.86 | 3.9 |
-| TS-P20 | Pitot mast inner block | 1 | 3D print, PETG | 3.44 | 3.4 |
-| TS-C25 | pitot tube | 1 | Pitot-static tube from the airspeed kit | 5.0 | 5.0 |
-| TS-P21 | Wing panel, inner | 2 | 3D print, LW-ASA | 58.48 | 117.0 |
-| TS-P22 | Wing panel, outer | 2 | 3D print, LW-ASA | 56.93 | 113.9 |
-| TS-P23 | Aileron servo cover | 2 | 3D print, PETG | 1.42 | 2.8 |
-| TS-C26 | hinge wing | 4 | nylon pin hinge 2.5 mm stem, fixed half | 0.15 | 0.6 |
-| TS-C27 | hinge aileron | 4 | nylon pin hinge 2.5 mm stem, moving half | 0.1 | 0.4 |
-| TS-C28 | hinge pin | 4 | 1 mm hinge pin, supplied with hinge | 0.03 | 0.1 |
-| TS-P24 | Aileron | 2 | 3D print, LW-ASA | 2.58 | 5.2 |
-| TS-C29 | aileron horn | 2 | glass-epoxy horn 1.5 mm, glued slot | 0.5 | 1.0 |
-| TS-C30 | servo arm aileron | 2 | arm supplied with servo, hole at 12 mm | 0.4 | 0.8 |
-| TS-C31 | aileron keeper R1 | 1 | nylon snap keeper for 1.5 mm wire | 0.1 | 0.1 |
-| TS-C32 | aileron keeper R2 | 1 | nylon snap keeper for 1.5 mm wire | 0.1 | 0.1 |
-| TS-C33 | aileron pushrod | 2 | 1.5 mm spring wire, 90 deg ends | 1.1 | 2.2 |
-| TS-C34 | servo aileron | 2 | EMAX ES3352 | 12.4 | 24.8 |
-| TS-P25 | Wing joint rod | 2 | cut stock, CFRP | 0.8 | 1.6 |
-| TS-C35 | aileron keeper L1 | 1 | nylon snap keeper for 1.5 mm wire | 0.1 | 0.1 |
-| TS-C36 | aileron keeper L2 | 1 | nylon snap keeper for 1.5 mm wire | 0.1 | 0.1 |
-| TS-P26 | Wing spar | 1 | cut stock, CFRP | 35.19 | 35.2 |
-| TS-P27 | Wing rear pin | 1 | cut stock, CFRP | 3.62 | 3.6 |
-| TS-P28 | Spar saddle | 2 | 3D print, PETG | 4.75 | 9.5 |
-| TS-P29 | Rear pin saddle | 2 | 3D print, PETG | 2.72 | 5.4 |
-| TS-P30 | Tailcone | 1 | 3D print, PETG | 95.13 | 95.1 |
-| TS-P31 | Duct strut tube | 2 | cut stock, CFRP | 20.11 | 40.2 |
-| TS-P32 | Motor plate | 1 | cut stock, AL6061 | 17.66 | 17.7 |
-| TS-C37 | motor | 1 | EMAX Pro 2812 1100KV | 80.0 | 80.0 |
-| TS-C38 | propeller | 1 | Gemfan 8060-3 (5 mm bore) | 11.9 | 11.9 |
-| TS-P33 | Leg tube | 4 | cut stock, CFRP | 8.09 | 32.4 |
-| TS-C39 | foot | 4 | 8 mm rubber tube cap | 2.0 | 8.0 |
-| TS-P34 | Stator tube | 4 | cut stock, CFRP | 3.99 | 16.0 |
-| TS-P35 | Duct with strut and leg blocks | 1 | 3D print, PETG | 179.3 | 179.3 |
-| TS-P36 | Centerbody | 1 | 3D print, PETG | 41.18 | 41.2 |
-| TS-P37 | Vane drive cartridge | 1 | 3D print, PETG | 26.06 | 26.1 |
-| TS-P38 | Tail fairing | 1 | 3D print, PETG | 14.31 | 14.3 |
-| TS-C40 | servo vane | 4 | EMAX ES3352 | 12.4 | 49.6 |
-| TS-P39 | Vane servo strap | 4 | 3D print, PETG | 0.69 | 2.8 |
-| TS-C41 | servo horn | 4 | arm supplied with servo, hole at 10 mm | 0.4 | 1.6 |
-| TS-P40 | Vane lever | 4 | cut stock, AL6061 | 1.85 | 7.4 |
-| TS-C42 | vane keeper T1 | 1 | nylon snap keeper for 1.5 mm wire | 0.1 | 0.1 |
-| TS-C43 | vane keeper T2 | 1 | nylon snap keeper for 1.5 mm wire | 0.1 | 0.1 |
-| TS-C44 | vane pushrod | 4 | 1.5 mm spring wire, 90 deg ends | 0.8 | 3.2 |
-| TS-C45 | bearing | 8 | 684ZZ 4x9x4 | 1.0 | 8.0 |
-| TS-P41 | Vane shaft | 4 | cut stock, STEEL | 3.36 | 13.4 |
-| TS-P42 | Jet vane | 4 | cut stock, CFRP | 4.51 | 18.0 |
-| TS-P43 | Vane root clamp, screw-head half | 4 | 3D print, PETG | 1.04 | 4.2 |
-| TS-P44 | Vane root clamp, nut half | 4 | 3D print, PETG | 1.04 | 4.2 |
-| TS-C46 | vane keeper R1 | 1 | nylon snap keeper for 1.5 mm wire | 0.1 | 0.1 |
-| TS-C47 | vane keeper R2 | 1 | nylon snap keeper for 1.5 mm wire | 0.1 | 0.1 |
-| TS-C48 | vane keeper B1 | 1 | nylon snap keeper for 1.5 mm wire | 0.1 | 0.1 |
-| TS-C49 | vane keeper B2 | 1 | nylon snap keeper for 1.5 mm wire | 0.1 | 0.1 |
-| TS-C50 | vane keeper L1 | 1 | nylon snap keeper for 1.5 mm wire | 0.1 | 0.1 |
-| TS-C51 | vane keeper L2 | 1 | nylon snap keeper for 1.5 mm wire | 0.1 | 0.1 |
+| TS-P12 | Flight controller tray | 1 | 3D print, PETG | 9.15 | 9.1 |
+| TS-C08 | flight controller | 1 | Holybro Pixhawk 6C | 59.3 | 59.3 |
+| TS-C09 | isolator fc | 4 | M3 FF bobbin 8x8, 40-55 ShA | 1.0 | 4.0 |
+| TS-P13 | GPS bridge | 1 | 3D print, PETG | 7.77 | 7.8 |
+| TS-C10 | gps | 1 | Holybro M9N | 32.0 | 32.0 |
+| TS-P14 | Avionics shelf | 1 | 3D print, PETG | 11.43 | 11.4 |
+| TS-C11 | strap battery | 2 | Hook-and-loop strap 20 x 250 mm | 4.0 | 8.0 |
+| TS-P15 | Battery tray | 1 | 3D print, PETG | 24.78 | 24.8 |
+| TS-C12 | battery | 1 | Molicel P50B 6S1P | 450.0 | 450.0 |
+| TS-C13 | radio | 1 | SiK 100 mW | 22.0 | 22.0 |
+| TS-C14 | tape radio | 1 | VHB foam tape 1 mm, cut to the box | 0.3 | 0.3 |
+| TS-C15 | pm | 1 | Holybro PM02 | 20.0 | 20.0 |
+| TS-C16 | tape pm | 1 | VHB foam tape 1 mm, cut to the box | 0.3 | 0.3 |
+| TS-C17 | airspeed | 1 | Digital airspeed sensor board | 5.0 | 5.0 |
+| TS-C18 | tape airspeed | 1 | VHB foam tape 1 mm, cut to the box | 0.3 | 0.3 |
+| TS-C19 | rx | 1 | ELRS receiver | 5.0 | 5.0 |
+| TS-C20 | tape rx | 1 | VHB foam tape 1 mm, cut to the box | 0.3 | 0.3 |
+| TS-C21 | tape flight controller | 2 | VHB foam tape 1 mm, cut to the box | 0.2 | 0.4 |
+| TS-C22 | nose dome | 1 | Clear acrylic hemisphere, OD 80, 2 mm, no flange | 22.75 | 22.7 |
+| TS-P16 | Nose ring | 1 | 3D print, PETG | 22.38 | 22.4 |
+| TS-P17 | Pitot mast | 1 | 3D print, PETG | 3.86 | 3.9 |
+| TS-P18 | Pitot mast inner block | 1 | 3D print, PETG | 3.44 | 3.4 |
+| TS-C23 | pitot tube | 1 | Pitot-static tube from the airspeed kit | 5.0 | 5.0 |
+| TS-P19 | Wing panel, inner | 2 | 3D print, LW-ASA | 58.5 | 117.0 |
+| TS-P20 | Wing panel, outer | 2 | 3D print, LW-ASA | 56.93 | 113.9 |
+| TS-P21 | Aileron servo cover | 2 | 3D print, PETG | 1.42 | 2.8 |
+| TS-C24 | hinge wing | 4 | nylon pin hinge 2.5 mm stem, fixed half | 0.15 | 0.6 |
+| TS-C25 | hinge aileron | 4 | nylon pin hinge 2.5 mm stem, moving half | 0.1 | 0.4 |
+| TS-C26 | hinge pin | 4 | 1 mm hinge pin, supplied with hinge | 0.03 | 0.1 |
+| TS-P22 | Aileron | 2 | 3D print, LW-ASA | 2.58 | 5.2 |
+| TS-C27 | aileron horn | 2 | glass-epoxy horn 1.5 mm, glued slot | 0.5 | 1.0 |
+| TS-C28 | servo arm aileron | 2 | arm supplied with servo, hole at 12 mm | 0.4 | 0.8 |
+| TS-C29 | aileron keeper R1 | 1 | nylon snap keeper for 1.5 mm wire | 0.1 | 0.1 |
+| TS-C30 | aileron keeper R2 | 1 | nylon snap keeper for 1.5 mm wire | 0.1 | 0.1 |
+| TS-C31 | aileron pushrod | 2 | 1.5 mm spring wire, 90 deg ends | 1.1 | 2.2 |
+| TS-C32 | servo aileron | 2 | EMAX ES3352 | 12.4 | 24.8 |
+| TS-P23 | Wing joint rod | 2 | cut stock, CFRP | 0.8 | 1.6 |
+| TS-C33 | aileron keeper L1 | 1 | nylon snap keeper for 1.5 mm wire | 0.1 | 0.1 |
+| TS-C34 | aileron keeper L2 | 1 | nylon snap keeper for 1.5 mm wire | 0.1 | 0.1 |
+| TS-P24 | Wing spar | 1 | cut stock, CFRP | 35.19 | 35.2 |
+| TS-P25 | Wing rear pin | 1 | cut stock, CFRP | 3.62 | 3.6 |
+| TS-P26 | Spar saddle | 2 | 3D print, PETG | 4.75 | 9.5 |
+| TS-P27 | Rear pin saddle | 2 | 3D print, PETG | 2.64 | 5.3 |
+| TS-P28 | Tailcone | 1 | 3D print, PETG | 95.26 | 95.3 |
+| TS-P29 | Duct strut tube | 2 | cut stock, CFRP | 20.11 | 40.2 |
+| TS-P30 | Motor plate | 1 | cut stock, AL6061 | 17.66 | 17.7 |
+| TS-C35 | motor | 1 | EMAX Pro 2812 1100KV | 80.0 | 80.0 |
+| TS-C36 | propeller | 1 | Gemfan 8060-3 (5 mm bore) | 11.9 | 11.9 |
+| TS-P31 | Leg tube | 4 | cut stock, CFRP | 8.09 | 32.4 |
+| TS-C37 | foot | 4 | 8 mm rubber tube cap | 2.0 | 8.0 |
+| TS-P32 | Stator tube | 4 | cut stock, CFRP | 3.99 | 16.0 |
+| TS-P33 | Duct with strut and leg blocks | 1 | 3D print, PETG | 179.3 | 179.3 |
+| TS-P34 | Centerbody | 1 | 3D print, PETG | 41.18 | 41.2 |
+| TS-P35 | Vane drive cartridge | 1 | 3D print, PETG | 26.06 | 26.1 |
+| TS-P36 | Tail fairing | 1 | 3D print, PETG | 14.31 | 14.3 |
+| TS-C38 | servo vane | 4 | EMAX ES3352 | 12.4 | 49.6 |
+| TS-P37 | Vane servo strap | 4 | 3D print, PETG | 0.69 | 2.8 |
+| TS-C39 | servo horn | 4 | arm supplied with servo, hole at 10 mm | 0.4 | 1.6 |
+| TS-P38 | Vane lever | 4 | cut stock, AL6061 | 1.85 | 7.4 |
+| TS-C40 | vane keeper T1 | 1 | nylon snap keeper for 1.5 mm wire | 0.1 | 0.1 |
+| TS-C41 | vane keeper T2 | 1 | nylon snap keeper for 1.5 mm wire | 0.1 | 0.1 |
+| TS-C42 | vane pushrod | 4 | 1.5 mm spring wire, 90 deg ends | 0.8 | 3.2 |
+| TS-C43 | bearing | 8 | 684ZZ 4x9x4 | 1.0 | 8.0 |
+| TS-P39 | Vane shaft | 4 | cut stock, STEEL | 3.36 | 13.4 |
+| TS-P40 | Jet vane | 4 | cut stock, CFRP | 4.51 | 18.0 |
+| TS-P41 | Vane root clamp, screw-head half | 4 | 3D print, PETG | 1.04 | 4.2 |
+| TS-P42 | Vane root clamp, nut half | 4 | 3D print, PETG | 1.04 | 4.2 |
+| TS-C44 | vane keeper R1 | 1 | nylon snap keeper for 1.5 mm wire | 0.1 | 0.1 |
+| TS-C45 | vane keeper R2 | 1 | nylon snap keeper for 1.5 mm wire | 0.1 | 0.1 |
+| TS-C46 | vane keeper B1 | 1 | nylon snap keeper for 1.5 mm wire | 0.1 | 0.1 |
+| TS-C47 | vane keeper B2 | 1 | nylon snap keeper for 1.5 mm wire | 0.1 | 0.1 |
+| TS-C48 | vane keeper L1 | 1 | nylon snap keeper for 1.5 mm wire | 0.1 | 0.1 |
+| TS-C49 | vane keeper L2 | 1 | nylon snap keeper for 1.5 mm wire | 0.1 | 0.1 |
 
 ## Fasteners and hardware
 
@@ -379,27 +359,22 @@ A ledge is held on one side, a bridge on both. Low support stands on the bed onl
 | M2x6 ISO 7380-1 A2 | 9 | 2.2 |
 | M2x6 ISO 7380-1 Al 7075 | 4 | 0.3 |
 | M2x8 ISO 7380-1 A2 | 3 | 0.9 |
-| M3 heat-set insert, brass, 5.7 mm | 17 | 7.3 |
-| M3 nyloc DIN 985 A2 | 20 | 12.0 |
-| M3 nyloc DIN 985 Al | 28 | 5.8 |
-| M3 rivet nut, reduced head, Al | 4 | 0.9 |
-| M3 round spacer, OD 5, 4 mm, Al | 2 | 0.3 |
-| M3 washer DIN 125 A2, payload keyhole | 2 | 0.2 |
-| M3x10 ISO 7380-1 A2 | 6 | 5.3 |
+| M3 heat-set insert, brass, 5.7 mm | 15 | 6.4 |
+| M3 nyloc DIN 985 A2 | 18 | 10.8 |
+| M3 nyloc DIN 985 Al | 22 | 4.5 |
+| M3 rivet nut, reduced head, Al | 14 | 3.1 |
+| M3x10 ISO 7380-1 A2 | 4 | 3.5 |
 | M3x10 ISO 7380-1 Al 7075 | 6 | 1.8 |
 | M3x12 ISO 7380-1 A2 | 4 | 4.0 |
 | M3x12 ISO 7380-1 Al 7075 | 8 | 2.7 |
-| M3x14 ISO 7380-1 Al 7075 | 8 | 3.0 |
 | M3x16 ISO 7380-1 Al 7075 | 4 | 1.7 |
-| M3x20 ISO 7380-1 A2 | 6 | 8.6 |
+| M3x20 ISO 7380-1 A2 | 4 | 5.8 |
 | M3x25 ISO 7380-1 A2 | 14 | 24.0 |
-| M3x25 ISO 7380-1 Al 7075 | 12 | 7.1 |
+| M3x25 ISO 7380-1 Al 7075 | 14 | 8.3 |
 | M3x3 set screw DIN 913 A2 | 4 | 0.7 |
-| M3x6 ISO 7380-1 A2 | 4 | 2.7 |
 | M3x6 ISO 7380-1 Al 7075 | 4 | 0.9 |
 | M3x8 ISO 4762 12.9 | 4 | 3.1 |
-| M3x8 ISO 7380-1 A2 | 4 | 3.1 |
-| M3x8 ISO 7380-1 Al 7075 | 5 | 1.3 |
+| M3x8 ISO 7380-1 Al 7075 | 15 | 4.0 |
 | M5 nyloc DIN 985 A2 | 1 | 1.4 |
 | M5 washer DIN 125 A2 | 1 | 0.7 |
 | M3 washer DIN 125 A2 (under every nut on aluminium or foam) | 26 | 3.1 |

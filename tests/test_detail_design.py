@@ -41,8 +41,8 @@ def test_vane_cartridge_slides_out_with_tubes_in_place(built):
 def test_vanes_cannot_hold_the_propeller_reaction(built):
     """Open finding of ADR-0023, pinned: change it on purpose, not by accident."""
     h = built[2]["hover"]
-    assert h["vane_roll"] == pytest.approx(0.22, abs=0.03)
-    assert h["Q"] == pytest.approx(0.45, abs=0.01)
+    assert h["vane_roll"] == pytest.approx(0.20, abs=0.02)
+    assert h["Q"] == pytest.approx(0.395, abs=0.01)
 
 
 def test_cartridge_bosses_grow_out_of_the_shell(built):
@@ -178,21 +178,6 @@ def test_printed_clamp_locks_on_the_shaft_without_screws(built):
     assert all(h.intersect(sh.translate(cq.Vector(0, 0, d))).Volume() > 0.05 for h in halves for d in (0.6, -0.6))
 
 
-def test_payload_screws_fit_the_universal_pattern(built):
-    """M3 screw with its 5.7 mm head from the ribbed side, at every end of the pattern, clear of ribs and isolators."""
-    import cadquery as cq
-    cfg, m, _ = built
-    f = cfg["frame"]
-    s, h = f["payload_slot"], f["payload_square"] / 2
-    pts = [(h, h)] + [(y, s["offset"]) for y in (s["y0"], 25.0, s["y1"])]
-    pts += [(b, a) for a, b in pts]
-    near = [m.parts["payload_plate"]] + [m.parts[f"isolator_payload_{i}"] for i in range(1, 5)]
-    for y, z in [(a * y, b * z) for y, z in pts for a in (-1, 1) for b in (-1, 1)]:
-        screw = cq.Solid.makeCylinder(1.5, 12, cq.Vector(-139.5, y, z), cq.Vector(1, 0, 0)).fuse(
-            cq.Solid.makeCylinder(2.85, 5, cq.Vector(-139.55, y, z), cq.Vector(-1, 0, 0)))
-        assert all(p.solid.val().intersect(screw).Volume() < 0.01 for p in near), (y, z)
-
-
 def _hits(m, moving, shift, ignore=()):
     """Names of fixed parts that a moved group touches; `ignore` lists parts taken off first."""
     import cadquery as cq
@@ -240,28 +225,27 @@ def test_camera_view_is_clear_forward_to_nearly_down(built):
             assert not [s for s in near if s.intersect(ray).Volume() > 0.01], (tilt, e)
 
 
-def test_payload_lifts_out_without_taking_the_frame_apart(built):
-    """Lid, battery and the two upper J08 screws off; up 8, forward 8, then out."""
-    _, m, _ = built
-    top = [n for n in m.parts if n.startswith("J08") and -m.parts[n].solid.val().Center().x > 147
-           and m.parts[n].solid.val().Center().z < 0]
-    assert len(top) == 2
-    group = [n for n in m.parts if n not in top and n.startswith(
-        ("payload_env", "payload_plate", "payload_spacer", "payload_washer", "isolator_payload", "J08"))]
-    off = ["lid", "J06", "J27", "battery", "strap"] + top
-    assert {b for _, b in _hits(m, group, (0, 0, -4), off)} == set()
-    for shift in ((0, 0, -8), (4, 0, -8), (8, 0, -8), (8, 0, -20), (8, 0, -40)):
-        assert not _hits(m, group, shift, off), shift
-    assert _hits(m, group, (3, 0, 0), off)            # and it is locked while it sits in the slots
-
-
-def test_battery_cannot_reach_the_screw_heads(built):
+def test_battery_stops_keep_it_off_the_camera_computer(built):
     _, m, _ = built
     b = m.parts["battery"].solid.val()
-    assert {o for _, o in _hits(m, ["battery"], (1.0, 0, 0))} >= {"battery_tray"}
+    for dx in (1.0, -1.0):
+        assert {o for _, o in _hits(m, ["battery"], (dx, 0, 0))} >= {"battery_tray"}
+    assert b.distance(m.parts["camera_computer"].solid.val()) > 5
     for n, p in m.parts.items():
-        if n.startswith(("J02", "J08")):
-            assert -p.solid.val().BoundingBox().xmin < -b.BoundingBox().xmax - 2.6, n
+        if n.startswith("J") and p.solid.val().BoundingBox().xmax > -230 and n.endswith(("screw", "nut")):
+            assert p.solid.val().distance(b) > (0.1 if n.startswith("J11") else 3.0), n     # J11 heads are taped over
+
+
+def test_battery_lifts_out_with_only_the_lid_off(built):
+    _, m, _ = built
+    for dz in (-3, -10, -25, -60):
+        assert not _hits(m, ["battery"], (0, 0, dz), ("lid", "J06", "J27", "strap")), dz
+
+
+def test_wing_and_vanes_keep_their_distance(built):
+    """The hull grew ahead of the wing only: the vane lever arm in hover stays about 300 mm."""
+    cfg, m, r = built
+    assert 295 < cfg["tail"]["x_vane_hinge"] - r["cg"] < 305
 
 
 def test_electronics_sit_on_tape_and_tape_on_a_shelf(built):
@@ -274,8 +258,8 @@ def test_electronics_sit_on_tape_and_tape_on_a_shelf(built):
 
 def test_frame_drops_into_the_lower_shell(built):
     _, m, _ = built
-    group = [n for n in m.parts if n.startswith(("longeron", "crossbeam", "payload_bulkhead", "battery_tray", "avionics_shelf",
-                                                 "radio", "pm", "rx", "airspeed", "isolator_payload", "payload_plate"))]
+    group = [n for n in m.parts if n.startswith(("longeron", "crossbeam", "battery_tray", "avionics_shelf",
+                                                 "radio", "pm", "rx", "airspeed"))]
     fixed = [n for n in m.parts if n not in group and not n.startswith("shell_lower")]
     for dz in (-2, -5, -9, -15, -25, -40):
         assert not _hits(m, group, (0, 0, dz), fixed), dz
@@ -284,7 +268,7 @@ def test_frame_drops_into_the_lower_shell(built):
 def test_lid_lifts_straight_off_and_overlaps_at_the_nose(built):
     _, m, _ = built
     lid = [n for n in m.parts if n.startswith("lid")]
-    off = ("J06", "J27", "wing", "J12", "J01", "J02")
+    off = ("J06", "J27", "wing", "J12", "J01")
     for dz in (-1, -3, -6, -12, -30, -50):
         assert not _hits(m, lid, (0, 0, dz), off), dz
     # ahead of the first lid screw the edge is backed by the ring lip and the guide strips
@@ -368,6 +352,6 @@ def test_modes_clear_the_shaft_speed(built):
 
 def test_regression_pins(built):
     _, m, r = built
-    assert r["M"] == pytest.approx(2.730, abs=0.03)
-    assert r["cg"] == pytest.approx(321.0, abs=3.0)
-    assert r["prop"]["TW"] == pytest.approx(1.08, abs=0.03)
+    assert r["M"] == pytest.approx(2.276, abs=0.03)
+    assert r["cg"] == pytest.approx(359.7, abs=3.0)
+    assert r["prop"]["TW"] == pytest.approx(1.27, abs=0.03)

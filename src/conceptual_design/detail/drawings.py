@@ -301,7 +301,8 @@ def vane_module_sheet(pdf, m, sheet, rev):
     ax.set_axis_off()
     k = 2.0
     W, H = 0.50 * A3[0] * 25.4 / k, 0.77 * A3[1] * 25.4 / k
-    x_l = 571.0
+    o = m.hull.dx
+    x_l = 571.0 + o
     ax.set_xlim(x_l, x_l + W)
     ax.set_ylim(-3, -3 + H)
     ax.set_title("SECTION A-A   2:1   forward is left, vane tip is up", fontsize=8.5, loc="left")
@@ -313,7 +314,7 @@ def vane_module_sheet(pdf, m, sheet, rev):
           "vane_lever_T": ("////", "#e8ebee"), "bearing_T1": ("xxxx", "#ffffff"), "bearing_T2": ("xxxx", "#ffffff"),
           "vane_shaft_T": (None, "#b9bec4"), "servo_horn_T": ("////", "#e8ebee"), "servo_strap_T": ("////", "#e6dff5")}
     for n, (h, c) in st.items():
-        _section(ax, P[n], (-600, 0.0, 60), (0, 1, 0), az, h, c)
+        _section(ax, P[n], (-600 - o, 0.0, 60), (0, 1, 0), az, h, c)
     # rod lies outside the plane: phantom
     y = q["r_servo_top"] + 4.4
     ax.plot([q["x_servo"][1] - 5.5, xv], [y, y], color="k", lw=1.4, ls=(0, (6, 2, 1, 2)))
@@ -333,12 +334,12 @@ def vane_module_sheet(pdf, m, sheet, rev):
     bal(4, (xv + 3.4, 36), (xv + 38, 40))
     bal(4, (xv + 3.4, 22.5), (xv + 38, 17))
     bal(5, (xv + 4, 29), (xv + 38, 29))
-    bal(6, (590, 20), (578, 11.5))
-    bal(7, (xs - 1.7, 31.6), (590.5, 49))
-    bal(8, (xs + 8, y), (599, 55))
-    bal(9, (592, 29.8), (576, 36))
-    bal(10, (583.5, 39.9), (574, 49))
-    bal(11, (610, 21.5), (603, 11.5))
+    bal(6, (590 + o, 20), (578 + o, 11.5))
+    bal(7, (xs - 1.7, 31.6), (590.5 + o, 49))
+    bal(8, (xs + 8, y), (599 + o, 55))
+    bal(9, (592 + o, 29.8), (576 + o, 36))
+    bal(10, (583.5 + o, 39.9), (574 + o, 49))
+    bal(11, (610 + o, 21.5), (603 + o, 11.5))
     # dimensions
     _dim(ax, (xv, 101.5), (xv - ch / 4, 101.5), 5, f"{ch / 4:.0f}")
     _dim(ax, (xv, 101.5), (xv + 3 * ch / 4, 101.5), 5, f"{3 * ch / 4:.0f}")
@@ -351,7 +352,7 @@ def vane_module_sheet(pdf, m, sheet, rev):
     ax.set_axis_off()
     k2 = 2.5
     W, H = 0.43 * A3[0] * 25.4 / k2, 0.34 * A3[1] * 25.4 / k2
-    ax.set_xlim(575, 575 + W)
+    ax.set_xlim(575 + o, 575 + o + W)
     ax.set_ylim(-17, -17 + H)
     ax.set_title("SECTION B-B at radius 31.6   2.5:1   linkage at 0 and ±20°, stops at ±25°", fontsize=8.5, loc="left")
 
@@ -359,7 +360,7 @@ def vane_module_sheet(pdf, m, sheet, rev):
         return (-p.x, p.y)
     for n in ("centerbody", "vane_cartridge", "vane_shaft_T", "vane_lever_T", "servo_horn_T", "servo_vane_T"):
         h, c = st[n]
-        _section(ax, P[n], (-600, 0.0, 31.6), (0, 0, 1), bz, h, c)
+        _section(ax, P[n], (-600 - o, 0.0, 31.6), (0, 0, 1), bz, h, c)
     for th in (-20, 20):
         for cx in (xs, xv):
             t = math.radians(th)

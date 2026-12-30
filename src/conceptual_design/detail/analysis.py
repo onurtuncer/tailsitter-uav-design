@@ -210,7 +210,7 @@ def withdraw_clashes(m: DetailModel, steps=(2, 5, 9, 14, 20, 27, 35, 45, 60, 80)
     gone = CARTRIDGE + ("tail_fairing", "J21")
     mv = {n: p.solid.val() for n, p in m.parts.items() if n.startswith(CARTRIDGE)}
     st = {n: (p.solid.val(), p.solid.val().BoundingBox()) for n, p in m.parts.items()
-          if not n.startswith(gone) and -p.solid.val().BoundingBox().xmin > 560}
+          if not n.startswith(gone) and -p.solid.val().BoundingBox().xmin > m.c["hull"]["L"]}
     out = []
     for d in steps:
         for n, s in mv.items():

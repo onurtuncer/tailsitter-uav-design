@@ -31,10 +31,9 @@ from conceptual_design.detail.printing import DOWN, SAYS, check_fuselage, orient
 REV = "B"
 TITLES = {
     "shell_lower_fwd": "Lower shell, forward", "shell_lower_aft": "Lower shell, aft", "lid_fwd": "Lid, forward",
-    "lid_aft": "Lid, aft", "longeron": "Longeron", "crossbeam": "Crossbeam", "payload_bulkhead": "Payload bulkhead",
-    "nose_ring": "Nose ring", "camera_frame": "Camera frame", "camera_cradle": "Camera cradle",
+    "lid_aft": "Lid, aft", "longeron": "Longeron", "crossbeam": "Crossbeam", "nose_ring": "Nose ring", "camera_frame": "Camera frame", "camera_cradle": "Camera cradle",
     "camera_strap": "Camera servo strap", "tilt_lever": "Camera tilt lever", "pitot_mast": "Pitot mast", "pitot_block": "Pitot mast inner block",
-    "payload_plate": "Payload interface plate", "esc_cold_plate": "ESC cold plate", "fc_tray": "Flight controller tray",
+    "esc_cold_plate": "ESC cold plate", "fc_tray": "Flight controller tray",
     "gps_bridge": "GPS bridge", "avionics_shelf": "Avionics shelf", "battery_tray": "Battery tray",
     "wing_inner": "Wing panel, inner", "wing_outer": "Wing panel, outer", "aileron": "Aileron",
     "servo_cover": "Aileron servo cover", "wing_joint_rod": "Wing joint rod", "spar": "Wing spar",
@@ -47,7 +46,7 @@ TITLES = {
 
 def family(n: str) -> str:
     n = re.sub(r"wing_[LR]_(inner|outer)", r"wing_\1", n)
-    n = re.sub(r"^(isolator_(?:fc|payload))_\d$", r"\1", n)
+    n = re.sub(r"^(isolator_(?:fc))_\d$", r"\1", n)
     n = re.sub(r"^(hinge_(?:wing|aileron|pin))_[LR]\d$", r"\1", n)
     n = re.sub(r"^bearing_[TBLR]\d$", "bearing", n)
     return re.sub(r"_(L|R|T|B|\d)$", "", n)
@@ -89,13 +88,10 @@ def notes_for(fam, part, cfg):
         "wing_outer": ["L panel is the mirror image. Two pin hinges on the camber line; glue stems with the pin axis 0.6 behind the rear wall."],
         "vane": ["1.5 CFRP sheet, 0/90. Elliptical nose over 3, tail tapered to 0.5 over the last 10."],
         "centerbody": ["One print, forward face down, no support. Set the four M2 inserts from the forward face, 11.7 and 1.5 deep."],
-        "payload_plate": ["Flat side down, ribs up, 100 % full.",
-                          "Payload M3 pattern: 30.5 square; 25 x 39 to 60; 39 to 60 x 25. Payload screws go in from the ribbed side, before the plate is on the bulkhead."],
         "camera_frame": ["100 % full."],
         "camera_cradle": ["100 % full. Measure the camera board first."],
         "tilt_lever": ["100 % full. Bond the square end into the cradle, lever up and back with the camera forward."],
         "nose_ring": ["100 % full. Measure the dome first: the spigot must slide into it with 0.1 clearance."],
-        "payload_bulkhead": ["Keyhole seat 4.0 +0.2/0: the lower isolator washers must slide in with light drag."],
         "tail_fairing": ["Print wide side down, support inside the cone."],
         "vane_cartridge": ["One print, aft face down. Ream the four pairs of 9.05 +0.02/0 seats in line with a piloted reamer.",
                            "Slides in the centerbody with 0.25 radial clearance. Coaxiality of a seat pair 0.03."],
@@ -278,7 +274,6 @@ def write_reference(cfg, m, tab, r, rows, hw, extra, clash, motion, prints):
           f"| Centerbody on stator tubes, pinned to fixed ends | {V['f_centerbody'][0]:.0f} to {V['f_centerbody'][1]:.0f} Hz |",
           f"| Duct assembly on strut tubes, pinned to fixed ends | {V['f_duct'][0]:.0f} to {V['f_duct'][1]:.0f} Hz |",
           f"| Isolator stiffness to buy, FC | {V['k_fc']:.1f} N/mm each |",
-          f"| Isolator stiffness to buy, payload | {V['k_pl']:.1f} N/mm each |",
           f"| Transmissibility at 1/rev | {V['Tr']:.2f} |",
           f"| Static tip-over angle | {T['angle']:.1f}° |",
           f"| Broadside wind to tip over, before and after splayed legs | {T['V_old']:.1f}, {T['V_tip']:.1f} m/s |",

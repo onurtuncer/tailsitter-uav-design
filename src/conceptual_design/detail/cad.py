@@ -127,6 +127,7 @@ class Hull:
     def __init__(self, h: dict):
         self.h = h
         self.R = h["D"] / 2
+        self.dx = h["L"] - 560.0            # tail details below are drawn for a 560 mm hull and move with it
 
     def r(self, s: float) -> float:
         h, R = self.h, self.R
@@ -174,7 +175,7 @@ class DetailModel:
         self.parts: Dict[str, Part] = {}
         self.fasteners: List[Fastener] = []
         self._fuselage()
-        self._payload_and_avionics()
+        self._equipment()
         self._nose_and_pitot()
         self._wing()
         self._tail()
@@ -243,7 +244,7 @@ class DetailModel:
         h, f, H = self.c["hull"], self.c["frame"], self.hull
         # wing-dependent crossbeams: ahead of the spar, behind it, aft of the pin
         self.x_tab = self.x_spar + 34.0
-        self.x_cross = [f["x_cross_1"], self.x_spar - 27.0, self.x_spar + 22.5, self.x_pin + 24.4]    # last one aft of the J04 screws
+        self.x_cross = [*f["x_cross"], self.x_spar + 22.5, self.x_pin + 24.4]    # last one aft of the J04 screws
         s, t = f["side"], f["wall"]
         yl, a, b = f["y_lon"], *f["x_lon"]
         fill = self.c["print_fill"]["default"]
@@ -254,7 +255,7 @@ class DetailModel:
         lid = shell.intersect(box(-1, h["x_lid_aft"], -BIG, BIG, -BIG, h["z_split"] - 0.2))
 
         # longeron landing pads: flat 0.65 mm fill so screws do not pull the skin in
-        self.x_side = [118.0, f["x_bulkhead_screw"], 190.0, 235.0, self.x_spar, self.x_pin + 12.05]   # last one: between J14 and J03
+        self.x_side = [*f["x_shell_screw"], self.x_spar, self.x_pin + 12.05]   # last one: between J14 and J03
         y_seat = yl + s / 2 + 1.5            # recessed head seat, flush with the skin
         solid = H.body(0, h["x_tail"], -0.45)      # pads fuse into mid-skin
         for x in self.x_side:
@@ -286,7 +287,7 @@ class DetailModel:
         for nm, sh, lp, zz in (("shell_lower", lower, lap_lo, (6, BIG)),
                                ("lid", lid, lap_up, (-BIG, -14))):
             fwd = sh.intersect(box(-1, xs, -BIG, BIG, -BIG, BIG)).union(lp).union(shim(*zz))
-            aft = sh.intersect(box(xs, 500, -BIG, BIG, -BIG, BIG))
+            aft = sh.intersect(box(xs, h["L"], -BIG, BIG, -BIG, BIG))
             self.add(f"{nm}_fwd", fwd, "PETG", "print")
             self.add(f"{nm}_aft", aft, "PETG", "print")
 
@@ -308,7 +309,7 @@ class DetailModel:
                 self.fix("J03 longeron-crossbeam", "M3", 25, (x, sg * yl, -4), (0, 0, 1),
                          [f"longeron_{side}", f"crossbeam_{i}"], "nut", grip=16, light=True)
 
-        # shell -> longeron side screws (some also clamp bulkhead / tailcone lugs)
+        # shell -> longeron side screws (the last pair also clamps the tailcone tongues)
         for x in self.x_side:
             for sg in (-1, 1):
                 side = "L" if sg < 0 else "R"
@@ -316,50 +317,17 @@ class DetailModel:
                 y0 = sg * y_seat
                 clear = [f"shell_lower_{seg}", f"longeron_{side}"]
                 grip = abs(y0) - (yl - s / 2)
-                if x == f["x_bulkhead_screw"]:
-                    self.fix("J02 bulkhead-longeron", "M3", 20, (x, y0, 0), (0, -sg, 0),
-                             clear + ["payload_bulkhead"], "nut", grip=grip + 5)
-                elif x == self.x_side[-1]:
+                if x == self.x_side[-1]:
                     self.fix("J04 tailcone-longeron", "M3", 20, (x, y0, 0), (0, -sg, 0),
                              clear + ["tailcone"], "nut", grip=grip + 5)
                 else:
-                    self.fix("J01 shell-longeron", "M3", 14, (x, y0, 0), (0, -sg, 0),
-                             clear, "nut", grip=grip, light=True)
-
-        # payload bulkhead: 5 mm plate, integral lugs inboard of the longerons
-        plate = (H.body(147.5, 152.5, -h["t_skin"] - 0.4)
-                 .cut(cyl((147, 0, 0), (1, 0, 0), 6, 34)))
-        for sg in (-1, 1):
-            plate = plate.cut(box(147, 153, sg * (yl - s / 2 - .15), sg * 60, -4.6, 4.15))
-            # the shell screw pads must pass when the frame is lowered in
-            plate = plate.cut(box(147, 153, sg * (yl + s / 2 - .2), sg * 60, 4.0, 22))
-            # lug 5 mm thick along the longeron inner face, all on the aft side so the front face prints flat
-            plate = plate.union(box(147.5, 156.3, sg * (yl - s / 2 - 5), sg * (yl - s / 2), -7, 7))
-        for az in (-38, 38):                       # belly bosses take bulkhead pitching
-            plate = plate.union(cyl(polar(152.4, 43.5, az), (1, 0, 0), 5.6, 12)
-                                .union(box(152.4, 158, -4, 4, 38, 51.4).rotate(
-                                    (0, 0, 0), (1, 0, 0), az)))
-            self.fix("J05 bulkhead-belly", "M3", 10, polar(155.2, H.R, az),
-                     tuple(-q for q in radial(az)), ["shell_lower_fwd"], "insert",
-                     "payload_bulkhead", grip=H.R - 51.4)
-        self.add("payload_bulkhead", plate.intersect(H.body(140, 160, -h["t_skin"] - .4)),
-                 "PETG", "print", 0.60)
-        for az in (0, 148, 180, 212):
-            self.cut("payload_bulkhead", cyl(polar(146, 38, az), (1, 0, 0), 8, 15))
-
-        # keyholes for the two lower payload isolators: washer track on the aft face, entry hole above
-        k = f["keyhole"]
-        zs = 30 / math.sqrt(2)
-        for sg in (-1, 1):
-            y, ze, xa = sg * zs, zs - k["rise"], 147.5 + k["seat"]
-            for w, x0_, x1_ in ((k["slot"], 147, 153), (k["entry"], xa, 153)):
-                self.cut("payload_bulkhead", box(x0_, x1_, y - w / 2, y + w / 2, ze, zs)
-                         .union(cyl((x0_, y, zs), (1, 0, 0), x1_ - x0_, w)))
-            self.cut("payload_bulkhead", cyl((147, y, ze), (1, 0, 0), 6, k["entry"]))
+                    # rivet nut in the outer wall: no nut or screw tip on the battery side
+                    self.fix("J01 shell-longeron", "M3", 8, (x, y0, 0), (0, -sg, 0),
+                             clear[:1], "rivnut", clear[1], grip=abs(y0) - (yl + s / 2), light=True)
 
         # lid drops straight on: two screws into each longeron, one in the tailcone, one in the nose ring
         yi = yl - s / 2
-        for x in (135.0, 270.0):
+        for x in f["x_lid_screw"]:
             seg, e = ("fwd", -1) if x < xs else ("aft", 1)       # run-in toward the bed: nose end or lid aft end
             for sg in (-1, 1):
                 y0, y1 = sorted((sg * (yi - .5), sg * 60))
@@ -372,18 +340,19 @@ class DetailModel:
                          f"longeron_{'L' if sg < 0 else 'R'}", grip=6, light=True)
 
         # belly window + ESC cold plate
-        x0, x1 = 292.0, 372.0
-        self.x_esc = (300.0, 358.0)
+        x0 = f["x_esc_plate"]
+        x1 = x0 + 80.0
+        self.x_esc = (x0 + 8, x0 + 66)
         self.cut("shell_lower_aft", wedge(
             [(x0 + 7, -2), (x0 + 7, 2), (x0 + 20, 15), (x1 - 7, 15), (x1 - 7, -15), (x0 + 20, -15)], 40, 60))
         self.add("esc_cold_plate", box(x0, x1, -18, 18, 48.0, 50.0)
-                 .intersect(H.body(280, 390, -h["t_skin"] - 0.05)), "AL6061", "cut")
+                 .intersect(H.body(x0 - 12, x1 + 18, -h["t_skin"] - 0.05)), "AL6061", "cut")
         for x in (x0 + 3.5, x1 - 3.5):
             for y in (-8.0, 8.0):
                 z0 = math.sqrt(H.R ** 2 - y * y)
                 self.grow("shell_lower_aft", box(x - 3.4, x + 3.4, y - 4, y + 4, 50.05, 60)
                           .union(wedge([(x + 3.3, 50.05), (x + 3.3, 54), (x + 7.2, 54)], y - 4, y + 4, "z"))
-                          .intersect(H.body(280, 390, -0.4)))
+                          .intersect(H.body(x0 - 12, x1 + 18, -0.4)))
                 self.fix("J07 cold plate", "M3", 10, (x, y, z0), (0, 0, -1),
                          ["shell_lower_aft", "esc_cold_plate"], "nut", grip=z0 - 48.0, light=True)
         e = self.c["cots"]["esc"]
@@ -399,63 +368,12 @@ class DetailModel:
     def x_pin(self):
         return self.x_le + self.c["wing"]["x_frac_pin"] * self.c["wing"]["chord"]
 
-    # ---------------------------------------------------- payload, avionics
-    def _payload_and_avionics(self):
-        c, H = self.c["cots"], self.hull
-        t = self.c["hull"]["t_skin"]
-        tp = self.c["frame"]["t_payload_plate"]
-        xf = 139.5 - tp                             # payload side of the plate; the isolators do not move
-        xb = self.c["nose"]["x_bay"]
-        prof = [(s, min(39.8, H.r(s) - t - 3.0)) for s in H.stations(xb, xf - .1)]
-        env = revolve([(xb, 0)] + prof + [(xf - .1, 0)])
+    # ---------------------------------------------------- battery, avionics
+    def _equipment(self):
+        c, f = self.c["cots"], self.c["frame"]
         self._camera_unit()
-        used = sum(self.parts[n].mass_g if self.parts[n].mass_g is not None else
-                   self.parts[n].solid.val().Volume() / 1000 * self.c["materials"][self.parts[n].material]["rho"]
-                   for n in self.camera_parts)
-        self.add("payload_envelope", env, "COTS", "cots", mass=c["payload_mass"] - used,
-                 note="Free payload space; carries the rest of the 500 g allowance")
-        for sg in (-1, 1):                          # relief for J01 nuts
-            self.cut("payload_envelope", box(113, 131, sg * 34.5, sg * 45, -4.5, 25))   # runs down so the payload lifts out
-        self.add("payload_plate", cyl((xf, 0, 0), (1, 0, 0), tp, 78, 34)
-                 .union(cyl((xf, 0, 0), (1, 0, 0), tp + self.c["frame"]["h_payload_rib"], 78, 73))
-                 .union(cyl((xf, 0, 0), (1, 0, 0), tp + self.c["frame"]["h_payload_rib"], 37, 34)), "PETG", "print", 1.0, note="printed flat, 100 % full")
-        # universal payload pattern: eight slots and four holes, screws from the isolator side
-        sl, sq = self.c["frame"]["payload_slot"], self.c["frame"]["payload_square"] / 2
-        plate = self.parts["payload_plate"]
-        for a_ in (-1, 1):
-            for b_ in (-1, 1):
-                ends = [(b_ * sl["y0"], a_ * sl["offset"]), (b_ * sl["y1"], a_ * sl["offset"])]
-                for swap in (False, True):
-                    (y0, z0), (y1, z1) = [(e[1], e[0]) if swap else e for e in ends]
-                    w = sl["w"] / 2
-                    cutter = cyl((xf - 1, y0, z0), (1, 0, 0), 8, 2 * w).union(cyl((xf - 1, y1, z1), (1, 0, 0), 8, 2 * w))
-                    cutter = cutter.union(box(xf - 1, xf + 7, y0 - w, y0 + w, min(z0, z1), max(z0, z1)) if swap else
-                                          box(xf - 1, xf + 7, min(y0, y1), max(y0, y1), z0 - w, z0 + w))
-                    plate.solid = plate.solid.cut(cutter)
-                    plate.holes.append(dict(joint="SLOT", dia=sl["w"], p=(xf, (y0 + y1) / 2, (z0 + z1) / 2), d=(1, 0, 0),
-                                            type=f"slot {sl['y1'] - sl['y0'] + sl['w']:.1f} long, along {'Z' if swap else 'Y'}"))
-                plate.solid = plate.solid.cut(cyl((xf - 1, a_ * sq, b_ * sq), (1, 0, 0), 8, sl["w"]))
-                plate.holes.append(dict(joint="PAYLOAD", dia=sl["w"], p=(xf, a_ * sq, b_ * sq), d=(1, 0, 0), type="clear"))
-        for i, az in enumerate((45, 135, 225, 315), 1):
-            p = polar(139.5, 30, az)
-            self.add(f"isolator_payload_{i}", cyl(p, (1, 0, 0), 8, 8.0, 3.0),
-                     "COTS", "cots", mass=1.0, note="M3 FF bobbin 8x8, 40-55 ShA")
-            lower = p[2] > 0
-            k = self.c["frame"]["keyhole"]["seat"]
-            self.fix("J08 payload isolator", "M3", 8, polar(147.5 + k + .5, 30, az) if lower else polar(152.5, 30, az),
-                     (-1, 0, 0), ["payload_bulkhead"], "tapped", f"isolator_payload_{i}", grip=k + .5 if lower else 5)
-            if lower:                               # spacer and washer stay on the isolator; they slide in the keyhole
-                self.add(f"payload_spacer_{i}", cyl(polar(147.5, 30, az), (1, 0, 0), k, 5.0, 3.2), "AL6061", "fastener",
-                         note=f"M3 round spacer, OD 5, {k:g} mm, Al")
-                self.add(f"payload_washer_{i}", cyl(polar(147.5 + k, 30, az), (1, 0, 0), .5, 7.0, 3.2), "STEEL", "fastener",
-                         note="M3 washer DIN 125 A2, payload keyhole")
-            self.fix("J08 payload isolator", "M3", 6, polar(xf, 30, az), (1, 0, 0),
-                     ["payload_plate"], "tapped", f"isolator_payload_{i}", grip=tp)
-            # head relief in the payload envelope
-            self.cut("payload_envelope", cyl(polar(xf - 3, 30, az), (1, 0, 0), 4, 7))
-
-        x1, x2, x3, x4 = self.x_cross
-        xm = (x3 + x4) / 2
+        x1, x2, x3 = f["x_cross"]
+        xm = f["x_fc"]
         yw = 34.0
         tray = (box(xm - 43, xm + 43, -yw, yw, -6, -4)
                 .cut(box(xm - 17, xm + 17, -17, 17, -7, -3))
@@ -465,7 +383,7 @@ class DetailModel:
         self.add("flight_controller", box(xm - fc["dims"][0] / 2, xm + fc["dims"][0] / 2,
                  -22, 22, -7 - fc["dims"][2], -7), "COTS", "cots", mass=fc["mass"], note=fc["pn"])
         k = 0
-        for ic, x in ((3, x3), (4, x4)):
+        for ic, x in ((2, x2), (3, x3)):
             for y in (-25, 25):
                 k += 1
                 self.add(f"isolator_fc_{k}", cyl((x, y, -4), (0, 0, 1), 8, 8.0, 3.0),
@@ -485,27 +403,27 @@ class DetailModel:
         self.add("gps", cyl((xm, 0, -28.6), (0, 0, -1), c["gps"]["h"], c["gps"]["d"]),
                  "COTS", "cots", mass=c["gps"]["mass"], note=c["gps"]["pn"])
 
-        # lower avionics shelf under crossbeams 1/2; battery tray above 2/3
+        # lower avionics shelf under crossbeams 1/2; battery tray above them
         shelf = box(x1 - 7, x2 + 7, -20, 20, 12, 13.5)
         self.add("avionics_shelf", shelf, "PETG", "print")
-        xb0 = 158.5
+        xb0 = f["x_battery"]
         L, W, T = c["battery"]["dims"]
         for x, i in ((x1, 1), (x2, 2)):
             for y in (-12, 12):
                 self.fix("J11 tray-crossbeam-shelf", "M3", 16, (x, y, 3.7), (0, 0, 1),
                          ["battery_tray", f"crossbeam_{i}", "avionics_shelf"], "nut",
                          grip=9.8, light=True)
-        tr = box(xb0 - 2, xb0 + L + 1, -36.3, 36.3, 2, 4)
+        tr = box(xb0 - 2, xb0 + L + 1, -36.3, 36.3, 2, 4).union(box(xb0 + L, x2 + 4, -17, 17, 2, 4))    # tongue to crossbeam 2
         tr = tr.union(box(xb0 + L + .3, xb0 + L + 2.8, -36.3, 36.3, -10, 4))
         for y in (-34, 0, 34):
             tr = tr.union(box(xb0 + L + 2.8, xb0 + L + 5.5, y - 1.5, y + 1.5, -8, 4))
-        # forward stop: keeps the cells off the screw heads on the bulkhead
+        # forward stop: keeps the cells off the camera computer
         tr = tr.union(box(xb0 - 2.7, xb0 - .2, -35, 35, -10, 4))
         for y in (-26, 0, 26):
             tr = tr.union(box(xb0 - 5.4, xb0 - 2.6, y - 1.5, y + 1.5, -8, 4))
-        for xa, xe in ((178, 192), (221, 236), (240, 255), (284, 294)):     # lightening windows
-            tr = tr.cut(box(xa, xe, -30, 30, 1, 5))
-        for n_, xa in enumerate((196.0, 258.5), 1):      # notches for the 20 mm straps, clear of the J01 nuts
+        for xa, xe in ((6, 17), (28, 41), (70, 84), (88, 98), (126, 135)):     # lightening windows
+            tr = tr.cut(box(xb0 + xa, xb0 + xe, -30, 30, 1, 5))
+        for n_, xa in enumerate((xb0 + 45.0, xb0 + 101.0), 1):      # notches for the 20 mm straps
             for sg in (-1, 1):
                 tr = tr.cut(box(xa, xa + 21, sg * 34.3, sg * 40, 1, 5))
             band = box(xa + .5, xa + 20.5, -W / 2 - 1.8, W / 2 + 1.8, .1 - T, 5.6).cut(
@@ -529,7 +447,7 @@ class DetailModel:
         eq("radio", x1 + 6)
         eq("pm", x1 + 66)
         eq("airspeed", x1 + 114, turn=True)
-        eq("rx", 222.0, z=7.0)                      # above the shelf, under the battery tray
+        eq("rx", x1 + 54, z=7.0)                      # above the shelf, under the battery tray
         for tag, y in (("", 17.5), ("_2", -21.5)):
             self.add(f"tape_flight_controller{tag}", box(xm - 20, xm + 20, y, y + 4, -6.99, -6.01), "COTS", "cots",
                      mass=.2, note="VHB foam tape 1 mm, cut to the box")
@@ -751,7 +669,7 @@ class DetailModel:
         yt, yj = w["span"] / 2, w["y_joint"]
         xh = self.x_le + ch - w["aileron_chord"]
         ya = yt - w["aileron_span"]
-        hullc = H.body(100, 480, 0.15)
+        hullc = H.body(100, H.h["L"] - 80, 0.15)
         outer = self._section()
         cells = [self._section(w["t_skin"], 0.012, 0.93)]
         sv = self.c["cots"]["servo"]
@@ -886,7 +804,7 @@ class DetailModel:
             self.cut("shell_lower_aft", box(self.x_tab - 6.5, self.x_tab + 6.5, sg * 39, sg * 60, 4.05, 13.5))
             for tag, x, z, d, hw, zb in (("spar", xs, zs, 8, 17.0, 16.0), ("pin", xp, zp, 4, 12.5, 14.5)):
                 blk = (box(x - hw, x + hw, sg * (yl - 5), sg * 60, 4, zb)
-                       .intersect(H.body(200, 399, -self.c["hull"]["t_skin"] - .3))
+                       .intersect(H.body(200, self.c["hull"]["x_tail"] - 1, -self.c["hull"]["t_skin"] - .3))
                        .cut(cyl((x, -60, z), (0, 1, 0), 120, d + 2 * FIT)))
                 self.add(f"saddle_{tag}_{nm}", blk, "PETG", "print", 1.0)
                 off = hw - 5.0
@@ -898,26 +816,26 @@ class DetailModel:
     # -------------------------------------------------------------- tail
     def _tail(self):
         h, q, H, c = self.c["hull"], self.c["tail"], self.hull, self.c["cots"]
-        f = self.c["frame"]
+        f, o = self.c["frame"], H.dx
         # -- tailcone, one print, tongues onto the longerons
         tc = H.body(h["x_tail"] + .2, h["L"]).cut(H.body(h["x_tail"] - 1, h["L"] + 1, -h["t_tail"]))
         lip = (H.body(h["x_tail"] - 4.5, h["x_tail"] + 8, -h["t_skin"] - .15)
                .cut(H.body(h["x_tail"] - 7, h["x_tail"] + 9, -h["t_skin"] - 1.8)))
-        lip = lip.cut(box(390, 412, -60, 60, -4.6, 5.4))
+        lip = lip.cut(box(390 + o, 412 + o, -60, 60, -4.6, 5.4))
         for sg in (-1, 1):                          # room for the pin saddles
-            lip = lip.cut(box(390, 400, sg * 37, sg * 60, 3.0, 15.5))
+            lip = lip.cut(box(390 + o, 400 + o, sg * 37, sg * 60, 3.0, 15.5))
         tc = tc.union(lip)
         yi = f["y_lon"] - f["side"] / 2
         for sg in (-1, 1):
-            tongue = box(398, 430, sg * (yi - 5), sg * yi, -9, 3.9)
-            web = box(424.3, 430, sg * (yi - 5), sg * 60, -9, 3.9).intersect(H.body(400, 440, -0.8))
-            pad = box(405, 417, sg * (yi + 8.05), sg * 60, -4, 4).intersect(H.body(401, 440, -0.6))
+            tongue = box(398 + o, 430 + o, sg * (yi - 5), sg * yi, -9, 3.9)
+            web = box(424.3 + o, 430 + o, sg * (yi - 5), sg * 60, -9, 3.9).intersect(H.body(400 + o, 440 + o, -0.8))
+            pad = box(400.3 + o, 417 + o, sg * (yi + 8.05), sg * 60, -4, 4).intersect(H.body(400.25 + o, 440 + o, -0.6))
             tc = tc.union(tongue).union(web).union(pad)
             side = "L" if sg < 0 else "R"
-            self.fix("J04 tailcone-longeron", "M3", 20, (411.0, sg * (yi + 9.5), 0), (0, -sg, 0),
+            self.fix("J04 tailcone-longeron", "M3", 20, (411.0 + o, sg * (yi + 9.5), 0), (0, -sg, 0),
                      ["tailcone", f"longeron_{side}"], "nut", grip=14.5)
-        tc = tc.union(cyl(polar(392.5, 45, 180), radial(180), 6.0, 8))      # lid aft screw boss
-        self.fix("J06 lid-longeron", "M3", 8, polar(392.5, H.R, 180), radial(0),
+        tc = tc.union(cyl(polar(392.5 + o, 45, 180), radial(180), 6.0, 8))      # lid aft screw boss
+        self.fix("J06 lid-longeron", "M3", 8, polar(392.5 + o, H.R, 180), radial(0),
                  ["lid_aft"], "insert", "tailcone", grip=1.3, light=True)
         # strut bosses (through-tubes at 45/135 deg) and motor-plate ring
         x_a, x_b = q["x_strut"]
@@ -928,19 +846,19 @@ class DetailModel:
                 rib = wedge([(x, 28), (x - 9, 28), (x - 28, 46), (x - 28, 60), (x, 60)], -1.6, 1.6, "z").union(
                     cq.Workplane("XY", origin=(-x, 0, 28)).polyline([(5.3, 5.3), (10.6, 0), (5.3, -5.3), (0, 0)]).close().extrude(30))
                 rib = rib.rotate((0, 0, 0), (1, 0, 0), az + s)
-                tc = tc.union(rib.intersect(H.body(430, 555, -.8)))
+                tc = tc.union(rib.intersect(H.body(430 + o, 555 + o, -.8)))
                 tc = tc.union(cyl(polar(x, 28, az + s), u, H.r(x) - .8 - 28, 15)
-                              .intersect(H.body(480, 555, -.8)))
+                              .intersect(H.body(480 + o, 555 + o, -.8)))
         ring = revolve([(q["x_plate"] - 10, 42.5), (q["x_plate"] - 9.2, 40.4), (q["x_plate"], 30.0), (q["x_plate"], 43),
-                        (q["x_plate"] - 8, 43)]).intersect(H.body(500, 556, -.8))
+                        (q["x_plate"] - 8, 43)]).intersect(H.body(500 + o, 556 + o, -.8))
         tc = tc.union(ring)
         for az in (0, 90, 180, 270):
             tc = tc.union(cyl(polar(q["x_plate"] - 9, q["r_plate_bolt"], az), (1, 0, 0), 9, 10)
-                          .intersect(H.body(500, 556, -.8)))
+                          .intersect(H.body(500 + o, 556 + o, -.8)))
             pf = q["x_plate"] - 9
             run = wedge([(pf + .1, q["r_plate_bolt"] - 5), (pf + .1, 48), (pf - 14, 48)], -4, 4, "z")
-            tc = tc.union(run.rotate((0, 0, 0), (1, 0, 0), az).intersect(H.body(480, 556, -.8)))
-            tc = tc.cut(box(446, 476, -5, 5, 30, 60).rotate((0, 0, 0), (1, 0, 0), az))  # cooling inlets
+            tc = tc.union(run.rotate((0, 0, 0), (1, 0, 0), az).intersect(H.body(480 + o, 556 + o, -.8)))
+            tc = tc.cut(box(446 + o, 476 + o, -5, 5, 30, 60).rotate((0, 0, 0), (1, 0, 0), az))  # cooling inlets
         for x, az in zip(q["x_strut"], DIAG):
             tc = tc.cut(cyl(polar(x, 60, az + 180), radial(az), 120, q["d_strut"][0] + 2 * FIT))
         self.add("tailcone", tc, "PETG", "print", 0.88)
@@ -1117,10 +1035,10 @@ class DetailModel:
                       .cut(box(sx0 - .1, sx1 + .1, -W / 2 - .15, W / 2 + .15, 0, 40)))
             # side ears carry the servo strap screws
             for sg in (-1, 1):
-                cradle = cradle.union(box(588, 596, sg * (W / 2 + .15), sg * (W / 2 + 6.3), rt - 11.5, rt - 3.5))
+                cradle = cradle.union(box(588 + self.hull.dx, 596 + self.hull.dx, sg * (W / 2 + .15), sg * (W / 2 + 6.3), rt - 11.5, rt - 3.5))
                 cradle = cradle.union(cq.Workplane("XY", origin=(0, 0, rt - 11.5)).polyline(
-                    [(-595.9, sg * (W / 2 + 1)), (-595.9, sg * (W / 2 + 6.3)), (-596, sg * (W / 2 + 6.3)),
-                     (-601.3, sg * (W / 2 + 1))]).close().extrude(8))          # print ramp under the ear
+                    [(-595.9 - self.hull.dx, sg * (W / 2 + 1)), (-595.9 - self.hull.dx, sg * (W / 2 + 6.3)), (-596 - self.hull.dx, sg * (W / 2 + 6.3)),
+                     (-601.3 - self.hull.dx, sg * (W / 2 + 1))]).close().extrude(8))          # print ramp under the ear
             # print ramp under the cradle, down to the tie
             xc = sx1 + 1.7
             cradle = cradle.union(cq.Workplane("XZ", origin=(0, W / 2 + 1.8, 0)).polyline(
@@ -1174,14 +1092,14 @@ class DetailModel:
             xsft = sx1 - 5.5
             body = body.union(cyl((xsft, 0, rt), (0, 0, 1), 3.6, sv["d_shaft"]))
             self.add(f"servo_vane_{nm}", rot(body, az), "COTS", "cots", mass=sv["mass"], note=sv["pn"])
-            strap = (box(588, 596, -W / 2 - 6.3, W / 2 + 6.3, rt + .05, rt + 1.55)
-                     .union(box(588, 596, W / 2 + .3, W / 2 + 6.3, rt - 3.4, rt + .1))
-                     .union(box(588, 596, -W / 2 - 6.3, -W / 2 - .3, rt - 3.4, rt + .1)))
+            strap = (box(588 + self.hull.dx, 596 + self.hull.dx, -W / 2 - 6.3, W / 2 + 6.3, rt + .05, rt + 1.55)
+                     .union(box(588 + self.hull.dx, 596 + self.hull.dx, W / 2 + .3, W / 2 + 6.3, rt - 3.4, rt + .1))
+                     .union(box(588 + self.hull.dx, 596 + self.hull.dx, -W / 2 - 6.3, -W / 2 - .3, rt - 3.4, rt + .1)))
             self.add(f"servo_strap_{nm}", rot(strap, az), "PETG", "print")
             u = radial(az)
             tg = radial(az + 90)
             for sg in (-1, 1):
-                p = tuple(m_ + sg * (W / 2 + 3.3) * t_ for m_, t_ in zip(polar(592, rt + 1.55, az), tg))
+                p = tuple(m_ + sg * (W / 2 + 3.3) * t_ for m_, t_ in zip(polar(592 + self.hull.dx, rt + 1.55, az), tg))
                 self.fix("J22 servo strap", "M2", 10, p, tuple(-x for x in u),
                          [f"servo_strap_{nm}"], "insert", "vane_cartridge", grip=5.05)
             # horn, lever, pushrod

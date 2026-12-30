@@ -16,6 +16,8 @@ is tagged.
   checks, torque table, BOM and A3 part drawings. Build it with
   `scripts/build_detail_design.py`; docs are in `docs/detail-design/`.
 
+- New fuselage layout: battery behind the nose, no payload bay, hull 39 mm
+  longer. Mass 2.28 kg, thrust-to-weight 1.27 (ADR-0029).
 - Nose camera on a servo-driven tilt mount, with its computer (ADR-0028).
 - Clear nose dome for a camera that looks forward and down, pitot tube mount,
   and a layer-by-layer print check of every fuselage part (ADR-0027).

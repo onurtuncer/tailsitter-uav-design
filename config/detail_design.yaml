@@ -8,14 +8,14 @@
 hull:
   D: 106.6            # as-selected COTS hull diameter (out/fuselage_cots.yaml)
   L_nose: 117.3       # semi-ellipsoid nose
-  x_tail: 400.0       # boattail start (cylinder stretched +27 mm vs COTS re-solve)
-  L: 560.0            # tailcone aft lip
+  x_tail: 439.0       # boattail start (cylinder stretched +66 mm vs COTS re-solve, ADR-0029)
+  L: 599.0            # tailcone aft lip
   r_end: 40.6         # hub radius, unchanged (vane root radius)
   t_skin: 1.0         # printed skin, 2 perimeters of 0.5 (was 1.2)
   t_tail: 1.2         # tailcone wall: carries thrust + landing load
   z_split: -4.0       # lid / lower-shell split = longeron top face
-  x_seam: 200.0       # print-bed seam in both shells
-  x_lid_aft: 396.0
+  x_seam: 240.0       # print-bed seam in both shells
+  x_lid_aft: 435.0
 
 nose:                 # clear dome and its ring (ADR-0027)
   dome_d: 80.0        # [M] stock 80 mm hemisphere, no flange (or flange cut off); measure before printing the ring
@@ -25,7 +25,6 @@ nose:                 # clear dome and its ring (ADR-0027)
   x_lip: 60.0         # ring lip under the shells
   x_screw: 54.0       # four M2: three in the lower shell, one in the lid
   az_screw: [0.0, 72.0, 288.0]
-  x_bay: 80.0         # front of the free payload bay, behind the camera unit
 
 camera:               # servo-tilted nose camera (ADR-0028); hangs on the nose ring and comes off with it
   pn: "Waveshare IMX219-77 (or -120, same board)"
@@ -60,15 +59,14 @@ frame:                # 8x8x1 mm aluminium square tube (EN AW-6060), stock
   side: 8.0
   wall: 1.0
   y_lon: 44.5         # longeron axis; 81 mm clear opening for the 72 mm battery
-  x_lon: [106.0, 424.0]
-  x_cross_1: 168.0    # crossbeams 2-4 follow the wing station
+  x_lon: [93.0, 463.0]
+  x_cross: [100.0, 240.5, 295.5]   # battery front, battery aft + FC front, FC aft; two more follow the wing station
+  x_shell_screw: [118.0, 165.0, 215.0, 285.0]   # two more follow the wing station
+  x_lid_screw: [135.0, 305.0]
+  x_battery: 79.0     # front face, 3 mm behind the camera computer with its stop
+  x_fc: 268.0         # centre of the flight-controller tray
+  x_esc_plate: 262.0  # front edge of the cold plate
   L_cross: 96.0
-  t_payload_plate: 2.0   # printed PETG ring with two ribs on the isolator side (ADR-0026)
-  payload_slot: {offset: 12.5, y0: 19.5, y1: 30.0, w: 3.4}   # M3 slots, level with the vehicle: 25 mm x 39 to 60 mm, both ways
-  payload_square: 30.5   # M3 round holes on the common 30.5 mm square
-  keyhole: {seat: 4.0, rise: 8.0, slot: 5.4, entry: 7.8}   # lower payload isolators hook in from above
-  x_bulkhead_screw: 151.5
-  h_payload_rib: 2.8     # leaves 2.2 mm of isolator stroke to the bulkhead
 
 wing:
   naca: "4412"
@@ -89,40 +87,40 @@ wing:
   x_ac_frac: 0.25
 
 tail:
-  x_strut: [511.6, 521.8]   # two diagonal through-tubes
-  x_plate: 537.5            # forward face of motor plate
+  x_strut: [550.6, 560.8]   # two diagonal through-tubes
+  x_plate: 576.5            # forward face of motor plate
   t_plate: 2.0
   d_plate: 76.0
   r_plate_bolt: 34.0
-  x_duct: [503.0, 656.0]    # encloses the vanes (trailing edge 650.4) and the tail fairing
-  x_pod_end: 607.0          # strut/stator rails stop here, plain skin aft of it
+  x_duct: [542.0, 695.0]    # encloses the vanes (trailing edge 689.4) and the tail fairing
+  x_pod_end: 646.0          # strut/stator rails stop here, plain skin aft of it
   r_duct_in: 104.5          # 2.5 mm tip clearance on the 204 mm prop
   t_duct: 1.0
-  x_stator: [590.3, 600.5]
+  x_stator: [629.3, 639.5]
   d_strut: [10.0, 6.0]      # landing case sizes it (docs/detail_design)
   d_stator: [10.0, 8.0]    # keeps the centerbody mode above 1/rev; bore carries servo wires
   L_strut: 250.0
   r_stator_in: 24.2         # four short tubes: inner end at the socket mouth, outer end in the duct pod
   r_stator_out: 113.0
-  x_cb: [579.0, 630.0]      # stationary centerbody
+  x_cb: [618.0, 669.0]      # stationary centerbody
   L_cone: 18.0
   t_cb: 1.4
-  x_vane_hinge: 620.4
+  x_vane_hinge: 659.4
   boss_turn: 14.0           # deg, J21 bosses off the diagonals, clear of the J20 screwdriver
   vane_root_mat: PETG       # printed clam shell; PA-CF is a drop-in upgrade (ADR-0026)
   lever_w: 5.0              # width of the vane lever arm
   vane_stop_deg: 25.0       # printed hard stops; the controller limits at 20
   vane_shaft_d: 4.0         # 3 mm put the vane bending mode on 1/rev
   vane_bearing: [4.0, 9.0, 4.0]   # bore, OD, width: 684ZZ
-  hover_T: 25.5             # N, hover thrust for the vane control check
-  hover_Q: 0.45             # N m, propeller torque there (vendor test power, 80 % drive efficiency)
-  x_servo: [583.8, 607.0]
+  hover_T: 22.4             # N, hover thrust for the vane control check
+  hover_Q: 0.395            # N m, propeller torque there (vendor test power, 80 % drive efficiency)
+  x_servo: [622.8, 646.0]
   r_servo_top: 29.0
   vane_chord: 40.0
   vane_tip_r: 101.5
   vane_t: 1.5
-  leg_root: [117.0, 537.0]  # radius, station
-  leg_foot: [232.0, 737.0]  # keeps 87 mm from duct outlet to ground
+  leg_root: [117.0, 576.0]  # radius, station
+  leg_foot: [232.0, 776.0]  # keeps 87 mm from duct outlet to ground
 
 cots:   # mass g, envelope mm.  source tag
   motor:   {pn: "EMAX Pro 2812 1100KV", mass: 80.0, d: 33.2, L_body: 27.0, L_shaft: 17.5, d_shaft: 5.0, pcd: 19.0}  # [V] 71.6 g bare + leads [E]
@@ -142,7 +140,6 @@ cots:   # mass g, envelope mm.  source tag
   rx:      {pn: "ELRS receiver", mass: 5.0, dims: [20.0, 14.0, 4.0]}                               # [E]
   pm:      {pn: "Holybro PM02", mass: 20.0, dims: [36.0, 20.0, 11.0]}                              # [E]
   airspeed: {pn: "Digital airspeed sensor board", mass: 5.0, dims: [22.0, 18.0, 9.0]}                  # [E]
-  payload_mass: 500.0
   harness_mass: 80.0       # [E] power + signal looms, connectors, tape, adhesive
 
 materials:   # rho g/cm3, allowables MPa already knocked down for print quality

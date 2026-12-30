@@ -39,3 +39,4 @@ Format: one file per decision, `NNNN-kebab-title.md`, each with
 | [0026](0026-printed-vane-clamp.md) | Printed vane clamp and payload plate | Proposed |
 | [0027](0027-clear-nose-and-printable-fuselage.md) | Clear nose, serviceable and printable fuselage | Proposed |
 | [0028](0028-servo-tilted-nose-camera.md) | Servo-tilted nose camera | Proposed |
+| [0029](0029-forward-battery-layout.md) | Battery behind the nose, no payload bay | Proposed |

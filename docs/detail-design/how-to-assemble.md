@@ -18,27 +18,21 @@ the battery disconnected whenever the propeller is fitted.**
 
 ## 1. Frame
 
-1. Set three M3 rivet nuts in the top face of the left longeron.
-2. Bolt the four crossbeams under the longerons (J03).
+1. Set M3 rivet nuts in each longeron: two in the top face for the lid, five
+   in the outer face for the shell.
+2. Bolt the five crossbeams under the longerons (J03).
 3. Bolt the spar saddles (J13) and pin saddles (J14) under the longerons.
    Leave them loose, pass the spar and pin through, then tighten.
 4. Remove the spar and pin.
 
-## 2. Bulkhead and trays
+## 2. Trays
 
-1. Set the two belly inserts in the payload bulkhead.
-2. Screw the four payload isolators to the payload plate (J08, front
-   screws). Bolt the payload on with M3 screws from the ribbed side: use the
-   30.5 mm square or the slots. If the payload covers the isolator screw
-   heads, put 2 mm spacers under it.
-   On the two lower isolators fit a 4 mm spacer, a washer and an M3x8 with low
-   strength threadlocker. They stay there. Hook them into the bulkhead
-   keyholes and push down, then fit the two upper screws (J08).
-3. Fit the battery tray above and the avionics shelf below crossbeams 1 and
-   2 with the same screws (J11).
-4. Fit four isolators on crossbeams 3 and 4 (J09). Screw the GPS bridge to
+1. Fit the battery tray above and the avionics shelf below crossbeams 1 and
+   2 with the same screws (J11). The front stop of the tray faces the nose.
+   Cover the four screw heads with foam tape; the battery lies on them.
+2. Fit four isolators on crossbeams 2 and 3 (J09). Screw the GPS bridge to
    the tray from below (J10), then the tray to the isolators.
-5. Tape the flight controller, GPS and shelf avionics in place.
+3. Tape the flight controller, GPS and shelf avionics in place.
 
 ## 3. Lower shell
 
@@ -47,9 +41,8 @@ the battery disconnected whenever the propeller is fitted.**
    Fit the pitot mast to the belly (J28) and glue the tube in it. Put a
    grommet in the hose hole.
 2. Fit the ESC cold plate (J07). Fix the ESC to it with the thermal pad.
-3. Drop the frame into the shell. Slide the bulkhead lugs inside the
-   longerons.
-4. Fit the side screws J01 and J02, then the belly screws J05.
+3. Drop the frame into the shell.
+4. Fit the side screws J01.
 5. Measure the dome. Bond it to the nose ring with neutral-cure clear
    silicone; super glue fogs it. Let it cure for a day.
 6. Build the camera unit:
@@ -161,13 +154,8 @@ Push each leg fully into its socket, drill through the block with a sharp
 2. Lower the lid straight on. Fit four screws in the longerons, one aft
    (J06) and one in the nose ring (J27).
 3. Weigh the aircraft and find the CG. It must lie within 5 mm of the
-   station in the reference. Move payload ballast, not the battery.
-
-## Change the payload
-
-1. Take off the lid and the battery.
-2. Undo the two upper J08 screws at the back of the bulkhead.
-3. Lift the payload 8 mm, move it 8 mm forward and lift it out.
+   station in the reference. The battery
+   cannot move, so tape a small weight at the end that is too light.
 
 ## 11. Ground checks
 
