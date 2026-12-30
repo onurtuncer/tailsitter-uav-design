@@ -85,7 +85,7 @@ def notes_for(fam, part, cfg):
         "vane": ["1.5 CFRP sheet, 0/90. Elliptical nose over 3, tail tapered to 0.5 over the last 10."],
         "centerbody": ["One print, forward face down, no support. Set the four M2 inserts from the forward face, 11.7 and 1.5 deep."],
         "payload_plate": ["Print flat side down, ribs up, 100 % full, no support.",
-                          "No payload bolt pattern is given. Add the holes for the payload in CAD before printing."],
+                          "Payload M3 pattern: 30.5 square; 25 x 39 to 60; 39 to 60 x 25. Payload screws go in from the ribbed side, before the plate is on the bulkhead."],
         "tail_fairing": ["Print wide side down, support inside the cone."],
         "vane_cartridge": ["One print, aft face down. Ream the four pairs of 9.05 +0.02/0 seats in line with a piloted reamer.",
                            "Slides in the centerbody with 0.25 radial clearance. Coaxiality of a seat pair 0.03."],

@@ -27,8 +27,13 @@ the battery disconnected whenever the propeller is fitted.**
 ## 2. Bulkhead and trays
 
 1. Set the two belly inserts in the payload bulkhead.
-2. Fit the four payload isolators to the bulkhead (J08), then the payload
-   plate.
+2. Screw the four payload isolators to the payload plate (J08, front
+   screws). Bolt the payload on with M3 screws from the ribbed side: use the
+   30.5 mm square or the slots. If the payload covers the isolator screw
+   heads, put 2 mm spacers under it.
+   Then screw the isolators to the bulkhead from behind (J08). Leave the
+   battery out; it blocks the driver at the two upper screws. To
+   change the payload later, undo only these four rear screws.
 3. Fit the battery tray above and the avionics shelf below crossbeams 1 and
    2 with the same screws (J11).
 4. Fit four isolators on crossbeams 3 and 4 (J09). Screw the GPS bridge to

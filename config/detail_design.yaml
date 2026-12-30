@@ -25,6 +25,8 @@ frame:                # 8x8x1 mm aluminium square tube (EN AW-6060), stock
   x_cross_1: 168.0    # crossbeams 2-4 follow the wing station
   L_cross: 96.0
   t_payload_plate: 2.0   # printed PETG ring with two ribs on the isolator side (ADR-0026)
+  payload_slot: {offset: 12.5, y0: 19.5, y1: 30.0, w: 3.4}   # M3 slots, level with the vehicle: 25 mm x 39 to 60 mm, both ways
+  payload_square: 30.5   # M3 round holes on the common 30.5 mm square
   h_payload_rib: 2.8     # leaves 2.2 mm of isolator stroke to the bulkhead
 
 wing:

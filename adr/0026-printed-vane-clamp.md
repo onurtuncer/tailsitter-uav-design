@@ -24,9 +24,11 @@ slack.
 ## Consequences
 
 - One clamp weighs 2.1 g instead of 5.1 g.
-- The payload plate weighs about 12 g instead of 20.6 g. A plain ring of equal
+- The payload plate weighs about 11 g instead of 20.6 g. A plain ring of equal
   stiffness would save only half as much.
-- The payload bolt pattern is still open, as it was for the aluminium plate.
+- The payload is not chosen yet, so the plate has a universal M3 pattern: a
+  30.5 mm square, and slots for 25 mm by 39 to 60 mm, level or upright. A
+  payload with another pattern needs its own printed plate.
 - The clamp must hold with loose screws; a design check covers that.
 - No threadlocker on the clamp screws. It can crack PETG.
 - PETG softens near 70 °C. Do not leave the vehicle in a hot car.

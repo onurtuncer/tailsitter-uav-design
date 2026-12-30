@@ -388,8 +388,25 @@ class DetailModel:
         self.cut("payload_envelope", box(128, 142, 37.5, 50, -21, 7))   # lid hook relief
         self.add("payload_plate", cyl((xf, 0, 0), (1, 0, 0), tp, 78, 34)
                  .union(cyl((xf, 0, 0), (1, 0, 0), tp + self.c["frame"]["h_payload_rib"], 78, 73))
-                 .union(cyl((xf, 0, 0), (1, 0, 0), tp + self.c["frame"]["h_payload_rib"], 38, 34))
+                 .union(cyl((xf, 0, 0), (1, 0, 0), tp + self.c["frame"]["h_payload_rib"], 37, 34))
                  .cut(box(130, 146, 37.5, 50, -21, 7)), "PETG", "print", 1.0, note="printed flat, 100 % full")
+        # universal payload pattern: eight slots and four holes, screws from the isolator side
+        sl, sq = self.c["frame"]["payload_slot"], self.c["frame"]["payload_square"] / 2
+        plate = self.parts["payload_plate"]
+        for a_ in (-1, 1):
+            for b_ in (-1, 1):
+                ends = [(b_ * sl["y0"], a_ * sl["offset"]), (b_ * sl["y1"], a_ * sl["offset"])]
+                for swap in (False, True):
+                    (y0, z0), (y1, z1) = [(e[1], e[0]) if swap else e for e in ends]
+                    w = sl["w"] / 2
+                    cutter = cyl((xf - 1, y0, z0), (1, 0, 0), 8, 2 * w).union(cyl((xf - 1, y1, z1), (1, 0, 0), 8, 2 * w))
+                    cutter = cutter.union(box(xf - 1, xf + 7, y0 - w, y0 + w, min(z0, z1), max(z0, z1)) if swap else
+                                          box(xf - 1, xf + 7, min(y0, y1), max(y0, y1), z0 - w, z0 + w))
+                    plate.solid = plate.solid.cut(cutter)
+                    plate.holes.append(dict(joint="SLOT", dia=sl["w"], p=(xf, (y0 + y1) / 2, (z0 + z1) / 2), d=(1, 0, 0),
+                                            type=f"slot {sl['y1'] - sl['y0'] + sl['w']:.1f} long, along {'Z' if swap else 'Y'}"))
+                plate.solid = plate.solid.cut(cyl((xf - 1, a_ * sq, b_ * sq), (1, 0, 0), 8, sl["w"]))
+                plate.holes.append(dict(joint="PAYLOAD", dia=sl["w"], p=(xf, a_ * sq, b_ * sq), d=(1, 0, 0), type="clear"))
         for i, az in enumerate((45, 135, 225, 315), 1):
             p = polar(139.5, 30, az)
             self.add(f"isolator_payload_{i}", cyl(p, (1, 0, 0), 8, 8.0, 3.0),

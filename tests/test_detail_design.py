@@ -177,6 +177,21 @@ def test_printed_clamp_locks_on_the_shaft_without_screws(built):
     assert all(h.intersect(sh.translate(cq.Vector(0, 0, d))).Volume() > 0.05 for h in halves for d in (0.6, -0.6))
 
 
+def test_payload_screws_fit_the_universal_pattern(built):
+    """M3 screw with its 5.7 mm head from the ribbed side, at every end of the pattern, clear of ribs and isolators."""
+    import cadquery as cq
+    cfg, m, _ = built
+    f = cfg["frame"]
+    s, h = f["payload_slot"], f["payload_square"] / 2
+    pts = [(h, h)] + [(y, s["offset"]) for y in (s["y0"], 25.0, s["y1"])]
+    pts += [(b, a) for a, b in pts]
+    near = [m.parts["payload_plate"]] + [m.parts[f"isolator_payload_{i}"] for i in range(1, 5)]
+    for y, z in [(a * y, b * z) for y, z in pts for a in (-1, 1) for b in (-1, 1)]:
+        screw = cq.Solid.makeCylinder(1.5, 12, cq.Vector(-139.5, y, z), cq.Vector(1, 0, 0)).fuse(
+            cq.Solid.makeCylinder(2.85, 5, cq.Vector(-139.55, y, z), cq.Vector(-1, 0, 0)))
+        assert all(p.solid.val().intersect(screw).Volume() < 0.01 for p in near), (y, z)
+
+
 def test_propeller_matches_vendor_envelope(built):
     cfg, m, _ = built
     p = cfg["cots"]["prop"]

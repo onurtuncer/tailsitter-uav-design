@@ -1,6 +1,6 @@
 number,item,qty,kind,spec,unit_g,total_g
 TS-P01,"Lower shell, forward",1,print,"3D print, PETG",41.63,41.6
-TS-P02,"Lower shell, aft",1,print,"3D print, PETG",41.65,41.7
+TS-P02,"Lower shell, aft",1,print,"3D print, PETG",41.65,41.6
 TS-P03,"Lid, forward",1,print,"3D print, PETG",38.38,38.4
 TS-P04,"Lid, aft",1,print,"3D print, PETG",41.14,41.1
 TS-P05,Longeron,2,cut,"cut stock, AL6060",23.14,46.4
@@ -9,14 +9,14 @@ TS-P07,Payload bulkhead,1,print,"3D print, PETG",25.83,25.8
 TS-P08,ESC cold plate,1,cut,"cut stock, AL6061",14.81,14.8
 TS-C01,esc,1,cots,APD 80F3[X],30.0,30.0
 TS-C02,payload envelope,1,cots,EO payload envelope,500.0,500.0
-TS-P09,Payload interface plate,1,print,"3D print, PETG",12.24,12.2
+TS-P09,Payload interface plate,1,print,"3D print, PETG",11.06,11.1
 TS-C03,isolator payload,4,cots,"M3 FF bobbin 8x8, 40-55 ShA",1.0,4.0
 TS-P10,Flight controller tray,1,print,"3D print, PETG",9.15,9.1
 TS-C04,flight controller,1,cots,Holybro Pixhawk 6C,59.3,59.3
 TS-C05,isolator fc,4,cots,"M3 FF bobbin 8x8, 40-55 ShA",1.0,4.0
 TS-P11,GPS bridge,1,print,"3D print, PETG",7.77,7.8
 TS-C06,gps,1,cots,Holybro M9N,32.0,32.0
-TS-P12,Avionics shelf,1,print,"3D print, PETG",11.74,11.7
+TS-P12,Avionics shelf,1,print,"3D print, PETG",11.75,11.7
 TS-P13,Battery tray,1,print,"3D print, PETG",20.42,20.4
 TS-C07,battery,1,cots,Molicel P50B 6S1P,450.0,450.0
 TS-C08,radio,1,cots,SiK 100 mW,22.0,22.0
@@ -42,8 +42,8 @@ TS-C22,aileron keeper L2,1,cots,nylon snap keeper for 1.5 mm wire,0.1,0.1
 TS-P19,Wing spar,1,cut,"cut stock, CFRP",35.19,35.2
 TS-P20,Wing rear pin,1,cut,"cut stock, CFRP",3.62,3.6
 TS-P21,Spar saddle,2,print,"3D print, PETG",4.75,9.5
-TS-P22,Rear pin saddle,2,print,"3D print, PETG",2.51,5.0
-TS-P23,Tailcone,1,print,"3D print, PETG",90.22,90.2
+TS-P22,Rear pin saddle,2,print,"3D print, PETG",2.49,5.0
+TS-P23,Tailcone,1,print,"3D print, PETG",90.21,90.2
 TS-P24,Duct strut tube,2,cut,"cut stock, CFRP",20.11,40.2
 TS-P25,Motor plate,1,cut,"cut stock, AL6061",17.66,17.7
 TS-C23,motor,1,cots,EMAX Pro 2812 1100KV,80.0,80.0
