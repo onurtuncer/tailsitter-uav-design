@@ -1,0 +1,28 @@
+# 26. Printed vane clamp
+
+Status: Proposed (amends ADR-0023)
+
+## Context
+
+The vane root clamp was CNC aluminium with two set screws on the shaft. The
+team prints most of the airframe and wants to print this part too. A set screw
+cannot be relied on in plastic, because the plastic creeps and the screw goes
+slack.
+
+## Decision
+
+1. The clamp is two printed halves that split on the vane mid-plane. Each is
+   printed flat on its split face without support.
+2. The shaft has two flats 0.6 mm deep and 4 mm long. The halves close on
+   them, so torque and axial pull go through shape. Four M2x12 only keep the
+   halves shut. The two M3 set screws per vane are gone.
+3. The material is PETG, as in the rest of the tail. PA-CF is allowed.
+4. The vane lever, motor plate and ESC cold plate stay aluminium.
+
+## Consequences
+
+- One clamp weighs 2.1 g instead of 5.1 g.
+- The clamp must hold with loose screws; a design check covers that.
+- No threadlocker on the clamp screws. It can crack PETG.
+- PETG softens near 70 °C. Do not leave the vehicle in a hot car.
+- Pull-test one printed clamp on a shaft before flight.

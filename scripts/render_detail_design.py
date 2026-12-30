@@ -94,14 +94,14 @@ def module(m, A, out):
             return False
         c = m.parts[n].solid.val().Center()
         return c.z < -10 and abs(c.y) < 13
-    z = {"vane_B": -62, "vane_root_B": -48, "J23": -48, "J26_B2": -48, "J26_B3": -48, "vane_shaft_B": -24, "bearing_B2": -13,
+    z = {"vane_B": -62, "vane_root": -48, "J23": -48, "vane_shaft_B": -24, "bearing_B2": -13,
          "vane_lever_B": 0, "J26_B1": 0, "bearing_B1": 13, "servo_strap_B": -22, "J22": -36, "servo_horn_B": -12,
          "vane_pushrod_B": -16, "servo_vane_B": 0}
 
     def pull(n):
         for key, v in z.items():
             if n.startswith(key):
-                dy = -16 if n.startswith("J26_B2") else 16 if n.startswith("J26_B3") else 0
+                dy = 9 * (1 if m.parts[n].solid.val().Center().y > 0 else -1) if n.startswith("vane_root") else 0
                 if n.startswith("J23"):
                     dy = 16 if n.endswith("nut") == (m.parts[n].solid.val().Center().y > 0) else 0
                 return 0, dy, v

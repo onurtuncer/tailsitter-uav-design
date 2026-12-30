@@ -113,7 +113,7 @@ def joint_table(m: DetailModel):
     for f in m.fasteners:
         s = S[f.size]
         names = list(f.clear)
-        plastics = [n for n in names if m.parts[n].material in ("PETG", "LW-ASA")]
+        plastics = [n for n in names if m.parts[n].material in ("PETG", "PA-CF", "LW-ASA")]
         A = math.pi / 4 * (s["head_d"] ** 2 - s["clear"] ** 2)
         T = s["T_thru"] if f.anchor == "nut" else s["T_ins"]
         if plastics:
@@ -346,10 +346,16 @@ def run_checks(m: DetailModel, tab) -> Dict[str, object]:
         rod_a, math.pi ** 2 * E_st * I_rod / (m.ail_kin["xh"] - m.ail_kin["xa"]) ** 2, "N", 2.5)
     bolt_T = 0.6                                             # N.m, M3x3 socket set screw into aluminium
     F_ax = bolt_T * 1000 / (0.2 * 3)
-    add("Joint", "J26 set screws M3x3", "LC4 vane stalled at max thrust", "slip torque on the shaft, mu 0.15, r 1.7 (lever end is round, r 2)",
-        hm, F_ax * 0.15 * 1.7, "N.mm", 2.5)
-    add("Joint", "J26 set screws M3x3", "LC5 10 g along shaft", "axial slip of vane and root, mu 0.15",
+    add("Joint", "J26 set screws M3x3", "LC4 vane stalled at max thrust", "lever slip torque on the round shaft, mu 0.15, r 2",
+        hm, F_ax * 0.15 * 2.0, "N.mm", 2.5)
+    add("Joint", "J26 set screws M3x3", "LC5 10 g along shaft", "axial slip of vane, clamp and shaft in the lever, mu 0.15",
         0.016 * L["g"] * g10, F_ax * 0.15, "N", 2.5)
+    ro = mat[q["vane_root_mat"]]
+    wf = math.sqrt((q["vane_shaft_d"] / 2) ** 2 - (q["vane_shaft_d"] / 2 - .6) ** 2)
+    add("Joint", "Vane clamp on shaft flats", "LC4 vane stalled at max thrust", "bearing on two flats 0.6 deep, 3.8 long, screws loose",
+        1.5 * hm / (wf ** 2 * 3.8), ro["bearing"], "MPa", J)
+    add("Member", "Vane clamp, printed", "LC4 vane stalled at max thrust", "bending above the block, 11 x 8.4 split section",
+        F_v * lev * 6 / (11 * 8.4 ** 2 / 4), ro["s_layer"], "MPa", U)
     R_in = F_v * lev / 13.5
     I_sh = math.pi / 64 * q["vane_shaft_d"] ** 4
     P_b = max(R_in, F_v * (lev + 13.5) / 13.5)
@@ -362,8 +368,8 @@ def run_checks(m: DetailModel, tab) -> Dict[str, object]:
     F_stop = T_stall / 6.5
     add("Control", "Hard stop columns", "Servo stalls against the stop", "shear of a printed 2.1 x 1.6 column, two faces",
         F_stop / (2 * 2.1 * 1.6), 0.6 * PE["s_layer"], "MPa", 1.0)
-    m_v = sum(tab[k][0] for k in ("vane_T", "vane_root_T")) / 1000
-    z_v = sum(tab[k][0] * tab[k][1][2] for k in ("vane_T", "vane_root_T")) / 1000 / m_v - 36
+    m_v = sum(tab[k][0] for k in ("vane_T", "vane_root_a_T", "vane_root_b_T")) / 1000
+    z_v = sum(tab[k][0] * tab[k][1][2] for k in ("vane_T", "vane_root_a_T", "vane_root_b_T")) / 1000 / m_v - 36
     f_vb = math.sqrt(3 * E_st * I_sh / (z_v ** 2 * (z_v + 13.5)) * 1000 / m_v) / (2 * math.pi)
     add("Control", "Vane bending mode over shaft speed", "LC4", "shaft d4, 1/rev at maximum speed x 1.2 separation",
         prop["rpm_max"] / 60, f_vb, "Hz", 1.2)

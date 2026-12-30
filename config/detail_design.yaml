@@ -64,6 +64,7 @@ tail:
   t_cb: 1.4
   x_vane_hinge: 620.4
   boss_turn: 14.0           # deg, J21 bosses off the diagonals, clear of the J20 screwdriver
+  vane_root_mat: PETG       # printed clam shell; PA-CF is a drop-in upgrade (ADR-0026)
   lever_w: 5.0              # width of the vane lever arm
   vane_stop_deg: 25.0       # printed hard stops; the controller limits at 20
   vane_shaft_d: 4.0         # 3 mm put the vane bending mode on 1/rev
@@ -101,6 +102,7 @@ cots:   # mass g, envelope mm.  source tag
 
 materials:   # rho g/cm3, allowables MPa already knocked down for print quality
   PETG:   {rho: 1.24, E: 1900.0, s_layer: 16.0, s_plane: 30.0, bearing: 30.0}   # [E] coupon-test (ADR-0021)
+  PA-CF:  {rho: 1.15, E: 2300.0, s_layer: 14.0, s_plane: 35.0, bearing: 35.0}  # [E] moisture-conditioned nylon, about half of data-sheet Z
   LW-ASA: {rho: 0.65, E: 700.0, s_layer: 4.0, s_plane: 8.0, bearing: 6.0}       # [E]
   AL6060: {rho: 2.70, E: 69000.0, s_y: 150.0, bearing: 250.0}
   AL6061: {rho: 2.70, E: 69000.0, s_y: 240.0, bearing: 380.0}

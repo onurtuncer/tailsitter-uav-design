@@ -309,7 +309,7 @@ def vane_module_sheet(pdf, m, sheet, rev):
     def az(p):
         return (-p.x, p.z)
     st = {"centerbody": ("////", "#d7efec"), "vane_cartridge": ("\\\\\\\\", "#eadff7"), "J21_1_screw": (None, "#f0d48a"), "tail_fairing": ("\\\\\\\\", "#d7efec"), "duct": ("////", "#dfe5f3"),
-          "servo_vane_T": (None, "#cfe3ee"), "vane_T": ("....", "#f7d4d1"), "vane_root_T": ("\\\\\\\\", "#e8ebee"),
+          "servo_vane_T": (None, "#cfe3ee"), "vane_T": ("....", "#f7d4d1"), "vane_root_a_T": ("\\\\\\\\", "#eadff7"), "vane_root_b_T": ("\\\\\\\\", "#eadff7"),
           "vane_lever_T": ("////", "#e8ebee"), "bearing_T1": ("xxxx", "#ffffff"), "bearing_T2": ("xxxx", "#ffffff"),
           "vane_shaft_T": (None, "#b9bec4"), "servo_horn_T": ("////", "#e8ebee"), "servo_strap_T": ("////", "#e6dff5")}
     for n, (h, c) in st.items():
@@ -379,8 +379,8 @@ def vane_module_sheet(pdf, m, sheet, rev):
 
     # ---- parts and fits
     rows = [["1", "Jet vane", "1.5 CFRP sheet 0/90", f"{ch:.0f} x 54.4, nose elliptical, tail 0.5"],
-            ["2", "Vane root clamp", "Al 6061", "bore 4 H7; 2x M2x14, 0.18 N·m; 2x M3x3"],
-            ["3", "Shaft", "ground pin 4 h6 x 34.8", "2 flats 0.3 at the vane; round at the lever"],
+            ["2", "Vane root clamp", "PETG print, 2 halves", "flats lock shaft; 4x M2x12, 0.05 N·m"],
+            ["3", "Shaft", "ground pin 4 h6 x 34.8", "2 flats 0.6 at the vane; round at the lever"],
             ["4", "Bearing 684ZZ, 2 off", "4 x 9 x 4", "seat 9.05 +0.02/0 reamed, retaining compound"],
             ["5", "Lever", "Al 6061 turned", "bore 4 H7; M3x3 sets neutral, 0.6 N·m"],
             ["6", "Servo EMAX ES3352", "23.2 x 9.2 x 24", "pocket +0.1; measure one first"],

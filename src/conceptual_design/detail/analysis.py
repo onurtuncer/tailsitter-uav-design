@@ -120,12 +120,12 @@ def motion_clashes(m: DetailModel, angles=(-20.0, -10.0, 10.0, 20.0)) -> List[Tu
             u = radial(az)
             j23 = [n for n in m.parts if n.startswith("J23_")
                    and abs(sum(a * b for a, b in zip((m.parts[n].solid.val().Center().y,
-                                                      m.parts[n].solid.val().Center().z), u[1:]))) > 45
+                                                      m.parts[n].solid.val().Center().z), u[1:]))) > 42
                    and sum(a * b for a, b in zip((m.parts[n].solid.val().Center().y,
                                                   m.parts[n].solid.val().Center().z), u[1:])) > 0]
             mv = {n: turn(n, (xv, 0, 0), u, th) for n in
-                  [f"vane_{k}", f"vane_root_{k}", f"vane_shaft_{k}", f"vane_lever_{k}",
-                   f"J26_{k}1_setscrew", f"J26_{k}2_setscrew", f"J26_{k}3_setscrew"] + j23}
+                  [f"vane_{k}", f"vane_root_a_{k}", f"vane_root_b_{k}", f"vane_shaft_{k}", f"vane_lever_{k}",
+                   f"J26_{k}1_setscrew"] + j23}
             mv[f"servo_horn_{k}"] = turn(f"servo_horn_{k}", (xs, 0, 0), u, th)
             tip = m.parts[f"servo_horn_{k}"].solid.val()
             # rod end follows the 10 mm arm: arm direction is -y rotated with the vane azimuth

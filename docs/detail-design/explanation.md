@@ -90,3 +90,22 @@ Both improve with less mass or a shorter hover. See
 - The ESC cold plate keeps the shortfall reported in ADR-0009. Its area here
   is 29 cm² against the 246 cm² that model asks for. Measure the ESC loss on
   the thrust stand before closing the skin.
+
+## Which small parts are printed, and which stay metal
+
+The vane clamp sees about 2.4 N, so strength does not pick its material. Creep
+does: plastic slowly relaxes under a tight screw. The clamp is therefore two
+printed halves that lock on flats of the shaft. It holds even if its screws
+relax. PETG is enough and is already used for the rest of the tail.
+
+| Part | Material | Why |
+|---|---|---|
+| Vane clamp | PETG print | Low load, shape-locked on the shaft |
+| Vane lever | Aluminium | One set screw holds the vane angle by friction, and the pushrod hole must not wear |
+| Motor plate | Aluminium | Carries full thrust and sits against the hot motor |
+| ESC cold plate | Aluminium | Conducts heat |
+
+Carbon-filled nylon (PA-CF) is a drop-in upgrade for the clamp: set
+`vane_root_mat: PA-CF`. It is stiffer when dry and takes more heat, but it
+loses about a third to a half of its stiffness and strength in moist air, and
+it needs a hardened nozzle and a dried spool.

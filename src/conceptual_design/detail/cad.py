@@ -191,7 +191,7 @@ class DetailModel:
                 (us / n, ur / n * u[1], ur / n * u[2]), "leg tube, 34 deep")
         for az in VANE_AZ.values():
             rec("vane_cartridge", "BRG", 9.05, polar(q["x_vane_hinge"], 34.0, az), radial(az), "684ZZ seats, r 20.5 and 34, 4 deep")
-        xv, dsh, fl = q["x_vane_hinge"], q["vane_shaft_d"], q["vane_shaft_d"] / 2 - .3
+        xv, dsh, fl = q["x_vane_hinge"], q["vane_shaft_d"], q["vane_shaft_d"] / 2 - .6
         rr = self.hull.h["r_end"] + 1.0
         for nm, az in VANE_AZ.items():
             u, tg = radial(az), radial(az + 90)
@@ -199,12 +199,11 @@ class DetailModel:
             rec(f"vane_lever_{nm}", "SHAFT", dsh, polar(xv, 24.55, az), u, "bore H7, through")
             rec(f"vane_lever_{nm}", "J26", 2.5, polar(xv, 27.6, az), tg, "tap M3 to the bore")
             rec(f"vane_lever_{nm}", "ROD", 1.52, tuple(a + 10 * b for a, b in zip(polar(xv, 30.7, az), tg)), u, "through")
-            rec(f"vane_root_{nm}", "SHAFT", dsh, polar(xv, rr, az), u, "bore H7, through")
-            for d_ in (tg, neg):
-                rec(f"vane_root_{nm}", "J26", 2.5, polar(xv, rr + 2.5, az), d_, "tap M3 to the bore")
+            for k in "ab":
+                rec(f"vane_root_{k}_{nm}", "SHAFT", dsh + .1, polar(xv, rr, az), u, "half groove, flat at 1.4")
             for r_, d_, n_ in ((rr + 2.5, tg, "4 long"), (rr + 2.5, neg, "4 long")):
                 rec(f"vane_shaft_{nm}", "FLAT", 2 * fl, tuple(a + fl * b for a, b in zip(polar(xv, r_, az), d_)), d_,
-                    f"flat 0.3 deep, {n_}")
+                    f"flat 0.6 deep, {n_}")
         for sd, sg in (("L", -1), ("R", 1)):
             yl = self.c["frame"]["y_lon"] * sg
             rec(f"saddle_spar_{sd}", "SPAR", 8 + 2 * FIT, (self.x_spar, yl, w["z_spar"]), (0, 1, 0), "through")
@@ -873,7 +872,7 @@ class DetailModel:
         cart = cyl((b - 2.8, 0, 0), (1, 0, 0), 2.8, 2 * (R - t - .25), 34)
         xv = q["x_vane_hinge"]
         dsh, (bi, bo, bw) = q["vane_shaft_d"], q["vane_bearing"]
-        fl = dsh / 2 - .3                                   # depth of the shaft flats
+        fl = dsh / 2 - .6                                   # depth of the shaft flats
         for az in VANE_AZ.values():
             blk = (box(xv - 7, xv + 7, -7, 7, 19.0, 24.5)
                    .union(box(xv - 7, xv + 7, -7, 7, 34.0, 45).intersect(
@@ -998,22 +997,27 @@ class DetailModel:
             vane = (cq.Workplane("XY", origin=(0, 0, rr + 5.5)).polyline([(-x, y) for x, y in sec_]).close()
                     .extrude(q["vane_tip_r"] - rr - 5.5))
             vane = vane.cut(cyl((xv, 0, rr + 4), (0, 0, 1), 10.5, 8.1))
-            xr = xv + 14.0
-            root = (box(xv - 5.5, xr, -5, 5, rr, rr + 5)
-                    .union(cyl((xv, 0, rr), (0, 0, 1), 12.9, 8.0))
-                    .union(box(xv + 3, xr, tv / 2 + .05, 5, rr + 4.5, rr + 13.5))
-                    .union(box(xv + 3, xr, -5, -tv / 2 - .05, rr + 4.5, rr + 13.5))
-                    .cut(cyl((xv, 0, rr - 1), (0, 0, 1), 20, dsh + .02)))
-            for k, sg in ((2, -1), (3, 1)):
-                root = root.cut(cyl((xv, sg * fl, rr + 2.5), (0, sg, 0), 5, 3.0))
-                self.add(f"J26_{nm}{k}_setscrew", rot(cyl((xv, sg * fl, rr + 2.5), (0, sg, 0), 3, 3.0), az),
-                         "STEEL", "fastener", note="M3x3 set screw DIN 913 A2")
+            # printed clam shell: two halves meet on the vane mid-plane and close on the vane, the
+            # shaft and its two flats, so torque and pull go through shape, not through friction
+            xr, hy, zt = xv + 14.0, 4.2, rr + 13.5
+            grip_ = (cyl((xv, 0, rr - 1), (0, 0, 1), 20, dsh + .1)
+                     .cut(box(xv - 3, xv + 3, fl, 3, rr + .6, rr + 4.4))
+                     .cut(box(xv - 3, xv + 3, -3, -fl, rr + .6, rr + 4.4)))
+            root = (box(xv - 8.6, xr, -hy, hy, rr, rr + 5.3)
+                    .union(cyl((xv, 0, rr), (0, 0, 1), 12.9, 8.0).intersect(box(xv - 5, xv + 5, -hy, hy, rr, zt)))
+                    .union(box(xv + 3, xr, -hy, hy, rr, zt))
+                    .cut(box(xv + 2, xr + 1, -tv / 2, tv / 2, rr + 5.3, zt + 1))   # the 0.2 split gap gives the squeeze
+                    .cut(box(xv - 10, xr + 1, -.1, .1, rr - 1, zt + 1))
+                    .cut(grip_))
             self.add(f"vane_{nm}", rot(vane, az), "CFRP", "cut", note="1.5 mm CFRP sheet")
-            self.add(f"vane_root_{nm}", rot(root, az), "AL6061", "cut", note="CNC, slit root clamp")
-            for dx in (6.0, 11.0):
-                p = tuple(m_ + 5 * t_ for m_, t_ in zip(polar(xv + dx, rr + 9.5, az), tg))
-                self.fix("J23 vane root", "M2", 14, p, tuple(-x for x in tg),
-                         [f"vane_{nm}", f"vane_root_{nm}"], "nut", grip=10)
+            for k, (y0, y1) in (("a", (-9, 0)), ("b", (0, 9))):
+                self.add(f"vane_root_{k}_{nm}", rot(root.intersect(box(xv - 20, xv + 30, y0, y1, rr - 5, zt + 5)), az),
+                         q["vane_root_mat"], "print", 1.0, note="printed flat on the split face, 100 % full")
+            for dx, dz in ((6.0, 9.5), (11.0, 9.5), (6.0, 2.65), (-5.9, 2.65)):
+                p = tuple(m_ + hy * t_ for m_, t_ in zip(polar(xv + dx, rr + dz, az), tg))
+                self.fix("J23 vane root", "M2", 12, p, tuple(-x for x in tg),
+                         [f"vane_root_a_{nm}", f"vane_root_b_{nm}"] + ([f"vane_{nm}"] if dz > 5 else []),
+                         "nut", grip=2 * hy)
 
     # ---------------------------------------------------- fasteners -> holes
     def _apply_fasteners(self):

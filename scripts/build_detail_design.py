@@ -38,7 +38,7 @@ TITLES = {
     "wing_pin": "Wing rear pin", "saddle_spar": "Spar saddle", "saddle_pin": "Rear pin saddle", "tailcone": "Tailcone",
     "strut_tube": "Duct strut tube", "motor_plate": "Motor plate", "duct": "Duct with strut and leg blocks",
     "leg_tube": "Leg tube", "stator_tube": "Stator tube", "centerbody": "Centerbody", "vane_cartridge": "Vane drive cartridge", "tail_fairing": "Tail fairing",
-    "servo_strap": "Vane servo strap", "vane_shaft": "Vane shaft", "vane": "Jet vane", "vane_root": "Vane root clamp", "vane_lever": "Vane lever",
+    "servo_strap": "Vane servo strap", "vane_shaft": "Vane shaft", "vane": "Jet vane", "vane_root_a": "Vane root clamp, screw-head half", "vane_root_b": "Vane root clamp, nut half", "vane_lever": "Vane lever",
 }
 
 
@@ -79,7 +79,7 @@ def notes_for(fam, part, cfg):
                  "Print inlet lip down, axis vertical, so the leg sockets need no support. Blocks: 5 perimeters."],
         "motor_plate": ["4x 3.3 on PCD 19 and 4x 3.3 on PCD 68. Flatness 0.05. PCD 19 true position 0.1 to the outside diameter."],
         "longeron": ["8 x 8 x 1 EN AW-6060 tube. L part mirrors R except three 5.0 rivet-nut holes on the top face, L only."],
-        "vane_shaft": ["4 h6 ground pin. Two opposed flats 0.3 deep at the vane root. Round at the lever, where the set screw sets neutral."],
+        "vane_shaft": ["4 h6 ground pin. Two opposed flats 0.6 deep, 4 long, at the vane root. Round at the lever, where the set screw sets neutral."],
         "wing_inner": ["L panel is the mirror image. Bond to the outer panel on spar and joint rod with 30-min epoxy."],
         "wing_outer": ["L panel is the mirror image. Two pin hinges on the camber line; glue stems with the pin axis 0.6 behind the rear wall."],
         "vane": ["1.5 CFRP sheet, 0/90. Elliptical nose over 3, tail tapered to 0.5 over the last 10."],
@@ -89,7 +89,8 @@ def notes_for(fam, part, cfg):
                            "Slides in the centerbody with 0.25 radial clearance. Coaxiality of a seat pair 0.03."],
         "aileron": ["Nose bevelled 25 deg each side of the hinge axis. L is the mirror image. Free travel +/-20 deg."],
         "vane_lever": ["Turned from d10.5 6061 bar, bore 4 H7. Face the two d5.4 bosses for 0.05 to 0.10 end play. M3 tapped for the set screw."],
-        "vane_root": ["Bore 4 H7. Two M3 tapped set-screw holes 2.5 from the inner face."],
+        "vane_root_a": ["Print flat on the split face, 100 % full, 0.2 mm layers, no support."],
+        "vane_root_b": ["Print flat on the split face, 100 % full, 0.2 mm layers, no support."],
         "spar": [f"One uncut 1 m stock tube, {w['naca']} section, slides out for transport."],
         "strut_tube": ["Goes through the whole fuselage: do not cut in two."],
     }.get(fam, [])

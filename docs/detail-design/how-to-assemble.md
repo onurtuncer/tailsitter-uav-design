@@ -74,8 +74,10 @@ the battery disconnected whenever the propeller is fitted.**
    it sits between its bearings. Push the shaft in from outside.
    Check 0.05 to 0.10 mm end play, or face the lever bosses. Leave the lever
    set screw loose.
-5. Clamp each vane in its root (J23), slide it on the shaft and lock its two
-   set screws on the flats (J26, 0.6 N·m, medium threadlocker).
+5. Lay one printed clamp half under the shaft end, flat to flat. Add the vane
+   and the second half. Fit four M2x12 with nyloc nuts (J23, 0.05 N·m, just
+   snug). The flats carry the load, so do not overtighten. Use no
+   threadlocker here: it can crack PETG.
 6. Power the servos to neutral. Press each servo arm on square to the rod and
    fit its centre screw from outside. Do this before the rod goes on.
 7. Bend the rod: two 90° ends, 18.9 mm apart, legs 4.4 mm from the wire

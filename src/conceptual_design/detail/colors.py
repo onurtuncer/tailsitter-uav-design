@@ -1,6 +1,7 @@
 """detail/colors.py -- one colour per function, shared by STEP export and renders."""
 
 PALETTE = [  # first matching prefix wins
+    (("vane_root",), (0.98, 0.62, 0.22)),                                # printed vane clamp: orange
     (("vane_keeper", "aileron_keeper"), (0.93, 0.94, 0.95)),            # nylon keepers: white
     (("aileron_push", "aileron_horn", "servo_arm", "vane_push", "bearing", "hinge"), (0.66, 0.69, 0.73)),  # linkage: grey metal
     (("lid",), (0.97, 0.73, 0.26)),                                     # access lid: amber
@@ -11,7 +12,7 @@ PALETTE = [  # first matching prefix wins
     (("tailcone", "centerbody", "tail_fairing"), (0.16, 0.60, 0.56)),   # tail bodies: teal
     (("duct",), (0.20, 0.31, 0.55)),                                    # duct: navy
     (("propeller",), (0.93, 0.44, 0.13)),                               # rotating: orange
-    (("motor_plate", "longeron", "crossbeam", "payload_plate", "esc_cold", "vane_root", "vane_lever",
+    (("motor_plate", "longeron", "crossbeam", "payload_plate", "esc_cold", "vane_lever",
       "vane_shaft", "servo_horn"), (0.74, 0.77, 0.80)),                 # metal: silver
     (("motor",), (0.62, 0.14, 0.36)),                                   # motor: burgundy
     (("vane_cartridge", "battery_tray", "fc_tray", "gps_bridge", "avionics_shelf", "payload_bulkhead", "saddle",

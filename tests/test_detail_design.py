@@ -163,6 +163,20 @@ def test_vanes_stay_inside_the_duct(built):
     assert q["leg_foot"][1] - b > 80        # room for the jet to leave above the ground
 
 
+def test_printed_clamp_locks_on_the_shaft_without_screws(built):
+    """Turn or pull the shaft in the closed clamp: the flats must block it."""
+    import cadquery as cq
+    cfg, m, _ = built
+    x = cfg["tail"]["x_vane_hinge"]
+    sh = m.parts["vane_shaft_T"].solid.val()
+    halves = [m.parts[f"vane_root_{k}_T"].solid.val() for k in "ab"]
+    assert m.parts["vane_root_a_T"].kind == "print"
+    p = cq.Vector(-x, 0, 0)
+    assert all(h.intersect(sh).Volume() < 0.01 for h in halves)
+    assert all(h.intersect(sh.rotate(p, p + cq.Vector(0, 0, 1), a)).Volume() > 0.05 for h in halves for a in (8, -8))
+    assert all(h.intersect(sh.translate(cq.Vector(0, 0, d))).Volume() > 0.05 for h in halves for d in (0.6, -0.6))
+
+
 def test_propeller_matches_vendor_envelope(built):
     cfg, m, _ = built
     p = cfg["cots"]["prop"]
