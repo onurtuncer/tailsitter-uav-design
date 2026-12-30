@@ -303,7 +303,7 @@ def vane_module_sheet(pdf, m, sheet, rev):
     W, H = 0.50 * A3[0] * 25.4 / k, 0.77 * A3[1] * 25.4 / k
     x_l = 571.0
     ax.set_xlim(x_l, x_l + W)
-    ax.set_ylim(4, 4 + H)
+    ax.set_ylim(-3, -3 + H)
     ax.set_title("SECTION A-A   2:1   forward is left, vane tip is up", fontsize=8.5, loc="left")
 
     def az(p):
@@ -318,8 +318,8 @@ def vane_module_sheet(pdf, m, sheet, rev):
     y = q["r_servo_top"] + 4.4
     ax.plot([q["x_servo"][1] - 5.5, xv], [y, y], color="k", lw=1.4, ls=(0, (6, 2, 1, 2)))
     ax.plot([xv, xv], [10, 106], color="0.35", lw=0.6, ls=(0, (12, 3, 2, 3)))
-    ax.plot([x_l, x_l + 84], [6, 6], color="0.35", lw=0.6, ls=(0, (12, 3, 2, 3)))
-    ax.text(x_l + 1, 7, "toward propeller axis", fontsize=7)
+    ax.plot([x_l, x_l + 84], [0, 0], color="0.35", lw=0.6, ls=(0, (12, 3, 2, 3)))
+    ax.text(x_l + 1, 1, "propeller axis", fontsize=7)
 
     def bal(num_, xy, at):
         ax.annotate(str(num_), xy, at, fontsize=9, weight="bold", ha="center", va="center",
@@ -342,7 +342,7 @@ def vane_module_sheet(pdf, m, sheet, rev):
     # dimensions
     _dim(ax, (xv, 101.5), (xv - ch / 4, 101.5), 5, f"{ch / 4:.0f}")
     _dim(ax, (xv, 101.5), (xv + 3 * ch / 4, 101.5), 5, f"{3 * ch / 4:.0f}")
-    _dim(ax, (xs, 8.5), (xv, 8.5), 0.1, f"{xv - xs:.1f}")
+    _dim(ax, (xs, 2.6), (xv, 2.6), 0.1, f"{xv - xs:.1f}")
     _dim(ax, (xv + 4.6, 20.5), (xv + 4.6, 38.0), 22, "17.5 over bearings", vertical=True)
     _dim(ax, (xv + 3 * ch / 4, 47.1), (xv + 3 * ch / 4, 101.5), 13, "54.4", vertical=True)
 
@@ -383,8 +383,8 @@ def vane_module_sheet(pdf, m, sheet, rev):
             ["3", "Shaft", "ground pin 4 h6 x 34.8", "flats 0.3; runs in both inner rings"],
             ["4", "Bearing 684ZZ, 2 off", "4 x 9 x 4", "seat 9.05 +0.02/0 reamed, retaining compound"],
             ["5", "Lever", "Al 6061 turned", "bore 4 H7; M3x3 on flat, 0.6 N·m"],
-            ["6", "Servo KST X08 V6", "23.5 x 8 x 16.8", "pocket +0.1 per side"],
-            ["7", "Servo arm", "supplied 15T, r 10", "drill 1.52"],
+            ["6", "Servo EMAX ES3352", "23.2 x 9.2 x 24", "pocket +0.1; measure one first"],
+            ["7", "Servo arm", "supplied, r 10", "drill 1.52"],
             ["8", "Pushrod", "1.5 spring wire", "Z-bends in 1.52 holes, play 0.04"],
             ["9", "Servo strap", "PETG", "2x M2x10 in inserts, 0.05 N·m"],
             ["10", "Centerbody", "PETG, one print", "wall 1.4; open slots 7.6 for the shafts"],

@@ -21,8 +21,8 @@ wing rotating. One screw per side stops it sliding off.
 
 The vanes sit behind the propeller, so no fixed structure can reach them
 from the fuselage. The duct is the only stationary path around the blades.
-The stator tubes also carry the servo wires in their bores. The wires enter
-through a hole near the hub, on the side with no cross screw.
+Four short stator tubes hold the centerbody. They stop at the sockets, because
+the servos fill the hub, and each carries the wires of one servo.
 
 ## How the control surfaces turn
 

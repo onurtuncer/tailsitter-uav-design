@@ -40,7 +40,7 @@ Three more layout faults block a build:
 ## Consequences
 
 - The fuselage grows from 533 to 560 mm at the same 106.6 mm diameter.
-- Changing the propeller means pulling the two stator tubes.
+- Changing the propeller means pulling the stator tubes.
 - The spar becomes one uncut 1 m tube, so the wing halves come off but the
   spar stays 1 m long in transport.
 - Duct and wing come out heavier than their conceptual allocations. See the

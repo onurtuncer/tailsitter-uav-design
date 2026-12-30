@@ -235,6 +235,7 @@ def run_checks(m: DetailModel, tab) -> Dict[str, object]:
     s_pl = 3 * prop["T_max"] / (2 * math.pi * q["t_plate"] ** 2) * (1.33 * math.log(a_ / b_) + 1)
     add("Member", "Motor plate 2 mm 6061-T6", "LC4 max thrust", "simply supported disc, ring load, x2 for cut-outs",
         2 * s_pl, mat["AL6061"]["s_y"], "MPa", U)
+    sv = c["cots"]["servo"]
     # vane shaft
     qj = prop["T_max"] / (math.pi * 0.1015 ** 2)              # upper bound jet dynamic pressure
     S_v = q["vane_chord"] * (q["vane_tip_r"] - 45.6) * 1e-6
@@ -245,8 +246,8 @@ def run_checks(m: DetailModel, tab) -> Dict[str, object]:
     add("Member", "684ZZ outer bearing", "LC4 vane stalled at max thrust", "static radial load, C0 = 225 N",
         F_v * (lev + 13.5) / 13.5, 225.0, "N", U)
     hm = F_v * 0.25 * q["vane_chord"]
-    add("Member", "Servo X08 at 3.8 V", "LC4 vane stalled at max thrust", "hinge moment, 1:1 linkage",
-        hm, 1400 * 9.80665e-2, "N.mm", 2.5)
+    add("Member", "Servo ES3352 at 4.8 V", "LC4 vane stalled at max thrust", "hinge moment, 1:1 linkage",
+        hm, sv["T_4V8"] * 9.80665e-2, "N.mm", 2.5)
     add("Member", "Vane shaft in bearing web", "LC4", "bearing seat 9 x 4 in PETG",
         F_v * (lev + 13.5) / 13.5 / 36, PE["bearing"], "MPa", U)
 
@@ -312,15 +313,18 @@ def run_checks(m: DetailModel, tab) -> Dict[str, object]:
               "vane", "bearing", "stator", "J20", "J21", "J22", "J23")) or k.startswith("servo_horn")) / 1000
     m.m_aft = aft
     bolt("J19 stator pin", "LC3 landing", V=aft * L["g"] * land["n"] / 4, bearing=(("CFRP tube wall", CF["bearing"], 1),))
+    P_st, l_st, L_so = aft * L["g"] * land["n"] / 4, q["r_duct_in"] - c["hull"]["r_end"], c["hull"]["r_end"] - q["r_stator_in"]
+    add("Member", "Stator tube socket", "LC3 landing", "couple bearing 6M/(d L^2), tube fixed both ends",
+        6 * P_st * l_st / 2 / (q["d_stator"][0] * L_so ** 2), P_pe, "MPa", J)
     bolt("J20 centerbody-stator", "LC4 four vanes", V=4 * F_v / 4 + aft * L["g"] * n / 4,
          insert=True, bearing=(("PETG boss", P_pe, 5),))
     m_c = sum(v[0] for k, v in tab.items() if k.startswith(("vane", "servo_vane", "servo_strap", "servo_horn", "bearing",
                                                                    "tail_fair", "J22", "J23", "J26"))) / 1000
     bolt("J21 cartridge-centerbody", "LC5 10 g + two vanes", V=m_c * L["g"] * g10 / 4 + 2 * F_v / 4,
          T=m_c * L["g"] * g10 / 4 + 2 * F_v * 9 / (2 * 48.4), insert=True, bearing=(("PETG spider", P_pe, 2.6),))
-    bolt("J22 servo strap", "LC5 10 g + horn load", T=0.009 * L["g"] * g10 / 2 + hm / 10 / 2, insert=True)
+    bolt("J22 servo strap", "LC5 10 g + horn load", T=sv["mass"] / 1000 * L["g"] * g10 / 2 + hm / 10 / 2, insert=True)
     bolt("J23 vane root", "LC4 vane stalled", V=F_v * lev / 5.0 / 2, bearing=(("vane laminate", CF["bearing"], 2),))
-    bolt("J24 servo cover", "LC5 10 g", T=0.012 * L["g"] * g10 / 2, insert=True)
+    bolt("J24 servo cover", "LC5 10 g", T=(sv["mass"] + 3) / 1000 * L["g"] * g10 / 2, insert=True)
 
     # ------------------------------------------------ control surfaces
     S_a = w["aileron_span"] * w["aileron_chord"] * 1e-6
@@ -328,8 +332,8 @@ def run_checks(m: DetailModel, tab) -> Dict[str, object]:
     F_a = 1.2 * q_max * S_a
     hm_a = F_a * 0.40 * w["aileron_chord"]
     rod_a = hm_a / m.ail_kin["horn"]
-    add("Control", "Aileron servo X08 at 3.8 V", "LC6 fully stalled aileron", "hinge moment through 9:12 arms",
-        rod_a * m.ail_kin["arm"], 1400 * 9.80665e-2, "N.mm", 2.5)
+    add("Control", "Aileron servo ES3352 at 4.8 V", "LC6 fully stalled aileron", "hinge moment through 9:12 arms",
+        rod_a * m.ail_kin["arm"], sv["T_4V8"] * 9.80665e-2, "N.mm", 2.5)
     add("Control", "Aileron hinge pin d1 steel", "LC6 fully stalled aileron", "double shear, 2 hinges, air + rod load",
         (F_a + rod_a) / 2 / (2 * math.pi / 4), 0.58 * mat["STEEL"]["s_y"], "MPa", U)
     add("Control", "Aileron hinge stem in ASA", "LC6 fully stalled aileron", "glue shear on 2.5 x 7 mm stem",
@@ -352,7 +356,7 @@ def run_checks(m: DetailModel, tab) -> Dict[str, object]:
         500.0, (640.0 / P_b) ** 3 * 1e6 / (2 * 3600 * 80 / 360), "h", 1.0)
     add("Control", "Vane tip deflection", "LC4 vane stalled at max thrust", "shaft d4 cantilever from the outer bearing",
         F_v * lev ** 2 * (lev + 13.5) / (3 * E_st * I_sh), 0.5, "mm", 1.0)
-    T_stall = 2200 * 9.80665e-2                              # X08 at 6 V
+    T_stall = sv["T_6V"] * 9.80665e-2
     F_stop = T_stall / 6.5
     add("Control", "Hard stop columns", "Servo stalls against the stop", "shear of a printed 2.1 x 1.6 column, two faces",
         F_stop / (2 * 2.1 * 1.6), 0.6 * PE["s_layer"], "MPa", 1.0)

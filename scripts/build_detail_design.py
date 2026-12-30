@@ -54,7 +54,7 @@ def notes_for(fam, part, cfg):
     q, w, h = cfg["tail"], cfg["wing"], cfg["hull"]
     n = []
     leg = math.hypot(q["leg_foot"][0] - q["leg_root"][0], q["leg_foot"][1] - q["leg_root"][1])
-    stock = {"strut_tube": (*q["d_strut"], q["L_strut"]), "stator_tube": (*q["d_stator"], q["L_stator"]),
+    stock = {"strut_tube": (*q["d_strut"], q["L_strut"]), "stator_tube": (*q["d_stator"], q["r_stator_out"] - q["r_stator_in"]),
              "leg_tube": (8, 6, leg), "spar": (8, 6, 2 * w["y_spar_end"]), "wing_pin": (4, 0, 180),
              "wing_joint_rod": (4, 0, 40), "vane_shaft": (q["vane_shaft_d"], 0, 34.8)}.get(fam)
     if stock:
@@ -83,7 +83,7 @@ def notes_for(fam, part, cfg):
         "wing_inner": ["L panel is the mirror image. Bond to the outer panel on spar and joint rod with 30-min epoxy."],
         "wing_outer": ["L panel is the mirror image. Two pin hinges on the camber line; glue stems with the pin axis 0.6 behind the rear wall."],
         "vane": ["1.5 CFRP sheet, 0/90. Elliptical nose over 3, tail tapered to 0.5 over the last 10."],
-        "centerbody": ["One print, forward face down, no support. Set the two M2 inserts from the forward face, 11.7 and 1.5 deep."],
+        "centerbody": ["One print, forward face down, no support. Set the four M2 inserts from the forward face, 11.7 and 1.5 deep."],
         "tail_fairing": ["Print wide side down, support inside the cone."],
         "vane_cartridge": ["One print, aft face down. Ream the four pairs of 9.05 +0.02/0 seats in line with a piloted reamer.",
                            "Slides in the centerbody with 0.25 radial clearance. Coaxiality of a seat pair 0.03."],

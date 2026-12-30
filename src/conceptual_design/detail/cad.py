@@ -562,22 +562,24 @@ class DetailModel:
                         p = p.cut(box(xh - 2.4, xh, yh - 2.7, yh + 2.7, zh - 1.5, zh + 1.5))
                     ys = ya - 3.0
                     lz = 60
-                    # buried servo: 8 mm case lies flat, pocket opens on the lower skin
-                    p = p.union(self._prism(outer, ys - 15, ys + 21).intersect(
-                        box(xsv - 1.2, xsv + 25.2, ys - 15, ys + 21, zs - 4.2, lz)))
+                    # buried servo: case lies flat, pocket opens on the lower skin; the arm side stays put
+                    yi = ys + 8.4 - sv["dims"][2]
+                    p = p.union(self._prism(outer, yi - 6.6, ys + 21).intersect(
+                        box(xsv - 1.2, xsv + 25.2, yi - 6.6, ys + 21, zs - 4.2, lz)))
                     z_low = self._z_lower(0.43)
-                    p = p.cut(box(xsv - .2, xsv + 24.2, ys - 15.2, ys + 21.2, z_low - 1.4, lz))
-                    p = p.cut(box(xsv, xsv + 24, ys - 8.7, ys + 8.7, zs - 3.0, lz))
+                    p = p.cut(box(xsv - .2, xsv + 24.2, yi - 6.8, ys + 21.2, z_low - 1.4, lz))
+                    p = p.cut(box(xsv, xsv + 24, yi - .3, ys + 8.7, zs - 3.0, lz))
                     p = p.cut(box(xsv + 10, xsv + 24.2, ys + 8, ys + 14.5, zs - 3.0, lz))   # arm well
                     self.servo_w = (xsv, ys)
                 q = p if sg > 0 else p.mirror("XZ")
                 self.add(f"wing_{nm}_{seg}", q, "LW-ASA", "print")
             xsv, ys = self.servo_w
             z_low = self._z_lower(0.43)
-            cov = box(xsv, xsv + 24, ys - 15, ys + 21, z_low - 1.3, z_low - .1).cut(
+            yi = ys + 8.4 - sv["dims"][2]
+            cov = box(xsv, xsv + 24, yi - 6.6, ys + 21, z_low - 1.3, z_low - .1).cut(
                 box(xsv + 10.5, xsv + 25, ys + 8.6, ys + 14.4, z_low - 3, z_low + 3))
             self.add(f"servo_cover_{nm}", cov if sg > 0 else cov.mirror("XZ"), "PETG", "print")
-            for dy in (-12, 17.8):
+            for dy in (yi - ys - 3.6, 17.8):
                 self.fix("J24 servo cover", "M2", 6, (xsv + 12, sg * (ys + dy), z_low - .1), (0, 0, -1),
                          [f"servo_cover_{nm}"], "insert", f"wing_{nm}_outer", grip=1.3, light=True)
             def sgn(y0, y1):
@@ -618,12 +620,12 @@ class DetailModel:
             arm = cyl((xa, ys + 8.7, za), (0, 1, 0), 1.8, 7).union(
                 box(xa - 1.8, xa + 1.8, ys + 8.7, ys + 10.5, za + 2, za + 14)).cut(
                 cyl((xa, ys + 8, zh + 9.0), (0, 1, 0), 4, 1.6))
-            self.add(f"servo_arm_aileron_{nm}", put(arm), "COTS", "cots", mass=0.8, note="KST 15T arm, 12 mm")
+            self.add(f"servo_arm_aileron_{nm}", put(arm), "COTS", "cots", mass=0.4, note="arm supplied with servo, hole at 12 mm")
             rod = cyl((xa, yr, zh + 9.0), (1, 0, 0), xh - xa, 1.5)
             self.add(f"aileron_pushrod_{nm}", put(rod), "STEEL", "cots", mass=1.1, note="1.5 mm wire, clevis one end")
             self.ail_kin = dict(xh=xh, zh=zh, xa=xa, za=za, arm=zh + 9.0 - za, horn=9.0)
-            ya0, ya1 = sgn(self.servo_w[1] - sv["dims"][2] / 2, self.servo_w[1] + sv["dims"][2] / 2)
-            self.add(f"servo_aileron_{nm}", box(xsv + .25, xsv + 23.75, ya0, ya1, zs - 2.9, zs + 5.1),
+            ya0, ya1 = sgn(yi, ys + 8.4)
+            self.add(f"servo_aileron_{nm}", box(xsv + 23.75 - sv["dims"][0], xsv + 23.75, ya0, ya1, zs - 2.9, zs - 2.9 + sv["dims"][1]),
                      "COTS", "cots", mass=sv["mass"], note=sv["pn"])
             y0, y1 = sgn(yj - 20, yj + 20)
             self.add(f"wing_joint_rod_{nm}", cyl((xp, y0, zp), (0, 1, 0), 40, 4), "CFRP", "cut")
@@ -772,20 +774,14 @@ class DetailModel:
             lx = (LR[1] + 6 * us, LR[0] + 6 * ur)
             self.fix("J18 leg pin", "M3", 25, hd(lx[0], lx[1], 9), neg,
                      ["duct", f"leg_tube_{i+1}"], "nut", grip=18)
-            if i < 2:      # far ends stay unpinned: servo wires leave through them
-                self.fix("J19 stator pin", "M2", 20, hd(x_sa, 108.8, 7), neg,
-                         ["duct", f"stator_tube_{i % 2 + 1}"], "nut", grip=14)
+            # four short tubes, one per servo: nothing crosses the hub, wires pass beside the pins
+            r_in = q["r_stator_in"]
+            self.add(f"stator_tube_{i+1}", cyl(polar(x_sa, r_in, az0), radial(az0), q["r_stator_out"] - r_in,
+                                               *q["d_stator"]), "CFRP", "cut")
+            self.fix("J19 stator pin", "M2", 20, hd(x_sa, 108.8, 7), neg,
+                     ["duct", f"stator_tube_{i+1}"], "nut", grip=14)
         self.add("duct", duct.cut(bore_all.intersect(cyl((a + 3, 0, 0), (1, 0, 0), b, 2 * ri))),
                  "PETG", "print", 0.56, note="1 mm skin solid, pods 3 walls + 25 % gyroid")
-        for i, (x, az) in enumerate(zip(q["x_stator"], DIAG), 1):
-            self.add(f"stator_tube_{i}", cyl(polar(x, q["L_stator"] / 2, az + 180), radial(az),
-                                             q["L_stator"], *q["d_stator"]), "CFRP", "cut")
-            # servo wires enter here and leave through the unpinned end of the same tube
-            u = radial(az + 180)
-            hole = (x + 5, q["r_wire"] * u[1], q["r_wire"] * u[2])
-            self.cut(f"stator_tube_{i}", cyl((x, *hole[1:]), (1, 0, 0), 8, q["d_wire"]))
-            self.parts[f"stator_tube_{i}"].holes.append(
-                dict(joint="WIRE", dia=q["d_wire"], p=hole, d=(-1, 0, 0), type="servo wires, one wall, deburr"))
         self._centerbody()
 
     def _hex(self, p, d, af, h, bore):
@@ -887,11 +883,12 @@ class DetailModel:
             # open slot: the shaft enters the shell from aft with the cartridge
             cb = cb.cut(rot(box(xv - 3.8, b + 1, -3.8, 3.8, 20, 60), az))
         # clear bores through everything
-        for x, az in zip(q["x_stator"], DIAG):
-            cb = cb.cut(cyl(polar(x, 60, az + 180), radial(az), 120, q["d_stator"][0] + 2 * FIT))
+        for i, az in enumerate((45.0, 135.0, 225.0, 315.0)):
+            x = q["x_stator"][i % 2]
+            cb = cb.cut(cyl(polar(x, 20, az), radial(az), 40, q["d_stator"][0] + 2 * FIT))
             self.fix("J20 centerbody-stator", "M2", 16,
                      tuple(m_ + 7.5 * n_ for m_, n_ in zip(polar(x, 31, az), (1, 0, 0))),
-                     (-1, 0, 0), ["centerbody", "stator_tube_%d" % (1 if az == DIAG[0] else 2)],
+                     (-1, 0, 0), ["centerbody", f"stator_tube_{i+1}"],
                      "insert", "centerbody", grip=13.3)
             # insert goes in from the front face, so the screw pulls it into the plastic
             yz = polar(x, 31, az)[1:]
@@ -924,7 +921,7 @@ class DetailModel:
             W = sv["dims"][1]
             body = box(sx0, sx1, -W / 2, W / 2, rt - sv["dims"][2], rt)
             xsft = sx1 - 5.5
-            body = body.union(cyl((xsft, 0, rt), (0, 0, 1), 3.6, 4))
+            body = body.union(cyl((xsft, 0, rt), (0, 0, 1), 3.6, sv["d_shaft"]))
             self.add(f"servo_vane_{nm}", rot(body, az), "COTS", "cots", mass=sv["mass"], note=sv["pn"])
             strap = (box(588, 596, -W / 2 - 6.3, W / 2 + 6.3, rt + .05, rt + 1.55)
                      .union(box(588, 596, W / 2 + .3, W / 2 + 6.3, rt - 3.4, rt + .1))
@@ -937,10 +934,10 @@ class DetailModel:
                 self.fix("J22 servo strap", "M2", 10, p, tuple(-x for x in u),
                          [f"servo_strap_{nm}"], "insert", "vane_cartridge", grip=5.05)
             # horn, lever, pushrod
-            horn = cyl((xsft, 0, rt + 1.7), (0, 0, 1), 1.8, 7, 4.0).union(
+            horn = cyl((xsft, 0, rt + 1.7), (0, 0, 1), 1.8, 8, sv["d_shaft"] + .1).union(
                 box(xsft - 1.8, xsft + 1.8, -12, -3.2, rt + 1.7, rt + 3.5)).cut(
                 cyl((xsft, -10, rt + 1), (0, 0, 1), 4, 1.54))
-            self.add(f"servo_horn_{nm}", rot(horn, az), "AL6061", "cots", mass=0.8, note="KST 15T arm, 10 mm")
+            self.add(f"servo_horn_{nm}", rot(horn, az), "COTS", "cots", mass=0.4, note="arm supplied with servo, hole at 10 mm")
             # long lever hub fills the space between the bearings and touches only their inner
             # rings (d5.4 bosses, 0.05 clearance each side), so it
             # locates the shaft both ways and has room for an M3 set screw on the shaft flat

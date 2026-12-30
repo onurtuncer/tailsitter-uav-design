@@ -1,6 +1,6 @@
 number,item,qty,kind,spec,unit_g,total_g
 TS-P01,"Lower shell, forward",1,print,"3D print, PETG",41.63,41.6
-TS-P02,"Lower shell, aft",1,print,"3D print, PETG",42.14,42.1
+TS-P02,"Lower shell, aft",1,print,"3D print, PETG",42.1,42.1
 TS-P03,"Lid, forward",1,print,"3D print, PETG",38.38,38.4
 TS-P04,"Lid, aft",1,print,"3D print, PETG",41.14,41.1
 TS-P05,Longeron,2,cut,"cut stock, AL6060",23.14,46.4
@@ -16,24 +16,24 @@ TS-C04,flight controller,1,cots,Holybro Pixhawk 6C,59.3,59.3
 TS-C05,isolator fc,4,cots,"M3 FF bobbin 8x8, 40-55 ShA",1.0,4.0
 TS-P11,GPS bridge,1,print,"3D print, PETG",7.77,7.8
 TS-C06,gps,1,cots,Holybro M9N,32.0,32.0
-TS-P12,Avionics shelf,1,print,"3D print, PETG",10.85,10.9
-TS-P13,Battery tray,1,print,"3D print, PETG",20.25,20.3
+TS-P12,Avionics shelf,1,print,"3D print, PETG",10.98,11.0
+TS-P13,Battery tray,1,print,"3D print, PETG",20.37,20.4
 TS-C07,battery,1,cots,Molicel P50B 6S1P,450.0,450.0
 TS-C08,radio,1,cots,SiK 100 mW,22.0,22.0
 TS-C09,pm,1,cots,Holybro PM02,20.0,20.0
 TS-C10,rx,1,cots,ELRS receiver,5.0,5.0
 TS-C11,airspeed,1,cots,Digital airspeed + pitot,10.0,10.0
-TS-P14,"Wing panel, inner",2,print,"3D print, LW-ASA",58.33,116.7
-TS-P15,"Wing panel, outer",2,print,"3D print, LW-ASA",56.7,113.4
-TS-P16,Aileron servo cover,2,print,"3D print, PETG",1.16,2.3
+TS-P14,"Wing panel, inner",2,print,"3D print, LW-ASA",58.36,116.7
+TS-P15,"Wing panel, outer",2,print,"3D print, LW-ASA",56.93,113.9
+TS-P16,Aileron servo cover,2,print,"3D print, PETG",1.42,2.8
 TS-C12,hinge wing,4,cots,"nylon pin hinge 2.5 mm stem, fixed half",0.15,0.6
 TS-C13,hinge aileron,4,cots,"nylon pin hinge 2.5 mm stem, moving half",0.1,0.4
 TS-C14,hinge pin,4,cots,"1 mm hinge pin, supplied with hinge",0.03,0.1
 TS-P17,Aileron,2,print,"3D print, LW-ASA",2.58,5.2
 TS-C15,aileron horn,2,cots,"glass-epoxy horn 1.5 mm, glued slot",0.5,1.0
-TS-C16,servo arm aileron,2,cots,"KST 15T arm, 12 mm",0.8,1.6
+TS-C16,servo arm aileron,2,cots,"arm supplied with servo, hole at 12 mm",0.4,0.8
 TS-C17,aileron pushrod,2,cots,"1.5 mm wire, clevis one end",1.1,2.2
-TS-C18,servo aileron,2,cots,KST X08 V6.0,8.9,17.8
+TS-C18,servo aileron,2,cots,EMAX ES3352,12.4,24.8
 TS-P18,Wing joint rod,2,cut,"cut stock, CFRP",0.8,1.6
 TS-P19,Wing spar,1,cut,"cut stock, CFRP",35.19,35.2
 TS-P20,Wing rear pin,1,cut,"cut stock, CFRP",3.62,3.6
@@ -46,26 +46,26 @@ TS-C19,motor,1,cots,EMAX Pro 2812 1100KV,80.0,80.0
 TS-C20,propeller,1,cots,Gemfan 8060-3 (5 mm bore),11.9,11.9
 TS-P26,Leg tube,4,cut,"cut stock, CFRP",6.36,25.5
 TS-C21,foot,4,cots,8 mm rubber tube cap,2.0,8.0
-TS-P27,Duct with strut and leg blocks,1,print,"3D print, PETG",113.1,113.1
-TS-P28,Stator tube,2,cut,"cut stock, CFRP",10.15,20.3
-TS-P29,Centerbody,1,print,"3D print, PETG",41.36,41.4
-TS-P30,Vane drive cartridge,1,print,"3D print, PETG",25.83,25.8
+TS-P27,Stator tube,4,cut,"cut stock, CFRP",3.99,16.0
+TS-P28,Duct with strut and leg blocks,1,print,"3D print, PETG",113.08,113.1
+TS-P29,Centerbody,1,print,"3D print, PETG",41.18,41.2
+TS-P30,Vane drive cartridge,1,print,"3D print, PETG",26.06,26.1
 TS-P31,Tail fairing,1,print,"3D print, PETG",14.31,14.3
-TS-C22,servo vane,4,cots,KST X08 V6.0,8.9,35.6
-TS-P32,Vane servo strap,4,print,"3D print, PETG",0.67,2.7
-TS-C23,servo horn,4,cots,"KST 15T arm, 10 mm",0.8,3.2
+TS-C22,servo vane,4,cots,EMAX ES3352,12.4,49.6
+TS-P32,Vane servo strap,4,print,"3D print, PETG",0.69,2.8
+TS-C23,servo horn,4,cots,"arm supplied with servo, hole at 10 mm",0.4,1.6
 TS-P33,Vane lever,4,cut,"cut stock, AL6061",1.85,7.4
 TS-C24,vane pushrod,4,cots,"1.5 mm wire, Z-bend + M2 keeper",0.8,3.2
 TS-C25,bearing,8,cots,684ZZ 4x9x4,1.0,8.0
 TS-P34,Vane shaft,4,cut,"cut stock, STEEL",3.39,13.6
 TS-P35,Jet vane,4,cut,"cut stock, CFRP",4.51,18.0
 TS-P36,Vane root clamp,4,cut,"cut stock, AL6061",5.05,20.2
-TS-F01,"M2 heat-set insert, brass, 4 mm",14,fastener,"M2 heat-set insert, brass, 4 mm",0.15,2.2
-TS-F02,M2 nyloc DIN 985 A2,10,fastener,M2 nyloc DIN 985 A2,0.24,2.4
+TS-F01,"M2 heat-set insert, brass, 4 mm",16,fastener,"M2 heat-set insert, brass, 4 mm",0.15,2.5
+TS-F02,M2 nyloc DIN 985 A2,12,fastener,M2 nyloc DIN 985 A2,0.24,2.8
 TS-F03,M2x10 ISO 7380-1 A2,8,fastener,M2x10 ISO 7380-1 A2,0.34,2.8
 TS-F04,M2x14 ISO 7380-1 A2,8,fastener,M2x14 ISO 7380-1 A2,0.44,3.5
-TS-F05,M2x16 ISO 7380-1 A2,2,fastener,M2x16 ISO 7380-1 A2,0.49,1.0
-TS-F06,M2x20 ISO 7380-1 A2,2,fastener,M2x20 ISO 7380-1 A2,0.59,1.2
+TS-F05,M2x16 ISO 7380-1 A2,4,fastener,M2x16 ISO 7380-1 A2,0.49,2.0
+TS-F06,M2x20 ISO 7380-1 A2,4,fastener,M2x20 ISO 7380-1 A2,0.59,2.4
 TS-F07,M2x6 ISO 7380-1 Al 7075,4,fastener,M2x6 ISO 7380-1 Al 7075,0.08,0.3
 TS-F08,"M3 heat-set insert, brass, 5.7 mm",15,fastener,"M3 heat-set insert, brass, 5.7 mm",0.43,6.4
 TS-F09,M3 nyloc DIN 985 A2,20,fastener,M3 nyloc DIN 985 A2,0.6,12.0

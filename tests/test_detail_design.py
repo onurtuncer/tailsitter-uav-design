@@ -73,7 +73,7 @@ def test_screwdriver_reaches_the_centerbody_screws(built):
     import cadquery as cq
     _, m, _ = built
     cb = m.parts["centerbody"].solid.val()
-    for n in ("J20_1_screw", "J20_2_screw"):
+    for n in [f"J20_{k}_screw" for k in (1, 2, 3, 4)]:
         bb = m.parts[n].solid.val().BoundingBox()
         path = cq.Solid.makeCylinder(1.9, 60, cq.Vector(bb.xmin - .05, bb.center.y, bb.center.z), cq.Vector(-1, 0, 0))
         assert cb.intersect(path).Volume() < 1e-6, n
@@ -92,14 +92,17 @@ def test_vane_drive_can_be_put_together(built):
             assert all(s.intersect(P[f]).Volume() < 0.05 for f in fixed), (part, i)
 
 
-def test_servo_wires_have_a_way_into_each_tube(built):
+def test_servo_wires_reach_every_stator_tube(built):
+    """A 6 mm bundle runs from between the servos straight into each tube mouth."""
     import cadquery as cq
+
+    from conceptual_design.detail.cad import radial
     cfg, m, _ = built
     q = cfg["tail"]
-    for i in (1, 2):
-        h = next(h for h in m.parts[f"stator_tube_{i}"].holes if h["joint"] == "WIRE")
-        probe = cq.Solid.makeCylinder(q["d_wire"] / 2 - .1, 14, cq.Vector(-h["p"][0] + 4, *h["p"][1:]), cq.Vector(-1, 0, 0))
-        fixed = [n for n in m.parts if n.startswith(("centerbody", "stator", "vane_cartridge", "servo_vane"))]
+    fixed = [n for n in m.parts if n.startswith(("centerbody", "stator", "vane_cartridge", "servo_vane", "servo_strap"))]
+    for i, az in enumerate((45, 135, 225, 315)):
+        u = cq.Vector(*radial(az))
+        probe = cq.Solid.makeCylinder(3, 16, cq.Vector(-q["x_stator"][i % 2], 0, 0) + u * 13, u)
         assert all(m.parts[n].solid.val().intersect(probe).Volume() < 0.05 for n in fixed), i
 
 
@@ -172,6 +175,6 @@ def test_modes_clear_the_shaft_speed(built):
 
 def test_regression_pins(built):
     _, m, r = built
-    assert r["M"] == pytest.approx(2.58, abs=0.03)
-    assert r["cg"] == pytest.approx(309.0, abs=3.0)
+    assert r["M"] == pytest.approx(2.605, abs=0.03)
+    assert r["cg"] == pytest.approx(312.0, abs=3.0)
     assert r["prop"]["TW"] == pytest.approx(1.12, abs=0.03)

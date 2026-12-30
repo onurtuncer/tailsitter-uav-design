@@ -18,6 +18,11 @@ is tagged.
 
 - Larger vanes and a removable vane-drive cartridge (ADR-0023).
 
+### Changed
+
+- Servos are EMAX ES3352, which Turkish shops stock, instead of KST X08. Four
+  short stator tubes replace the two that crossed the hub (ADR-0024).
+
 ### Fixed
 
 - Centerbody: cartridge bosses now have a full-width web and a print ramp, and

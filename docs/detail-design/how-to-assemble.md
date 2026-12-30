@@ -61,7 +61,10 @@ the battery disconnected whenever the propeller is fitted.**
 
 ## 6. Vane cartridge, on the bench
 
-1. Set eight M2 inserts in the cartridge ears.
+1. Measure one servo first: case height, shaft offset from the case end, shaft
+   diameter and any fixed mounting tabs. Correct `cots: servo` in
+   `config/detail_design.yaml` and rebuild before printing. Then set eight M2
+   inserts in the cartridge ears.
 2. Ream each pair of bearing seats in line. Press in eight 684ZZ bearings
    from the gap between the webs, inner one first, with retaining compound
    on the outer ring only.
@@ -82,15 +85,15 @@ the battery disconnected whenever the propeller is fitted.**
 1. Fit the propeller with its lettered face forward, toward the motor. Add
    the washer and a **new** nyloc nut. Tighten to 2.5 N·m.
 2. Turn it by hand. Every tip must clear the duct by 2 mm or more.
-3. Set four M3 inserts in the centerbody from aft and two M2 inserts from the
+3. Set four M3 inserts in the centerbody from aft and four M2 inserts from the
    forward face, 1.5 and 11.7 mm deep. Slide it into the duct,
-   closed end leading, and push both stator tubes in from outside, wire holes
-   facing aft.
-4. Fit J20 from aft, between the four cartridge bosses, then J19 at the two pinned
+   closed end leading, and push the four short stator tubes in from
+   outside until they are flush with the sockets.
+4. Fit J20 from aft, between the four cartridge bosses, then J19 at the four outer
    ends.
-5. A standard servo plug is about as wide as the 8 mm tube bore. Lead bare wires, two servos per
-   tube, from the wire hole near the hub to the unpinned tube end, along the
-   blocks and in through the strut tubes. Sleeve them at the hole. Crimp a
+5. A standard servo plug is about as wide as the 8 mm tube bore. Lead bare wires, one servo per
+   tube, past the cross screws to the outer tube end, along the blocks and in
+   through the strut tubes. Sleeve them at the tube mouth. Crimp a
    micro plug on each hub end and on each servo lead.
 6. Join the four plugs. Slide the cartridge in from aft, shafts in their slots,
    and tuck the plugs into its centre hole. Fit the tail

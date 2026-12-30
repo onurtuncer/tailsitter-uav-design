@@ -56,21 +56,20 @@ tail:
   d_strut: [10.0, 7.0]      # landing case sizes it (docs/detail_design)
   d_stator: [10.0, 8.0]    # keeps the centerbody mode above 1/rev; bore carries servo wires
   L_strut: 250.0
-  L_stator: 226.0
+  r_stator_in: 24.2         # four short tubes: inner end at the socket mouth, outer end in the duct pod
+  r_stator_out: 113.0
   x_cb: [579.0, 630.0]      # stationary centerbody
   L_cone: 18.0
   t_cb: 1.4
   x_vane_hinge: 620.4
   boss_turn: 14.0           # deg, J21 bosses off the diagonals, clear of the J20 screwdriver
   lever_w: 5.0              # width of the vane lever arm
-  r_wire: 14.0              # servo wire holes in the stator tubes: radius, diameter
-  d_wire: 6.0
   vane_stop_deg: 25.0       # printed hard stops; the controller limits at 20
   vane_shaft_d: 4.0         # 3 mm put the vane bending mode on 1/rev
   vane_bearing: [4.0, 9.0, 4.0]   # bore, OD, width: 684ZZ
-  hover_T: 25.4             # N, hover thrust for the vane control check
+  hover_T: 25.5             # N, hover thrust for the vane control check
   hover_Q: 0.45             # N m, propeller torque there (vendor test power, 80 % drive efficiency)
-  x_servo: [583.5, 607.0]
+  x_servo: [583.8, 607.0]
   r_servo_top: 29.0
   vane_chord: 40.0
   vane_tip_r: 101.5
@@ -88,7 +87,9 @@ cots:   # mass g, envelope mm.  source tag
   battery: {pn: "Molicel P50B 6S1P", mass: 450.0, dims: [139.0, 72.0, 25.0]}                       # [V]
   fc:      {pn: "Holybro Pixhawk 6C", mass: 59.3, dims: [84.8, 44.0, 12.4]}                        # [V] PX4 docs (repo catalog says 34.6)
   esc:     {pn: "APD 80F3[X]", mass: 30.0, dims: [58.0, 25.0, 12.0]}                               # repo catalog
-  servo:   {pn: "KST X08 V6.0", mass: 8.9, dims: [23.5, 8.0, 16.8]}                                # [V] case; shaft offset [M]
+  # overall size, mass and torque [V].  Height is taken as case height although shops do not say whether
+  # it includes the shaft; shaft offset 5.5 mm and diameter are to be measured [M]
+  servo:   {pn: "EMAX ES3352", mass: 12.4, dims: [23.2, 9.2, 24.05], d_shaft: 4.8, T_4V8: 2400.0, T_6V: 2800.0}   # g.cm
   gps:     {pn: "Holybro M9N", mass: 32.0, d: 50.0, h: 14.4}                                       # [E]
   radio:   {pn: "SiK 100 mW", mass: 22.0, dims: [53.0, 28.0, 11.0]}                                # [E]
   rx:      {pn: "ELRS receiver", mass: 5.0, dims: [20.0, 14.0, 4.0]}                               # [E]
