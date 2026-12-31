@@ -40,6 +40,10 @@ is tagged.
 
 ### Fixed
 
+- The upper wing surface had a ripple of about 0.1 mm near the trailing edge.
+  From 5 % chord back, the section now follows the NACA 4412 to 0.02 mm.
+- Two corners of the aileron coupler rubbed the wing by 0.06 mm. Moving drive
+  parts now keep at least 0.2 mm from fixed ones, and a test checks it.
 - Fuselage: the lid could not be fitted, the battery could reach screw heads,
   the payload could not be swapped, avionics had no mount, and strap slots were
   too narrow (ADR-0027).

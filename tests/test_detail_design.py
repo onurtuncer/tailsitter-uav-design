@@ -278,6 +278,27 @@ def test_moving_drive_parts_keep_a_printable_gap(built):
             assert mv[a].distance(S[b]) > 0.2, (th, a, b)
 
 
+def test_wing_section_is_the_naca_4412(built):
+    """Printed outline against the exact section, open trailing edge: no ripple from the spline."""
+    import cadquery as cq
+    import numpy as np
+    _, m, _ = built
+    w = m.c["wing"]
+    ch, z0 = w["chord"], w["z_spar"] + m._camber(w["x_frac_spar"]) * w["chord"]
+    slab = m._prism(m._section(), 500, 501).val()
+    x = [i / 4000 for i in range(4001)]
+    U, L = [], []
+    for f in x:
+        y = 0.6 * (.2969 * math.sqrt(f) - .126 * f - .3516 * f * f + .2843 * f ** 3 - .1015 * f ** 4)
+        t = math.atan(.5 * (.4 - f) if f < .4 else .08 / .36 * (.4 - f))
+        U.append((f - y * math.sin(t), m._camber(f) + y * math.cos(t)))
+        L.append((f + y * math.sin(t), m._camber(f) - y * math.cos(t)))
+    for f in (.05, .1, .2, .4, .6, .8, .9, .94, .96, .97, .98, .99):
+        cut = slab.intersect(cq.Solid.makeBox(.02, 2, 80, cq.Vector(-(m.x_le + f * ch) - .01, 499.5, -40))).BoundingBox()
+        zu, zl = (z0 - np.interp(f, *zip(*S)) * ch for S in (U, L))
+        assert abs(cut.zmin - zu) < 0.04 and abs(cut.zmax - zl) < 0.04, f
+
+
 def test_wing_halves_slide_off_with_one_screw_removed(built):
     _, m, _ = built
     half = [n for n in m.parts if n.startswith(("wing_R", "wing_tip_R", "wing_joint_rod_R", "servo_aileron_R", "servo_cover_R",

@@ -40,14 +40,14 @@ TS-P16,Nose ring,1,print,"3D print, PETG",22.38,22.4
 TS-P17,Pitot mast,1,print,"3D print, PETG",3.86,3.9
 TS-P18,Pitot mast inner block,1,print,"3D print, PETG",3.44,3.4
 TS-C23,pitot tube,1,cots,Pitot-static tube from the airspeed kit,5.0,5.0
-TS-P19,"Wing panel, inner",2,print,"3D print, LW-ASA",52.99,106.0
+TS-P19,"Wing panel, inner",2,print,"3D print, LW-ASA",52.82,105.6
 TS-P20,Wing tip cap,2,print,"3D print, LW-ASA",1.63,3.3
-TS-P21,"Wing panel, outer",2,print,"3D print, LW-ASA",57.16,114.3
+TS-P21,"Wing panel, outer",2,print,"3D print, LW-ASA",56.89,113.8
 TS-C24,servo aileron,2,cots,EMAX ES3352,12.4,24.8
 TS-C25,servo arm aileron,2,cots,"two-sided arm supplied with servo, trimmed to 15.4 mm",0.5,1.0
 TS-C26,servo arm screw,2,cots,arm centre screw supplied with servo (head shown),0.2,0.4
-TS-P22,Aileron coupler,2,print,"3D print, PETG",0.97,1.9
-TS-P23,Aileron drive shaft,2,cut,"cut stock, STEEL",1.8,3.6
+TS-P22,Aileron coupler,2,print,"3D print, PETG",0.93,1.9
+TS-P23,Aileron drive shaft,2,cut,"cut stock, STEEL",1.79,3.6
 TS-P24,Aileron hinge beam,2,print,"3D print, PETG",1.91,3.8
 TS-P25,Aileron,2,print,"3D print, PETG",5.1,10.2
 TS-P26,Aileron hinge pin,2,cut,"cut stock, STEEL",1.2,2.4

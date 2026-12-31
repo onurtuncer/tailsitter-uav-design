@@ -80,6 +80,11 @@ def slab(pts, x0, x1) -> cq.Workplane:
     return cq.Workplane("YZ", origin=(-x1, 0, 0)).polyline(pts).close().extrude(x1 - x0)
 
 
+class Outline(list):
+    """Section points: the upper surface to its trailing edge, then the lower surface back."""
+    n_upper = 0
+
+
 def radial(az: float) -> Vec:
     """Unit radial vector at azimuth az (0 = +z, 90 = -y ... rotation about +x)."""
     a = math.radians(az)
@@ -626,10 +631,12 @@ class DetailModel:
         pu = [(self.x_le + x * ch, zoff - y * ch + inset) for x, y in up]
         pl = [(self.x_le + x * ch, zoff - y * ch - inset) for x, y in lo]
         pts = pu + pl[::-1]
-        out = []
-        for q in pts:
-            if not out or math.dist(q, out[-1]) > 0.05:
+        out = Outline()
+        for i, q in enumerate(pts):
+            if not out or i == len(pu) or math.dist(q, out[-1]) > 0.05:
                 out.append(q)
+            if i == len(pu) - 1:
+                out.n_upper = len(out)
         if math.dist(out[0], out[-1]) < 0.05:
             out.pop()
         return out
@@ -656,10 +663,10 @@ class DetailModel:
     def _prism(self, pts, y0, y1):
         """pts run along the upper then back along the lower surface."""
         q = [(-s, z) for s, z in pts]
-        k = max(range(len(q)), key=lambda i: -q[i][0])          # trailing edge index
+        k = pts.n_upper - 1                                     # last point of the upper surface
         def thin(c):
             return [c[0]] + c[1:-1][::3] + [c[-1]]
-        up, lo = thin(q[:k + 1]), thin(q[k + 1:] if math.dist(q[k], q[k + 1]) > .05 else q[k + 1:])
+        up, lo = thin(q[:k + 1]), thin(q[k + 1:])
         w = cq.Workplane("XZ", origin=(0, y1, 0)).moveTo(*up[0]).spline(up[1:], includeCurrent=True)
         w = w.lineTo(*lo[0]).spline(lo[1:], includeCurrent=True)
         return w.close().extrude(y1 - y0)      # XZ normal is -y

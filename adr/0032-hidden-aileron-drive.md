@@ -41,8 +41,8 @@ leverage there.
 - The servo turns 39° for 20° of aileron, which halves the effect of gear play.
   The slot adds about half a degree each way.
 - The aileron comes off before the servo can be changed.
-- The bend must be made accurately. Make it in a vice with a 2 mm radius or
-  less, and check it against the drawing at full size.
+- The bend must be made accurately. Make it with an inside radius of 2 mm
+  and check it against the drawing at full size.
 - The length and hole positions of the ES3352 arm were not confirmed. Measure
   the arm before printing the coupler.
 - Flutter was not analysed. The aileron is not mass-balanced.
