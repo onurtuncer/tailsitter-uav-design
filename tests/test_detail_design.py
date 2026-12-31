@@ -266,6 +266,18 @@ def test_aileron_drive_goes_together_in_order(built):
         assert not _hits(m, ["aileron_R"], (-k * math.cos(t), 0, k * math.sin(t)), ("hinge_pin_R", "J37_R")), k
 
 
+def test_moving_drive_parts_keep_a_printable_gap(built):
+    """Printed parts can be 0.2 mm off: nothing that moves may come closer than that to a fixed part."""
+    from conceptual_design.detail.analysis import aileron_group
+    _, m, _ = built
+    S = {n: p.solid.val() for n, p in m.parts.items()}
+    for th in (-20, 0, 20):
+        mv = aileron_group(m, "R", th)
+        for a, b in (("aileron_coupler_R", "servo_cover_R"), ("aileron_coupler_R", "wing_R_outer"),
+                     ("aileron_R", "wing_R_outer"), ("aileron_R", "aileron_hinge_R"), ("aileron_R", "wing_tip_R")):
+            assert mv[a].distance(S[b]) > 0.2, (th, a, b)
+
+
 def test_wing_halves_slide_off_with_one_screw_removed(built):
     _, m, _ = built
     half = [n for n in m.parts if n.startswith(("wing_R", "wing_tip_R", "wing_joint_rod_R", "servo_aileron_R", "servo_cover_R",

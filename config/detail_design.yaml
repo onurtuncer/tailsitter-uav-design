@@ -92,6 +92,8 @@ wing:
     d: 2.0                 # shaft and hinge pin, spring steel
     bend: 30.0             # deg; the bend sits on the hinge axis
     L_bent: 9.0
+    r_bend: 3.0            # bend radius of the shaft centre line (inside radius 2)
+    flat: [0.2, 6.0]       # depth and length of the flat under the set screw
     tilt: 3.8              # deg; shaft slopes from the thick part of the wing to the hinge
     y_in: 3.8              # shaft line, from the inboard end of the aileron
     u_servo: -69.9         # case face ahead of the hinge, along the shaft

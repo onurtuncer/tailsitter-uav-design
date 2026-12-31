@@ -822,7 +822,7 @@ class DetailModel:
 
         y, u1 = ya + g["y_in"], g["u_servo"]
         return SimpleNamespace(
-            y=y, u0=u1 - dims[2], u1=u1, at=at, zh=zh, xh=xh, axis=(math.cos(t), 0, math.sin(t)), down=(-math.sin(t), 0, math.cos(t)),
+            tilt=tilt, y=y, u0=u1 - dims[2], u1=u1, at=at, zh=zh, xh=xh, axis=(math.cos(t), 0, math.sin(t)), down=(-math.sin(t), 0, math.cos(t)),
             box=lambda a, b, c, d, e, f: tilt(box(xh + a, xh + b, c, d, zh + e, zh + f)),
             rod=lambda a, b, dia: tilt(cyl((xh + a, y, zh), (1, 0, 0), b - a, dia)),
             servo_y=(y + 5.5 - dims[0], y + 5.5), block=(at(u1 - dims[2], 0, 0)[0] - 2.4, at(u1 + 13.2, 0, 0)[0] + 1.6, y - 24.3, y + 15.1))
@@ -835,9 +835,9 @@ class DetailModel:
         """Opening in the lower skin: servo seat, well for the coupler to swing in, and the cover rebate."""
         (a, b), t = D.servo_y, self.c["cots"]["servo"]["dims"][1] / 2
         x0, x1, y0, y1 = D.block
-        well = D.rod(D.u1 - .1, D.u1 + 13.2, 17.0).intersect(self._prism(self._section(.7), D.y - 12, D.y + 12))
+        well = D.rod(D.u1 - .1, D.u1 + 13.2, 17.6).intersect(self._prism(self._section(.7), D.y - 12, D.y + 12))
         p = D.box(D.u0 - .2, D.u1 + .1, a - .2, b + .2, -t - .1, 45)
-        for q in (well, D.box(D.u1 - .1, D.u1 + 13.2, D.y - 8.7, D.y + 8.7, 0, 45),
+        for q in (well, D.box(D.u1 - .1, D.u1 + 13.2, D.y - 8.9, D.y + 8.9, 0, 45),
                   D.box(D.u0 - .2, D.u0 + 7, a - 2.4, b + 2.4, -t - .1, 45),                 # lead leaves either end
                   self._under(1.3, x0 + .8, x1 - .8, y0 + .8, y1 - .8)):
             p = p.union(q)
@@ -863,7 +863,10 @@ class DetailModel:
         self.add(f"servo_arm_screw_{nm}", put(D.rod(u1 + 3.9, u1 + 5.3, 4.0)), "STEEL", "cots", mass=0.2, note="arm centre screw supplied with servo (head shown)")
 
         # coupler: the arm sits in a slot, two screws hold it, a set screw holds the shaft
-        cp = D.box(u1 + 2.1, u1 + 9.9, y - 7.9, y + 7.9, -3.3, 3.3).union(D.box(u1 + 2.1, u1 + 12.1, y - 3.4, y + 3.4, -3.3, 5.7))
+        c8 = 1.4                                        # bevelled corners: clear of the wing and the cover as it swings
+        cp = D.tilt(slab([(y + a * p, zh + e * q) for a, e, h in ((1, 1, 0), (-1, 1, 1), (-1, -1, 0), (1, -1, 1))
+                          for p, q in (((7.9, 3.3 - c8), (7.9 - c8, 3.3)) if not h else ((7.9 - c8, 3.3), (7.9, 3.3 - c8)))],
+                         xh + u1 + 2.1, xh + u1 + 9.9)).union(D.box(u1 + 2.1, u1 + 12.1, y - 3.4, y + 3.4, -3.3, 5.7))
         for q in (D.box(u1 + 2, u1 + 4.0, y - 8, y + 8, -2.3, 2.3), D.rod(u1 + 2, u1 + 4.0, 7.3), D.rod(u1 + 2, u1 + 5.8, 4.6),
                   D.rod(u1 + 5, u1 + 13, d + .1)):
             cp = cp.cut(q)
@@ -875,15 +878,26 @@ class DetailModel:
         ins = lambda a, b, dia, bore=0.0: put(cyl(D.at(us, y, a), D.down, b - a, dia, bore))  # noqa: E731
         self.cut(f"aileron_coupler_{nm}", ins(0, 7, 3.2))
         self.add(f"J36_{nm}_insert", ins(1.7, 5.7, 3.2, 2.0), "STEEL", "fastener", note="M2 heat-set insert, brass, 4 mm")
-        self.add(f"J36_{nm}_setscrew", ins(d / 2, d / 2 + 4, 2.0), "STEEL", "fastener", note="M2x4 set screw DIN 913 A2")
+        self.add(f"J36_{nm}_setscrew", ins(d / 2 - g["flat"][0], d / 2 - g["flat"][0] + 4, 2.0), "STEEL", "fastener", note="M2x4 set screw DIN 913 A2")
 
         # shaft: straight from the coupler to the hinge axis, then bent sideways
         b = math.radians(g["bend"])
         end = tuple(q * math.cos(b) for q in D.axis)
-        bent = cyl(D.at(0, y, 0), (end[0], math.sin(b), end[2]), g["L_bent"], d)
-        shaft = D.rod(u1 + 6, 0, d).union(bent).union(cq.Workplane(obj=cq.Solid.makeSphere(
-            d / 2, cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), -90, 90, 360).translate(_v(D.at(0, y, 0)))))
-        self.add(f"aileron_shaft_{nm}", put(shaft), "STEEL", "cut", note="2 mm spring steel, one 30 deg bend, flat for the set screw")
+        r = g["r_bend"]
+        tl = r * math.tan(b / 2)                        # both straight parts would meet on the hinge axis
+        out = lambda q: _v((D.at(0, 0, 0)[0] + q * end[0], y + q * math.sin(b), D.at(0, 0, 0)[2] + q * end[2]))  # noqa: E731
+        m0, m1 = _v(D.at(-tl, y, 0)), out(tl)
+        # middle of the arc: from the corner toward the centre of the bend
+        ctr = _v(D.at(-tl, y + r, 0))
+        way = _v(D.at(0, y, 0)) - ctr
+        path = cq.Wire.assembleEdges([cq.Edge.makeLine(_v(D.at(u1 + 6, y, 0)), m0),
+                                      cq.Edge.makeThreePointArc(m0, ctr + way * (r / way.Length), m1),
+                                      cq.Edge.makeLine(m1, out(g["L_bent"]))])
+        start = cq.Plane(origin=_v(D.at(u1 + 6, y, 0)), xDir=cq.Vector(0, 1, 0), normal=_v(D.axis))
+        fd, fl = g["flat"]
+        shaft = cq.Workplane(start).circle(d / 2).sweep(cq.Workplane(obj=path)).cut(
+            D.box(u1 + 5, u1 + 6 + fl, y - 2, y + 2, d / 2 - fd, 3))
+        self.add(f"aileron_shaft_{nm}", put(shaft), "STEEL", "cut", note="2 mm spring steel, one 30 deg bend of inside radius 2, flat for the set screw")
 
         # hinge beam: glued between the skins, carries the shaft bearing and three lugs
         ye = yt - w["t_face"] - 2.5
