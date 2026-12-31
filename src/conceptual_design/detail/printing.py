@@ -1,4 +1,4 @@
-"""detail/printing.py -- print orientation, bed fit and overhang check of the fuselage parts.
+"""detail/printing.py -- print orientation, bed fit and overhang check of the printed airframe parts.
 
 Each part is turned so that its `DOWN` direction faces the bed, voxelised, and
 read layer by layer as a printer would lay it.  A layer may step out sideways
@@ -21,11 +21,22 @@ DOWN: Dict[str, Tuple[int, int, int]] = {      # body direction that faces the b
     "camera_frame": AFT, "camera_cradle": AFT, "camera_strap": NOSE,
     "saddle_spar_R": NOSE, "saddle_pin_R": NOSE, "saddle_spar_L": NOSE, "saddle_pin_L": NOSE, "tailcone": NOSE,
 }
-RIGHT = (0, 1, 0)
+RIGHT, LEFT = (0, 1, 0), (0, -1, 0)
 SAYS = {RIGHT: "lever side down", NOSE: "nose end down", AFT: "aft end down", BELLY: "belly side down", TOP: "top side down"}
 
 
 DOWN["tilt_lever"] = RIGHT
+WING: Dict[str, Tuple[int, int, int]] = {       # panels stand on their joint face, caps lie on the outside
+    "wing_R_inner": RIGHT, "wing_R_outer": LEFT, "wing_L_inner": LEFT, "wing_L_outer": RIGHT,
+    "wing_tip_R": RIGHT, "wing_tip_L": LEFT, "aileron_R": LEFT, "aileron_L": RIGHT,
+}
+DOWN.update(WING)
+
+
+def says(name: str) -> str:
+    if name in WING:
+        return {"wing_t": "flat side down", "ailero": "inboard end down"}.get(name[:6], "joint face down")
+    return SAYS[DOWN[name]]
 
 
 def oriented(shape: cq.Shape, down) -> cq.Shape:
@@ -37,6 +48,8 @@ def oriented(shape: cq.Shape, down) -> cq.Shape:
         shape = shape.rotate(o, cq.Vector(0, 1, 0), -90)
     elif down == RIGHT:
         shape = shape.rotate(o, cq.Vector(1, 0, 0), -90)
+    elif down == LEFT:
+        shape = shape.rotate(o, cq.Vector(1, 0, 0), 90)
     elif down == BELLY:
         shape = shape.rotate(o, cq.Vector(1, 0, 0), 180)
     b = shape.BoundingBox()
@@ -108,12 +121,17 @@ def check(shape: cq.Shape, down, h: float = 0.5, overhang: float = 1.2, spot: fl
     return out
 
 
-def check_fuselage(m) -> Dict[str, dict]:
+def check_parts(m) -> Dict[str, dict]:
+    """Every printed airframe part; support in the open servo pocket counts as solid."""
     p = m.c["printer"]
     out = {}
     for n, d in DOWN.items():
-        r = check(m.parts[n].solid.val(), d, spot=p["max_spot"], bed_support=p["bed_support"])
-        r["how"] = SAYS[d]
+        wp = m.parts[n].solid
+        if n in m.print_support:
+            wp = wp.union(m.print_support[n])
+        r = check(wp.val(), d, h=0.25 if n in WING else 0.5, spot=p["max_spot"], bed_support=p["bed_support"])
+        r["how"] = says(n)
+        r["pocket"] = n in m.print_support
         r["ok"] = (r["ledge"] <= p["max_ledge"] and r["bridge"] <= p["max_bridge"]
                    and all(a <= b for a, b in zip(sorted(r["size"][:2]), sorted(p["bed"][:2]))) and r["size"][2] <= p["bed"][2])
         out[n] = r

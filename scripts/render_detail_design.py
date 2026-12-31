@@ -157,6 +157,17 @@ def main():
     shot(A(lambda n: not n.startswith(wingish), (), offs), out / "exploded.png",
          (-550, 0, 0), (-.35, .9, -.45), (0, 0, -1), 345, (2000, 1000))
 
+    # wing with the lower skin off; cut walls in orange
+    below = box(m.x_le - 5, m.x_le + 200, 38, 540, 10.5, 60)
+    face = box(m.x_le - 5, m.x_le + 200, 38, 540, 10.3, 10.5)
+    acts = []
+    for n, p in m.parts.items():
+        if n.startswith(("wing_R", "wing_tip_R", "aileron_R")):
+            acts += [actor(p.solid.cut(below).val(), color_of(n, p.kind)), actor(p.solid.intersect(face).val(), (.9, .4, .05))]
+        elif n.startswith(("spar", "wing_pin", "wing_joint_rod_R", "servo_aileron_R", "servo_arm_aileron_R", "aileron_pushrod_R")):
+            acts.append(actor(p.solid.val(), color_of(n, p.kind)))
+    shot(acts, out / "wing-inside.png", (-m.x_le - 88, 285, 10), (0, -.0001, 1), (1, 0, 0), 108, (2000, 800))
+
     # propeller alone, vane drive, aileron drive
     shot(A(lambda n: n.startswith(("propeller", "prop_"))), out / "propeller.png", (-m.x_prop, 0, 0), (-1, .35, -.3), (0, 0, -1), 108, (1000, 1000))
     module(m, A, out)

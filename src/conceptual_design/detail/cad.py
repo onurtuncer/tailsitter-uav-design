@@ -73,6 +73,11 @@ def box(x0, x1, y0, y1, z0, z1) -> cq.Workplane:
         cq.Vector(-max(x0, x1), min(y0, y1), min(z0, z1))))
 
 
+def slab(pts, x0, x1) -> cq.Workplane:
+    """Polygon of (y, z) points, extruded from station x0 to x1."""
+    return cq.Workplane("YZ", origin=(-x1, 0, 0)).polyline(pts).close().extrude(x1 - x0)
+
+
 def radial(az: float) -> Vec:
     """Unit radial vector at azimuth az (0 = +z, 90 = -y ... rotation about +x)."""
     a = math.radians(az)
@@ -671,46 +676,72 @@ class DetailModel:
         ya = yt - w["aileron_span"]
         hullc = H.body(100, H.h["L"] - 80, 0.15)
         outer = self._section()
-        cells = [self._section(w["t_skin"], 0.012, 0.93)]
+        sw, sh = w["wire_slot"]
+        cw = self.x_tab - 11.8                          # between the spar saddle and the retention tab
+        wire = (cw - sw / 2, cw + sw / 2, zs - .75 - sh / 2, zs - .75 + sh / 2)
+        self.print_support = {}
         sv = self.c["cots"]["servo"]
         xsv = self.x_le + 0.36 * ch
         for sg, nm in ((1, "R"), (-1, "L")):
             for seg, y0, y1, nr in (("inner", 40.0, yj, w["n_ribs_inner"]),
-                                    ("outer", yj, yt, w["n_ribs_outer"])):
+                                    ("outer", yj, yt - w["t_face"], w["n_ribs_outer"])):
+                # both panels are printed standing on the joint face; ribs lean 45 deg so every layer is carried
                 p = self._prism(outer, y0, y1)
-                r0 = 53.0 if seg == "inner" else y0
-                pitch = (y1 - r0) / nr
-                for i in range(nr):
-                    a, b = r0 + i * pitch + 1.2, r0 + (i + 1) * pitch - w["t_rib"]
-                    for cell in cells:
-                        p = p.cut(self._prism(cell, a, b))
+                if seg == "inner":
+                    r0, tf = w["y_rib_root"], w["t_rib_root"]
+                    ribs = [(r0 + i * (y1 - r0) / nr, w["t_rib"] if i else tf) for i in range(nr)]
+                    lo_, hi_ = y0 - 30, y1 - w["t_face"]
+                else:
+                    ribs = [(y0 + i * (y1 - y0) / nr, w["t_rib"]) for i in range(1, nr)]
+                    lo_, hi_ = y0 + w["t_face"], y1 + 30
+                cell = self._prism(self._section(w["t_skin"], 0.012, 0.93), max(y0, lo_), min(y1, hi_))
+                for i in range(len(ribs) + 1):
+                    lo = (lambda z, r=ribs[i - 1]: r[0] + z - zs + r[1] * .7071) if i else (lambda z: lo_)
+                    hi = (lambda z, r=ribs[i]: r[0] + z - zs - r[1] * .7071) if i < len(ribs) else (lambda z: hi_)
+                    p = p.cut(cell.intersect(slab([(lo(-20), -20), (hi(-20), -20), (hi(40), 40), (lo(40), 40)],
+                                                  self.x_le - 5, self.x_le + ch + 5)))
                 # spar sleeve on a full-depth web, rear-pin sleeves
-                ye_ = min(y1, w["y_spar_end"] + 2)
-                web = self._prism(outer, y0, y1).intersect(box(xs - .5, xs + .5, y0, y1, -40, 60))
-                p = p.union(web).union(cyl((xs, y0, zs), (0, 1, 0), ye_ - y0, 10.6))
+                ye_ = min(y1, w["y_spar_end"] + 6)
+                web = self._prism(outer, y0, y1 if seg == "inner" else y1 - 2.2).intersect(
+                    box(xs - .5, xs + .5, y0, y1, -40, 60))
+                p = p.union(web).union(cyl((xs, y0, zs), (0, 1, 0), ye_ - y0, 8 + 2 * w["spar_fit"][0] + 2.4))
                 for ya_, yb_ in (((y0, 92.0), (yj - 22, yj)) if seg == "inner" else ((yj, yj + 22),)):
                     p = p.union(cyl((xp, ya_, zp), (0, 1, 0), yb_ - ya_, 6.8))
-                    p = p.union(self._prism(outer, ya_, yb_).intersect(
-                        box(xp - .5, xp + .5, ya_, yb_, -40, 60)))
+                    gable = 30.0 if yb_ == 92.0 else 0.0       # starts in mid-air: grows in from both skins
+                    p = p.union(self._prism(outer, ya_, yb_ + gable).intersect(slab(
+                        [(ya_, zp - 40), (yb_ + (45 if gable else 0), zp - 40), (yb_ + (5 if gable else 0), zp),
+                         (yb_ + (45 if gable else 0), zp + 40), (ya_, zp + 40)], xp - .5, xp + .5)))
+                    if gable:
+                        p = p.union(cq.Workplane(obj=cq.Solid.makeCone(
+                            3.4, .4, 4.2, cq.Vector(-xp, yb_, zp), cq.Vector(0, 1, 0))))
                 p = p.cut(hullc)
-                p = p.cut(cyl((xs, y0 - 1, zs), (0, 1, 0), w["y_spar_end"] + .5 - y0 + 1,
-                              8 + 2 * FIT))
+                # spar bore: loose along the way, snug at the root and at the far end
+                p = p.cut(cyl((xs, y0 - 1, zs), (0, 1, 0), w["y_spar_end"] + .5 - y0 + 1, 8 + 2 * w["spar_fit"][1]))
+                rb = 4 + w["spar_fit"][1]
+                p = p.cut(cq.Workplane(obj=cq.Solid.makeCone(rb, .2, rb - .2, cq.Vector(-xs, w["y_spar_end"] + .5, zs),
+                                                             cq.Vector(0, 1, 0))))      # pointed end prints without support
+                ylo = 53.0 + w["spar_land"] if seg == "inner" else y0 - 1
+                yhi = y1 + 1 if seg == "inner" else w["y_spar_end"] - w["spar_land"]
+                p = p.cut(cyl((xs, ylo, zs), (0, 1, 0), yhi - ylo, 8 + 2 * w["spar_fit"][0]))
                 pin_end = 90.0
                 if seg == "inner":
                     p = p.cut(cyl((xp, y0 - 1, zp), (0, 1, 0), pin_end + .5 - y0 + 1, 4 + 2 * FIT))
                     p = p.cut(cyl((xp, yj - 20.5, zp), (0, 1, 0), 21, 4 + 2 * FIT))
-                    # retention tab under the longeron
-                    tab = box(self.x_tab - 6, self.x_tab + 6, 39.8, 62, 4.15, 13)
-                    p = p.union(tab)
+                    # retention tab under the longeron, grows out of the root rib
+                    yr_ = w["y_rib_root"] - zs
+                    p = p.union(slab([(39.8, 4.15), (yr_ + 4.15, 4.15), (yr_ + 13, 13), (39.8, 13)],
+                                     self.x_tab - 6, self.x_tab + 6))
+                    p = p.cut(box(*wire[:2], y0 - 1, y1 + 1, *wire[2:]))
                 else:
                     p = p.cut(cyl((xp, yj - 1, zp), (0, 1, 0), 21.5, 4 + 2 * FIT))
                     zh = self._z_hinge()
                     # rear wall closes the skin; hinge blocks take the pin-hinge stems
                     p = p.union(self._prism(outer, ya - 1.5, yt).intersect(
-                        box(xh - 2.0, xh - .6, ya - 1.5, yt, -40, 60)))
+                        box(xh - 2.0, xh - .6, ya - 1.5, y1, -40, 60)))
                     for yh in self._hinge_y(ya, yt):
-                        p = p.union(self._prism(outer, yh - 3.5, yh + 3.5).intersect(
-                            box(xh - 14, xh - .6, yh - 3.5, yh + 3.5, -40, 60)))
+                        p = p.union(self._prism(outer, yh - 12, yh + 3.5).intersect(slab(      # grows in from both skins
+                            [(yh + 3.5, zh - 9), (yh + 3.5, zh + 9), (yh - 12, zh + 9), (yh - 3.5, zh), (yh - 12, zh - 9)],
+                            xh - 14, xh - .6)))
                     p = p.cut(box(xh - .6, self.x_le + ch + 1, ya - .4, yt + 1, -40, 60))
                     for yh in self._hinge_y(ya, yt):
                         p = p.cut(cyl((xh - 12.5, yh, zh), (1, 0, 0), 13, 2.6))
@@ -720,15 +751,33 @@ class DetailModel:
                     lz = 60
                     # buried servo: case lies flat, pocket opens on the lower skin; the arm side stays put
                     yi = ys + 8.4 - sv["dims"][2]
-                    p = p.union(self._prism(outer, yi - 6.6, ys + 21).intersect(
-                        box(xsv - 1.2, xsv + 25.2, yi - 6.6, ys + 21, zs - 4.2, lz)))
-                    z_low = self._z_lower(0.43)
-                    p = p.cut(box(xsv - .2, xsv + 24.2, yi - 6.8, ys + 21.2, z_low - 1.4, lz))
-                    p = p.cut(box(xsv, xsv + 24, yi - .3, ys + 8.7, zs - 3.0, lz))
-                    p = p.cut(box(xsv + 10, xsv + 24.2, ys + 8, ys + 14.5, zs - 3.0, lz))   # arm well
+                    zt, z_low = zs - 4.2, self._z_lower(0.43)
+                    p = p.union(self._prism(outer, yi - 20, ys + 21).intersect(slab(      # grows in from the lower skin
+                        [(yi - 2.8, zt), (ys + 21, zt), (ys + 21, zt + 16), (yi - 2.8 - .9 * 16, zt + 16)],
+                        xsv - 3.4, xsv + 27.4)))
+                    pocket = box(xsv - .2, xsv + 24.2, yi - 6.8, ys + 21.2, z_low - 1.4, lz)
+                    for q in (box(xsv, xsv + 24, yi - .3, ys + 8.7, zs - 3.0, lz),
+                              box(xsv + 10, xsv + 24.2, ys + 8, ys + 14.5, zs - 3.0, lz),           # arm well
+                              box(xsv - 2.2, xsv + 26.2, yi - .3, yi + 6.0, zs - 3.0, z_low - 1.4)):  # lead leaves either end
+                        pocket = pocket.union(q)
+                    p = p.cut(pocket)
+                    p = p.cut(box(xsv - 2.2, xsv + 26.2, yi - 1.9, yi, wire[2], wire[3]))   # lead runs behind the case
+                    p = p.cut(box(*wire[:2], y0 - 1, yi, *wire[2:]))
+                    # the pocket is open below: its print support comes out by hand
+                    self.print_support[f"wing_{nm}_outer"] = pocket.intersect(
+                        self._prism(outer, yi - 20, ys + 30)).cut(slab(        # support arches over the lead groove
+                            [(yi - .5, wire[2] - .1), (yi - .5, wire[3] + .1), (yi + 2.4, (wire[2] + wire[3]) / 2)], xsv - 3, xsv + 27))
+                    # glued tip cap with a locating rim
+                    cap = self._prism(outer, y1, yt).union(
+                        self._prism(self._section(w["t_skin"] + .15, .03, .85), y1 - 2, y1).cut(
+                            self._prism(self._section(w["t_skin"] + 1.0, .035, .845), y1 - 2, y1)))
+                    cap = cap.cut(box(xh - .6, self.x_le + ch + 1, ya - .4, yt + 1, -40, 60))
+                    self.add(f"wing_tip_{nm}", cap if sg > 0 else cap.mirror("XZ"), "LW-ASA", "print")
                     self.servo_w = (xsv, ys)
                 q = p if sg > 0 else p.mirror("XZ")
                 self.add(f"wing_{nm}_{seg}", q, "LW-ASA", "print")
+                if sg < 0 and seg == "outer":
+                    self.print_support["wing_L_outer"] = self.print_support["wing_L_outer"].mirror("XZ")
             xsv, ys = self.servo_w
             z_low = self._z_lower(0.43)
             yi = ys + 8.4 - sv["dims"][2]
@@ -802,6 +851,7 @@ class DetailModel:
         self.cut("shell_lower_aft", cyl((xp, -60, zp), (0, 1, 0), 120, 5.0))
         for sg, nm in ((1, "R"), (-1, "L")):
             self.cut("shell_lower_aft", box(self.x_tab - 6.5, self.x_tab + 6.5, sg * 39, sg * 60, 4.05, 13.5))
+            self.cut("shell_lower_aft", box(wire[0], self.x_tab - 6, sg * 39, sg * 60, wire[2], wire[3]))   # servo lead
             for tag, x, z, d, hw, zb in (("spar", xs, zs, 8, 17.0, 16.0), ("pin", xp, zp, 4, 12.5, 14.5)):
                 blk = (box(x - hw, x + hw, sg * (yl - 5), sg * 60, 4, zb)
                        .intersect(H.body(200, self.c["hull"]["x_tail"] - 1, -self.c["hull"]["t_skin"] - .3))

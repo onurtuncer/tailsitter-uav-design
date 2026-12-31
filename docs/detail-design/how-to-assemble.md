@@ -136,17 +136,29 @@ Push each leg fully into its socket, drill through the block with a sharp
 
 ## 9. Wing
 
-1. Bond the inner and outer panels on the spar and joint rod. Protect the
-   spar with release film so it still slides.
-2. Glue the two pin hinges into the aileron, then into the wing. Grease the
+Print each panel standing on its joint face with an 8 mm brim. The only
+support is in the open servo pocket. Remove it from below.
+
+1. Push the spar through both panels dry. It should slide by hand and grip
+   lightly at the root and the far end. Ream only those two 15 mm ends.
+2. Bond the inner and outer panels on the spar and joint rod. Protect the
+   spar with release film so it still slides. Keep glue out of the wire slot.
+3. Tape the aileron extension lead to a 1.5 mm rod and push it from the servo
+   pocket through the slot until it leaves the wing root. Leave
+   150 mm at the root and tape the servo plug to it in the pocket.
+4. Glue the tip cap on, rim inside.
+5. Glue the two pin hinges into the aileron, then into the wing. Grease the
    pins first so no glue reaches them. Check ±20° by hand before it cures.
-3. Glue the horn into its slot. Fit the arm to the servo
-   first, because its screw cannot be reached in the wing. Fit the servo, drop
+6. Glue the horn into its slot. Fit the arm to the servo
+   first, because its screw cannot be reached in the wing. Tuck
+   the lead behind the servo case, fit the servo, drop
    the pushrod in, snap its keepers on, then the
    cover (J24, finger-tight with threadlocker).
-4. Pass the spar and pin through the fuselage and slide both halves on until
-   the tabs sit under the longerons.
-5. Fit one M3x25 per side from above, washer and nyloc below (J12).
+7. Pass the spar and pin through the fuselage. Put each aileron
+   plug in through the tab opening first. Lay its flat lead round the end of
+   the fourth crossbeam and in underneath it. Then slide both halves on until
+   the tabs sit under the longerons, and check that no lead is pinched.
+8. Fit one M3x25 per side from above, washer and nyloc below (J12).
 
 ## 10. Battery, lid and balance
 

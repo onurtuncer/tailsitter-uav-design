@@ -26,7 +26,7 @@ from conceptual_design.detail.analysis import (  # noqa: E402
     camera_clashes, interferences, motion_clashes, part_mass, solve_wing_station, withdraw_clashes)
 from conceptual_design.detail.calcs import run_checks  # noqa: E402
 from conceptual_design.detail.colors import color_of  # noqa: E402
-from conceptual_design.detail.printing import DOWN, SAYS, check_fuselage, oriented  # noqa: E402
+from conceptual_design.detail.printing import DOWN, check_parts, oriented, says  # noqa: E402
 
 REV = "B"
 TITLES = {
@@ -35,7 +35,7 @@ TITLES = {
     "camera_strap": "Camera servo strap", "tilt_lever": "Camera tilt lever", "pitot_mast": "Pitot mast", "pitot_block": "Pitot mast inner block",
     "esc_cold_plate": "ESC cold plate", "fc_tray": "Flight controller tray",
     "gps_bridge": "GPS bridge", "avionics_shelf": "Avionics shelf", "battery_tray": "Battery tray",
-    "wing_inner": "Wing panel, inner", "wing_outer": "Wing panel, outer", "aileron": "Aileron",
+    "wing_inner": "Wing panel, inner", "wing_outer": "Wing panel, outer", "wing_tip": "Wing tip cap", "aileron": "Aileron",
     "servo_cover": "Aileron servo cover", "wing_joint_rod": "Wing joint rod", "spar": "Wing spar",
     "wing_pin": "Wing rear pin", "saddle_spar": "Spar saddle", "saddle_pin": "Rear pin saddle", "tailcone": "Tailcone",
     "strut_tube": "Duct strut tube", "motor_plate": "Motor plate", "duct": "Duct with strut and leg blocks",
@@ -64,7 +64,8 @@ def notes_for(fam, part, cfg):
         n += [f"CUT LENGTH {length:.1f}.  Stock: OD {od:g}" + (f" x ID {bore:g}" if bore else " solid")
               + ".  Drawn as installed, so view sizes are projections."]
     if part.name in DOWN and fam != "tailcone":
-        n += [f"Print {SAYS[DOWN[part.name]]}, no support" + (", 8 mm brim." if fam.startswith(("shell", "lid")) else ".")]
+        n += [f"Print {says(part.name)}, " + ("support in the open servo pocket only" if fam == "wing_outer" else "no support")
+              + (", 8 mm brim." if fam.startswith(("shell", "lid", "wing_inner", "wing_outer")) else ".")]
     if part.kind == "print":
         n += [f"Printed {part.material}. Linear tolerance +/-0.2, bores for tubes +0.2/+0.1: ream after printing."]
     if part.material == "PETG":
@@ -84,8 +85,10 @@ def notes_for(fam, part, cfg):
         "motor_plate": ["4x 3.3 on PCD 19 and 4x 3.3 on PCD 68. Flatness 0.05. PCD 19 true position 0.1 to the outside diameter."],
         "longeron": ["8 x 8 x 1 EN AW-6060 tube. L and R are mirror images. Two 5.0 rivet-nut holes in the top face."],
         "vane_shaft": ["4 h6 ground pin. Two opposed flats 0.6 deep, 4 long, at the vane root. Round at the lever, where the set screw sets neutral."],
-        "wing_inner": ["L panel is the mirror image. Bond to the outer panel on spar and joint rod with 30-min epoxy."],
+        "wing_inner": ["L panel is the mirror image. Bond to the outer panel on spar and joint rod with 30-min epoxy.",
+                       "Ribs lean 45 deg and carry a 9 x 4.5 slot for the servo lead. Do not ream the spar bore, only its tight end."],
         "wing_outer": ["L panel is the mirror image. Two pin hinges on the camber line; glue stems with the pin axis 0.6 behind the rear wall."],
+        "wing_tip": ["L is the mirror image. Glue last, after the servo lead is in."],
         "vane": ["1.5 CFRP sheet, 0/90. Elliptical nose over 3, tail tapered to 0.5 over the last 10."],
         "centerbody": ["One print, forward face down, no support. Set the four M2 inserts from the forward face, 11.7 and 1.5 deep."],
         "camera_frame": ["100 % full."],
@@ -114,7 +117,7 @@ def main():
     r = run_checks(m, tab)
     clash = interferences(m)
     motion = motion_clashes(m) + withdraw_clashes(m) + camera_clashes(m)
-    prints = check_fuselage(m)
+    prints = check_parts(m)
     out = ROOT / "out/detail"
     for d in ("step", "stl"):
         (out / d).mkdir(parents=True, exist_ok=True)
@@ -150,6 +153,7 @@ def main():
              ["Bearing retaining compound, medium strength", 1, 0.0],
              ["Neutral-cure clear silicone (dome to ring)", 1, 1.0], ["Rubber grommet, 9 mm hole (pitot hoses)", 1, 0.5], ["Threadlocker, medium (blue)", 1, 0.0],
              ["3-pin micro plug and socket pair, 1.25 mm (vane servo wires)", 4, 0.5],
+             ["Servo extension lead, 3-pin, 450 mm (ailerons; mass counted in the harness)", 2, 0.0],
              ["Double-sided transfer tape 0.13 mm (servo pockets)", 1, 0.0],
              ["Epoxy, 30 min", 1, 0.0], ["Thermal pad 1 mm, 58 x 25 mm (ESC)", 1, 3.0]]
     with open(out / "bom.csv", "w", newline="") as fh:
@@ -171,9 +175,9 @@ def main():
         if p.kind in ("print", "cut"):
             cq.exporters.export(p.solid, str(out / f"step/{num[f]}_{f}.step"))
         if p.kind == "print":
-            for x in names if f in ("wing_inner", "wing_outer", "aileron", "servo_cover", "saddle_spar", "saddle_pin") else names[:1]:
+            for x in names if f in ("wing_inner", "wing_outer", "wing_tip", "aileron", "servo_cover", "saddle_spar", "saddle_pin") else names[:1]:
                 s_ = m.parts[x].solid
-                if x in DOWN:                      # fuselage parts come out standing on the bed, ready to slice
+                if x in DOWN:                      # checked parts come out standing on the bed, ready to slice
                     s_ = cq.Workplane(obj=oriented(s_.val(), DOWN[x]))
                 cq.exporters.export(s_, str(out / f"stl/{x}.stl"),
                                     tolerance=0.05, angularTolerance=0.1)
@@ -282,7 +286,7 @@ def write_reference(cfg, m, tab, r, rows, hw, extra, clash, motion, prints):
     pr = cfg["printer"]
     o += ["", "## Printing the fuselage", "",
           f"Bed {pr['bed'][0]:.0f} x {pr['bed'][1]:.0f} x {pr['bed'][2]:.0f} mm. The STL files already stand the right way up.", "",
-          "A ledge is held on one side, a bridge on both. Low support stands on the bed only.", "",
+          "A ledge is held on one side, a bridge on both. Low support stands on the bed only. Outer wing panels also need support in the open servo pocket.", "",
           "| Part | Stand it | Size mm | Largest ledge mm | Largest bridge mm | Low support mm |", "|---|---|---|---:|---:|---:|"]
     for k, v in prints.items():
         o.append(f"| {k.replace('_', ' ')} | {v['how']} | {' x '.join(f'{x:.0f}' for x in v['size'])} | {v['ledge']:.1f} | "

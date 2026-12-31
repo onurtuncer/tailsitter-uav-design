@@ -194,10 +194,49 @@ def _hits(m, moving, shift, ignore=()):
     return out
 
 
-def test_fuselage_parts_print_without_inner_support(built):
-    from conceptual_design.detail.printing import check_fuselage
-    bad = {k: v for k, v in check_fuselage(built[1]).items() if not v["ok"]}
+def test_airframe_parts_print_without_inner_support(built):
+    from conceptual_design.detail.printing import check_parts
+    bad = {k: v for k, v in check_parts(built[1]).items() if not v["ok"]}
     assert not bad
+
+
+def test_servo_lead_reaches_the_fuselage(built):
+    """The 3-pin plug passes the wing and the shell; the flat lead then lies clear with everything fitted."""
+    import cadquery as cq
+    _, m, _ = built
+    t, z = m.x_tab, m.c["wing"]["z_spar"] - .75
+    y1 = m.parts["servo_aileron_R"].solid.val().BoundingBox().ymin
+
+    def hits(st0, st1, ya, yb, za, zb, sg, skip=("none",)):
+        s = cq.Solid.makeBox(st1 - st0, yb - ya, zb - za, cq.Vector(-st1, ya if sg > 0 else -yb, za))
+        return [n for n, p in m.parts.items() if not n.startswith(skip) and p.solid.val().intersect(s).Volume() > 0.01]
+
+    for sg in (1, -1):
+        assert not hits(t - 15.8, t - 7.8, 55, y1, z - 1.5, z + 1.5, sg)             # plug, servo pocket to root
+        assert not hits(t - 5, t + 3, 20, 62, z - 1.5, z + 1.5, sg, ("wing", "J12"))  # plug, through the tab opening
+        for run in ((t - 14, t - 10, 48.6, y1, 7.5, 9), (t - 14, t - 10, 48.5, 50, 7.5, 14.6),      # out, round the beam,
+                    (t - 14, t - 4, 48.5, 50, 13.2, 14.7), (t - 7.8, t - 3.8, 15, 50, 13.2, 14.7)):  # and in below it
+            assert not hits(*run, sg), run
+
+
+def test_wing_halves_slide_off_with_one_screw_removed(built):
+    _, m, _ = built
+    half = [n for n in m.parts if n.startswith(("wing_R", "wing_tip_R", "wing_joint_rod_R", "servo_aileron_R", "servo_cover_R",
+                                                "servo_arm_aileron_R", "aileron"))
+            and "_L" not in n]
+    for dy in (1, 5, 12, 30, 80, 250):
+        assert not _hits(m, half, (0, dy, 0), ("J12", "J24", "hinge", "wing_L")), dy
+
+
+def test_spar_bore_is_loose_with_tight_ends(built):
+    import cadquery as cq
+    cfg, m, _ = built
+    w = cfg["wing"]
+    def rub(y0, y1, d):
+        rod = cq.Solid.makeCylinder(d / 2, y1 - y0, cq.Vector(-m.x_spar, y0, w["z_spar"]), cq.Vector(0, 1, 0))
+        return sum(m.parts[f"wing_R_{s}"].solid.val().intersect(rod).Volume() for s in ("inner", "outer"))
+    assert rub(50, 500, 8.19) < 0.01
+    assert rub(70, 484, 8.39) < 0.01 < rub(486, 500, 8.39)
 
 
 def test_camera_tilts_from_forward_to_down_without_contact(built):

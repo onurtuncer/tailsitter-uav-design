@@ -312,6 +312,8 @@ def run_checks(m: DetailModel, tab) -> Dict[str, object]:
          bearing=(("longeron wall", P_al, 1),))
     add("Joint", "J12 wing retention", "Handling 40 N pull", "tab shear-out, foamed ASA",
         40.0 / (2 * 9 * 5), LW["s_layer"], "MPa", U)
+    add("Joint", "J12 wing retention", "Handling 40 N pull", "tab punching through the sloped root rib",
+        40.0 / (2 * (12 + 8.85 * math.sqrt(2)) * w["t_rib_root"]), LW["s_layer"], "MPa", U)
     R_sp = lift / 2
     bolt("J13 spar saddle", "Inverted -1.25 g", T=R_sp / 2 / 2)
     add("Joint", "J13 spar saddle", "LC1 2.5 g", "spar bearing on saddle, 10 mm",
