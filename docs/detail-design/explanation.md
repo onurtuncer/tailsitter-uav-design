@@ -15,15 +15,21 @@ The wing works the same way. A 1 m carbon tube runs through the fuselage
 under the longerons and carries bending. A thin pin further aft stops the
 wing rotating. One screw per side stops it sliding off.
 
-## Why the ribs lean
+## Why the ribs cross
 
 ![Right wing from below, lower skin removed](img/wing-inside.png)
 
 Each wing panel prints standing on its joint face. A flat rib would then be a
-ceiling with nothing under it. Ribs that lean 45° grow out of one skin and
-reach the other, so every layer rests on the one below. A straight slot
-through all of them takes the servo lead to the fuselage. The tip would still
-be a ceiling, so it is a separate cap.
+ceiling with nothing under it. These ribs run diagonally in two directions,
+so they climb at 45° and every layer rests on the one below. This is the
+geodetic layout. It also holds the thin skin on small diamonds with 35 mm
+sides, which wrinkle later than long strips do
+([ADR-0031](../../adr/0031-geodetic-wing-ribs.md) has the comparison).
+
+The spar alone is sized for the full load. If the skin wrinkles, the wing
+loses shape, not strength. One leaning rib at the root carries the retention
+tab. A straight slot through all ribs takes the servo lead to the fuselage.
+The tip would be a ceiling, so it is a separate cap.
 
 The spar bore is loose except for 15 mm at each end. The ends hold the wing
 in place, and the long middle cannot jam

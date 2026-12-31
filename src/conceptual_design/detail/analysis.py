@@ -4,6 +4,8 @@ from __future__ import annotations
 import itertools
 from typing import Dict, List, Tuple
 
+import numpy as np
+
 from .cad import DetailModel
 
 # parts whose overlap is intended (none are structural)
@@ -11,19 +13,42 @@ ALLOWED: set = set()
 TOL_MM3 = 0.5       # numerical boolean noise
 
 
+def mesh_volume(shape) -> Tuple[float, Tuple[float, float, float]]:
+    """Volume and centroid from a fine closed mesh.
+
+    The CAD kernel's own integration reads 2 to 4 % high on the wing panels,
+    whose thin curved skins are trimmed by many ribs.
+    """
+    v, t = shape.copy(mesh=False).tessellate(0.02, 0.1)
+    a, b, c = np.array([p.toTuple() for p in v])[np.array(t)].transpose(1, 0, 2)
+    six = np.einsum("ij,ij->i", a, np.cross(b, c))
+    return six.sum() / 6, tuple((six[:, None] * (a + b + c)).sum(0) / 4 / six.sum())
+
+
+def _volume(m: DetailModel, name: str):
+    """(volume, centroid) of a part, by mesh for the wing panels; kept, because meshing is slow."""
+    s = m.parts[name].solid.val()
+    if not name.startswith(("wing_R_", "wing_L_")):
+        return s.Volume(), s.Center().toTuple()
+    store = m.__dict__.setdefault("_mesh_volumes", {})
+    if store.get(name, (None,))[0] is not s:
+        store[name] = (s, mesh_volume(s))
+    return store[name][1]
+
+
 def part_mass(m: DetailModel, name: str) -> float:
     p = m.parts[name]
     if p.mass_g is not None:
         return p.mass_g
     rho = m.c["materials"][p.material]["rho"]
-    return p.solid.val().Volume() / 1000.0 * rho * p.fill
+    return _volume(m, name)[0] / 1000.0 * rho * p.fill
 
 
 def mass_table(m: DetailModel) -> Dict[str, Tuple[float, Tuple[float, float, float]]]:
     out = {}
     for n, p in m.parts.items():
-        c = p.solid.val().Center()
-        out[n] = (part_mass(m, n), (-c.x, c.y, c.z))
+        x, y, z = _volume(m, n)[1]
+        out[n] = (part_mass(m, n), (-x, y, z))
     H = m.c["cots"]["harness_mass"]
     out["harness"] = (H, (0.5 * (m.c["frame"]["x_lon"][0] + m.c["hull"]["L"]), 0.0, 0.0))
     return out

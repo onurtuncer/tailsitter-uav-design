@@ -192,6 +192,10 @@ def run_checks(m: DetailModel, tab) -> Dict[str, object]:
     F_pin = (T_w + ecc) / arm
     add("Member", "Wing skin, foamed ASA", "LC6 35 m/s", "Bredt shear flow, single cell",
         T_w / (2 * 0.0822 * w["chord"] ** 2 * w["t_skin"]), LW["s_layer"] / 2, "MPa", U)
+    b_d = w["rib_pitch"] / math.sqrt(2)             # side of a skin diamond, edges taken as hinged
+    add("Member", "Wing skin, foamed ASA", "LC6 35 m/s", f"shear wrinkling of a {b_d:.0f} mm diamond",
+        T_w / (2 * 0.0822 * w["chord"] ** 2 * w["t_skin"]),
+        9.34 * math.pi ** 2 * LW["E"] / (12 * (1 - 0.35 ** 2)) * (w["t_skin"] / b_d) ** 2, "MPa", U)
     y1 = w["y_spar_end"]
     I_sk = 2 * w["chord"] * w["t_skin"] * 7.5 ** 2
     add("Member", "Wing skin outboard of spar", "LC1 2.5 g", "skin bending, spanwise = interlayer",

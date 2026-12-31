@@ -1,6 +1,6 @@
 # 30. Wing panels with leaning ribs and a wire slot
 
-Status: Proposed (amends ADR-0020)
+Status: Proposed (amends ADR-0020; ribs replaced by ADR-0031)
 
 ## Context
 

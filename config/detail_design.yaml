@@ -78,12 +78,11 @@ wing:
   y_joint: 286.0      # panel print joint; both panels stand on it and fit a 250 mm tall printer
   y_spar_end: 500.0   # one uncut 1 m stock tube
   t_skin: 0.5         # single-wall foamed ASA
-  t_rib: 0.6          # sloped 45 deg so that they print without support
-  t_rib_root: 1.2     # first rib, carries the retention tab
+  t_rib: 0.5          # geodetic ribs, crossing at 90 deg, each 45 deg to the span
+  rib_pitch: 50.0     # spacing of each rib family along the span; diamonds have 35 mm sides
+  t_rib_root: 1.2     # leaning root rib, carries the retention tab
   t_face: 0.8         # flat glue faces at the joint, and the tip cap
-  y_rib_root: 66.0    # where the first rib crosses the spar height
-  n_ribs_inner: 5
-  n_ribs_outer: 5
+  y_rib_root: 66.0    # where the root rib crosses the spar height
   spar_fit: [0.20, 0.10]   # radial clearance: along the bore, and in the tight ends
   spar_land: 15.0     # length of each tight end
   wire_slot: [9.0, 4.5]    # aileron servo lead, passes a 3-pin plug

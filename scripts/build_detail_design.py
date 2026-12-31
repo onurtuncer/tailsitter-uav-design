@@ -86,7 +86,7 @@ def notes_for(fam, part, cfg):
         "longeron": ["8 x 8 x 1 EN AW-6060 tube. L and R are mirror images. Two 5.0 rivet-nut holes in the top face."],
         "vane_shaft": ["4 h6 ground pin. Two opposed flats 0.6 deep, 4 long, at the vane root. Round at the lever, where the set screw sets neutral."],
         "wing_inner": ["L panel is the mirror image. Bond to the outer panel on spar and joint rod with 30-min epoxy.",
-                       "Ribs lean 45 deg and carry a 9 x 4.5 slot for the servo lead. Do not ream the spar bore, only its tight end."],
+                       "Geodetic ribs 0.5 thick cross at 90 deg; a 9 x 4.5 slot takes the servo lead. Do not ream the spar bore, only its tight end."],
         "wing_outer": ["L panel is the mirror image. Two pin hinges on the camber line; glue stems with the pin axis 0.6 behind the rear wall."],
         "wing_tip": ["L is the mirror image. Glue last, after the servo lead is in."],
         "vane": ["1.5 CFRP sheet, 0/90. Elliptical nose over 3, tail tapered to 0.5 over the last 10."],
