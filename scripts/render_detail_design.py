@@ -176,7 +176,8 @@ def wing_exploded(m, fn):
         ("5  Tip cap, glued\n    after the wire is in", (30, 110), at("wing_tip_R")),
         ("6  Servo with arm\n    and coupler", (330, 110), at("servo_aileron_R", 0, 0, 5)),
         ("7  Drive shaft,\n    one 30 deg bend", (600, 1060), at("aileron_shaft_R", 0, 0, 0)),
-        ("7  Aileron", (330, 1170), at("aileron_R")),
+        ("4  Brass slot liner", (470, 1170), at("aileron_liner_R")),
+        ("7  Aileron", (250, 1170), at("aileron_R")),
         ("7  Hinge pin and\n    end screw", (30, 960), at("hinge_pin_R")),
         ("8  Cover, 4 x M2x6", (640, 110), at("servo_cover_R", 0, -8, 0)),
         ("9  Spar, one 1 m carbon\n    tube for both halves", (1130, 230), (P["spar"][0], 470, P["spar"][2])),
@@ -206,9 +207,9 @@ def aileron_drive(m, fn):
         ("Coupler: holds the servo arm\nwith two M2 screws", (1450, 500), P["aileron_coupler_R"] + (0, -5, 3)),
         ("Set screw on a flat\nof the shaft", (40, 560), P["J36_R_setscrew"] + (0, 0, 3)),
         ("2 mm steel shaft,\ninside the wing", (1450, 800), P["aileron_shaft_R"] + (6, -2, 0)),
-        ("Hinge beam, glued between\nthe skins: three lugs", (1400, 1130), P["aileron_hinge_R"] + (2, -22, 3)),
+        ("Hinge beam, glued between\nthe skins: three lugs and\na hood over the shaft", (1400, 1130), P["aileron_hinge_R"] + (2, -22, 3)),
         ("One 2 mm steel pin runs\nthrough all lugs", (1400, 1000), (-k["xh"], 485.6, k["zh"] + 1)),
-        ("Bent end of the shaft, in a\nclosed slot (cut open here)", (1130, 1290), (-k["xh"] - 4, k["y"] + 2.5, k["zh"] + 2.5)),
+        ("Bent end of the shaft is\nhidden inside the aileron", (1130, 1290), (-k["xh"] - 4, k["y"] + 2.5, k["zh"] + 2.5)),
         ("Aileron, one solid print", (330, 1370), P["aileron_R"] + (-4, 5, 0)),
     ], **view, title="Aileron drive from below, lower skin cut away. Nothing leaves the wing.", band=100)
 
