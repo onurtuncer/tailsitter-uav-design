@@ -378,12 +378,14 @@ def run_checks(m: DetailModel, tab) -> Dict[str, object]:
         math.hypot(F_b * 0.6 * g["L_bent"] * 32 / d3, math.sqrt(3) * T_s * 16 / d3), mat["STEEL"]["s_y"], "MPa", U)
     add("Control", "Aileron drive shaft d2", case, "twist between coupler and hinge, limit 1 deg",
         math.degrees(T_s * k["L"] / (77000 * d3 * g["d"] / 32)), 1.0, "deg", 1.0)
-    add("Control", "Aileron slot, PETG", case, "bearing of the shaft over half its bent length",
-        F_b / (g["d"] * g["L_bent"] / 2), PE["bearing"], "MPa", J)
+    add("Control", "Aileron slot liner, brass", case, "bearing of the shaft over half its bent length",
+        F_b / (g["d"] * g["L_bent"] / 2), mat["BRASS"]["bearing"], "MPa", J)
+    add("Control", "Aileron slot, PETG", case, "0.6 mm wall over the liner, 6 mm wide plate pushed at its middle",
+        F_b * 6.0 / 8 * 6 / (4.5 * 0.6 ** 2), PE["s_layer"], "MPa", J)
     add("Control", "Aileron hinge pin d2", case, "double shear, all load on one of three lugs",
         (F_a + F_b) / (2 * d3 / g["d"] / 4), 0.58 * mat["STEEL"]["s_y"], "MPa", U)
-    add("Control", "Aileron hinge lug, PETG", case, "net section 2 x 1.15 x 4 mm, all load on one lug",
-        (F_a + F_b) / (2 * 1.15 * 4), PE["s_layer"], "MPa", J)
+    add("Control", "Aileron hinge lug, PETG", case, "net section 2 x 1.4 x 4 mm, all load on one lug",
+        (F_a + F_b) / (2 * 1.4 * 4), PE["s_layer"], "MPa", J)
     add("Joint", "Hinge beam in the wing", case, "glue shear on two 60 x 5 mm faces, foamed ASA governs",
         (F_a + F_b) / (2 * 60 * 5), LW["s_layer"] / 2, "MPa", U)
     bolt("J35 aileron coupler", case, V=T_s / (2 * 5.7), bearing=(("servo arm, nylon", 30.0, 1.8),))

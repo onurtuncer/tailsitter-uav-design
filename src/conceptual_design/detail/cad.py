@@ -85,6 +85,15 @@ class Outline(list):
     n_upper = 0
 
 
+def slab_y(pts, y0, y1) -> cq.Workplane:
+    """Polygon of (station, z) points, extruded from y0 to y1."""
+    return cq.Workplane("XZ", origin=(0, y1, 0)).polyline([(-x, z) for x, z in pts]).close().extrude(y1 - y0)
+
+
+NOSE = 2.45     # nose radius of the aileron and its lugs
+LIP = 4.0       # the wing skin stops this far ahead of the hinge; the beam is flush from there
+
+
 def radial(az: float) -> Vec:
     """Unit radial vector at azimuth az (0 = +z, 90 = -y ... rotation about +x)."""
     a = math.radians(az)
@@ -756,8 +765,8 @@ class DetailModel:
                     # wall beside the aileron; the hinge beam closes the rest
                     add.append(room(ya - 8, ya - .4).intersect(slab(
                         [(ya - .4, D.zh - 9), (ya - .4, D.zh + 9), (ya - 10.6, D.zh + 9), (ya - 1.6, D.zh), (ya - 10.6, D.zh - 9)],
-                        xh - 4, xh + 25)))
-                    cut.append(box(xh - .6, self.x_le + ch + 1, ya - .4, yt + 1, -40, 60))
+                        xh - 10, xh + 25)))
+                    cut.append(box(xh - LIP, self.x_le + ch + 1, ya - .4, yt + 1, -40, 60))
                     x0, x1, yb0, yb1 = D.block
                     yw = D.y - 19.0                     # grows in from both skins
                     add.append(room(yb0 - 12, yb1).intersect(slab(
@@ -771,15 +780,14 @@ class DetailModel:
                              x0, wire[1] + .1))         # support arches over the lead groove
                     # glued tip cap with a locating rim
                     cap = self._prism(outer, y1, yt).union(
-                        self._prism(self._section(w["t_skin"] + .15, .03, .85), y1 - 2, y1).cut(
-                            self._prism(self._section(w["t_skin"] + 1.0, .035, .845), y1 - 2, y1)))
-                    cap = cap.cut(box(xh - .6, self.x_le + ch + 1, ya - .4, yt + 1, -40, 60)).cut(
-                        cyl((xh, y1 - 3, D.zh), (0, 1, 0), 8, 5.2))
+                        self._prism(self._section(w["t_skin"] + .15, .03, .82), y1 - 2, y1).cut(
+                            self._prism(self._section(w["t_skin"] + 1.0, .035, .815), y1 - 2, y1)))
+                    cap = cap.cut(box(xh - LIP, self.x_le + ch + 1, ya - .4, yt + 1, -40, 60))
                     self.add(f"wing_tip_{nm}", cap, "LW-ASA", "print")
                 # geodetic ribs, short of the tip cap rim
                 half = w["t_face"] / 2
                 span = room(lo_, hi_ + half) if seg == "inner" else room(lo_ - half, y1 - 2.3)
-                beam = box(xh - 6.4, xh + 40, ya - .2, yt, -40, 60)          # room for the hinge beam
+                beam = box(xh - 9.4, xh + 40, ya - .2, yt, -40, 60)          # room for the hinge beam
                 add += [k.intersect(span).cut(beam) for k in self._geodetic_ribs(y0, y1)]
                 q = p.val().fuse(*(x for k in add for x in k.vals())).cut(*(x for k in cut for x in k.vals()))
                 if seg == "inner":
@@ -861,7 +869,6 @@ class DetailModel:
         side = lambda p: (p[0], sg * p[1], p[2])  # noqa: E731
         outer = self._section()
         u1, y = D.u1, D.y
-        rn = 2.2                                        # nose radius of aileron and lugs
 
         # servo with its own arm: hub on the output shaft, centre screw, two-sided plate
         self.add(f"servo_aileron_{nm}", put(D.box(D.u0, u1, *D.servo_y, -t, t)), "COTS", "cots", mass=sv["mass"], note=sv["pn"])
@@ -906,37 +913,42 @@ class DetailModel:
             D.box(u1 + 5, u1 + 6 + fl, y - 2, y + 2, d / 2 - fd, 3))
         self.add(f"aileron_shaft_{nm}", put(shaft), "STEEL", "cut", note="2 mm spring steel, one 30 deg bend of inside radius 2, flat for the set screw")
 
-        # hinge beam: glued between the skins, carries the shaft bearing and three lugs
-        ye = yt - w["t_face"] - 2.5
+        # hinge beam: tongue glued between the skins, flush lips round the nose of the aileron, three lugs
+        ye = yt - w["t_face"] - .1
+        flush = self._prism(outer, ya - .3, yt).intersect(box(xh - LIP + .15, xh - 1.2, ya - 1, yt, -40, 60))
         beam = self._prism(self._section(w["t_skin"] + .1, .8, .93), ya + .2, ye).intersect(
-            box(xh - 6, xh - .6, ya, yt, -40, 60)).cut(cyl((xh, ya - 1, zh), (0, 1, 0), 80, 2 * rn + .8))
+            box(xh - 9, xh - 2, ya, yt, -40, 60)).union(flush).cut(cyl((xh, ya - 1, zh), (0, 1, 0), 80, 2 * NOSE + .8))
         gap = self._prism(self._section(-3), ya - .5, yt + 1)
-
-        def ramp(ys):                                   # each nose piece grows out at 45 deg, so it prints standing
-            return cq.Workplane("XY", origin=(0, 0, zh - 9)).polyline(
-                [(-(xh + 1.6), ys), (-(xh - 3), ys), (-(xh - 3), ys + 4.6)]).close().extrude(18)
-        gap = gap.cut(ramp(y + 7.3))
-        for q in w["hinge_lugs"]:
-            q += ya
-            lug = cyl((xh, q, zh), (0, 1, 0), 4, 2 * rn).union(box(xh - 4, xh, q, q + 4, zh - rn, zh + rn))
-            beam = beam.union(lug)
-            gap = gap.cut(cyl((xh, q - .25, zh), (0, 1, 0), 4.5, 2 * rn + .8).union(
-                box(xh - 9, xh, q - .25, q + 4.25, zh - 9, zh + 9))).cut(ramp(q + 4.2))
-        beam = beam.cut(cyl((xh, ya - 1, zh), (0, 1, 0), 80, d + .1)).cut(D.rod(-12, 0, d + .1))
+        # three lugs on the pin, and a hood of the same shape round the bend of the shaft
+        for q, wide in ((y - 2.2, 7.2), *((ya + q, 4.0) for q in w["hinge_lugs"])):
+            beam = beam.union(cyl((xh, q, zh), (0, 1, 0), wide, 2 * NOSE).union(
+                box(xh - 4, xh, q, q + wide, zh - NOSE, zh + NOSE)))
+            # bevelled corner of the nose above each lug: prints standing, and stays hidden under the lip
+            e = q + wide
+            ramp = cq.Workplane("XY", origin=(0, 0, zh - 9)).polyline(
+                [(-(xh - 1.2), e + .2), (-(xh - 3), e + .2), (-(xh - 3), e + 2.0)]).close().extrude(18)
+            gap = gap.cut(cyl((xh, q - .25, zh), (0, 1, 0), wide + .5, 2 * NOSE + .8).union(
+                box(xh - 9, xh, q - .25, e + .25, zh - 9, zh + 9))).cut(ramp)
+        beam = beam.cut(cyl((xh, y + 6, zh), (0, 1, 0), 80, d + .1)).cut(D.rod(-12, 0, d + .1))
+        # inside of the hood: the bent end swings 20 deg up and down
+        beam = beam.cut(D.tilt(slab_y([(xh - 1, zh - 1.15), (xh, zh - 1.25), (xh + 4, zh - 1.25 - 4 * .38),
+                                       (xh + 4, zh + 1.25 + 4 * .38), (xh, zh + 1.25), (xh - 1, zh + 1.15)], y - 1.25, y + 3.6)))
         self.add(f"aileron_hinge_{nm}", put(beam), "PETG", "print", 1.0)
 
-        # aileron: round nose on the hinge axis, bevelled 25 deg above and below, free to +/-20 deg
-        t25, x9 = math.tan(math.radians(25)), self.x_le + w["chord"] + 1
+        # aileron: full-length round nose on the hinge axis; the skin starts 8 deg behind it, free to +/-20 deg
+        t8, x9 = math.tan(math.radians(8)), self.x_le + w["chord"] + 1
         wedge = (cq.Workplane("XZ", origin=(0, yt, 0)).polyline(
-            [(-(xh + .4), zh), (-(xh + .4 + 20 * t25), zh - 20), (-x9, zh - 20), (-x9, zh + 20), (-(xh + .4 + 20 * t25), zh + 20)])
+            [(-xh, zh), (-(xh + 20 * t8), zh - 20), (-x9, zh - 20), (-x9, zh + 20), (-(xh + 20 * t8), zh + 20)])
             .close().extrude(yt - ya))
         ail = self._prism(outer, ya, yt).intersect(wedge).union(
-            cyl((xh, y + 7.4, zh), (0, 1, 0), yt - y - 7.4, 2 * rn)).union(
-            box(xh, xh + 3, y + 7.4, yt, zh - rn * .8, zh + rn * .8)).intersect(gap)
+            cyl((xh, ya, zh), (0, 1, 0), yt - ya, 2 * NOSE)).intersect(gap)
         lat = g["L_bent"] * math.sin(b)
-        h = (d + g["play"]) / 2                         # slot follows the slope of the shaft, as the camber line does
-        ail = ail.cut(D.box(-3, g["L_bent"] * math.cos(b) + 1.6, y - 1.3, y + lat + 1.6, -h, h))
-        ail = ail.cut(D.box(-3, 2.2, y - 1.3, y + 3, -1.6, 1.6))                          # room for the bend radius
+        h, tl_ = (d + g["play"]) / 2, g["liner"]        # slot follows the slope of the shaft, as the camber line does
+        ue = g["L_bent"] * math.cos(b) + .7             # inner end of the liner
+        ys = (y - 1.3, y + lat + 1.4)
+        ail = ail.cut(D.box(-3, ue + tl_, *ys, -h - tl_, h + tl_))
+        liner = D.box(2.6, ue + tl_, *ys, -h - tl_, h + tl_).cut(D.box(1, ue, y - 5, y + 20, -h, h))
+        self.add(f"aileron_liner_{nm}", put(liner), "BRASS", "cut", note="0.2 mm brass strip folded to a U, glued into the aileron")
         ail = ail.cut(cyl((xh, y + 7.7, zh), (0, 1, 0), 80, d + .1)).cut(cyl((xh, yt - 3.3, zh), (0, 1, 0), 4, 2.5))
         self.add(f"aileron_{nm}", put(ail), "PETG", "print", 1.0)
         self.add(f"hinge_pin_{nm}", put(cyl((xh, y + 7.9, zh), (0, 1, 0), yt - 3.4 - y - 7.9, d)), "STEEL", "cut",

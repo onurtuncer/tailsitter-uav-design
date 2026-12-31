@@ -16,6 +16,8 @@ is tagged.
   checks, torque table, BOM and A3 part drawings. Build it with
   `scripts/build_detail_design.py`; docs are in `docs/detail-design/`.
 
+- Closed aileron hinge: a round full-length nose turns in a seat with flush
+  lips, and the slot for the drive shaft is lined with brass (ADR-0033).
 - Aileron drive inside the wing: a bent steel shaft instead of an outside
   push-rod, one continuous hinge pin, and a screwed servo coupler (ADR-0032).
 - Geodetic wing ribs: two crossing families at 45°. The skin wrinkles later and

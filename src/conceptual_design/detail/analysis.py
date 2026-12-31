@@ -161,9 +161,10 @@ def motion_clashes(m: DetailModel, angles=(-20.0, -10.0, 10.0, 20.0)) -> List[Tu
         for s in ("L", "R"):
             mv = aileron_group(m, s, th)
             test(mv, th)
-            v = mv[f"aileron_{s}"].intersect(mv[f"aileron_shaft_{s}"]).Volume()      # both move: shaft must stay in its slot
-            if v > TOL_MM3:
-                out.append((f"aileron_{s}", f"aileron_shaft_{s}", th, v))
+            for n in (f"aileron_{s}", f"aileron_liner_{s}"):     # both move: shaft must stay in its slot
+                v = mv[n].intersect(mv[f"aileron_shaft_{s}"]).Volume()
+                if v > TOL_MM3:
+                    out.append((n, f"aileron_shaft_{s}", th, v))
     return out
 
 
@@ -179,7 +180,7 @@ def aileron_group(m: DetailModel, s: str, th: float) -> dict:
         o = _v(p0)
         return m.parts[n].solid.val().rotate(o, o + _v(d), a)
 
-    mv = {n: turn(n, (g["xh"], 0, g["zh"]), (0, 1, 0), th) for n in (f"aileron_{s}", f"J37_{s}_setscrew")}
+    mv = {n: turn(n, (g["xh"], 0, g["zh"]), (0, 1, 0), th) for n in (f"aileron_{s}", f"aileron_liner_{s}", f"J37_{s}_setscrew")}
     # tan(aileron angle) = tan(bend) * sin(shaft angle)
     ts = -sg * math.degrees(math.asin(math.tan(math.radians(th)) / math.tan(g["bend"])))
     for n in m.parts:

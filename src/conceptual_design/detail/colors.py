@@ -11,6 +11,7 @@ PALETTE = [  # first matching prefix wins
     (("vane_root", "payload_plate"), (0.98, 0.62, 0.22)),               # printed parts that were aluminium: orange
     (("vane_keeper",), (0.93, 0.94, 0.95)),                              # nylon keepers: white
     (("aileron_coupler",), (0.98, 0.62, 0.22)),                         # servo-to-shaft coupler: orange
+    (("aileron_liner",), (0.90, 0.72, 0.15)),                           # brass slot liner
     (("aileron_hinge",), (0.70, 0.60, 0.86)),                           # hinge beam: lilac
     (("aileron_shaft", "servo_arm", "vane_push", "bearing", "hinge"), (0.66, 0.69, 0.73)),  # linkage: grey metal
     (("lid",), (0.97, 0.73, 0.26)),                                     # access lid: amber

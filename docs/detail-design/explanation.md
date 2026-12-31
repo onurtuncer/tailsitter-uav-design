@@ -78,7 +78,7 @@ catch the lever if the servo runs away.
 ![Aileron drive in place, seen from below](img/aileron-drive.png)
 
 The servo lies in the thick part of the wing and turns a steel shaft that runs
-back to the hinge. The last 9 mm of the shaft are bent by 30° and sit in a flat
+back to the hinge. The last 7 mm of the shaft are bent by 30° and sit in a flat
 slot in the aileron. The bend is exactly on the hinge axis. When the shaft
 turns, the bent end swings up or down and takes the aileron with it. Nothing
 sticks out of the wing.
@@ -86,11 +86,16 @@ sticks out of the wing.
 ![Three positions of the aileron](img/aileron-motion.png)
 
 The shaft turns 39° for 20° of aileron. That halves the effect of play in the
-servo gears. The remaining play is in the slot, about half a degree each way.
+servo gears. The slot is lined with brass, so the steel does not wear the plastic. The
+liner is flat, not a tube, because the bent end also swings about 6° sideways
+in the slot. It must never be glued in.
+
+![Closed hinge, and cuts at three angles](img/aileron-hinge.png)
 
 One steel pin runs through three lugs on the wing and the nose of the aileron.
-The aileron nose is round and centred on the pin, so the gap stays the same as
-it moves. The build script drives every surface through its travel and fails
+The aileron nose is round, runs the full length and is centred on the pin. It
+turns in a hollow seat in the hinge beam, whose lips are flush with the wing.
+The gap stays 0.4 mm at every angle, and the shaft cannot be seen. The build script drives every surface through its travel and fails
 on any contact ([ADR-0032](../../adr/0032-hidden-aileron-drive.md)).
 
 ## What sizes what

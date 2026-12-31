@@ -1,6 +1,6 @@
 # 32. Aileron drive inside the wing
 
-Status: Proposed (amends ADR-0024, ADR-0030)
+Status: Proposed (amends ADR-0024, ADR-0030; hinge gap, bend length and slot changed by ADR-0033)
 
 ## Context
 

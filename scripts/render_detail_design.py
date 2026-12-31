@@ -145,7 +145,7 @@ def wing_exploded(m, fn):
           "servo_aileron_R": (0, joint, up), "servo_arm_aileron_R": (0, joint, up), "servo_arm_screw_R": (0, joint, up),
           "aileron_coupler_R": (0, joint, up), "J36_R_insert": (0, joint, up), "J36_R_setscrew": (0, joint, up + 14),
           "servo_cover_R": (0, joint, up + 45), "aileron_shaft_R": (-128, joint, 0), "aileron_hinge_R": (-28, joint, 0),
-          "aileron_R": (-185, joint, 0), "hinge_pin_R": (-150, joint + 75, 0), "J37_R_setscrew": (-150, joint + 90, 0)}
+          "aileron_liner_R": (-160, joint, 0), "aileron_R": (-185, joint, 0), "hinge_pin_R": (-150, joint + 75, 0), "J37_R_setscrew": (-150, joint + 90, 0)}
     for n in m.parts:
         c = m.parts[n].solid.val().Center()
         if c.y > 0 and n.startswith("J35_"):
@@ -208,9 +208,32 @@ def aileron_drive(m, fn):
         ("2 mm steel shaft,\ninside the wing", (1450, 800), P["aileron_shaft_R"] + (6, -2, 0)),
         ("Hinge beam, glued between\nthe skins: three lugs", (1400, 1130), P["aileron_hinge_R"] + (2, -22, 3)),
         ("One 2 mm steel pin runs\nthrough all lugs", (1400, 1000), (-k["xh"], 485.6, k["zh"] + 1)),
-        ("Bent end of the shaft,\nin a slot in the aileron", (1130, 1290), (-k["xh"] - 4, k["y"] + 2.5, k["zh"] + 2.5)),
+        ("Bent end of the shaft, in a\nclosed slot (cut open here)", (1130, 1290), (-k["xh"] - 4, k["y"] + 2.5, k["zh"] + 2.5)),
         ("Aileron, one solid print", (330, 1370), P["aileron_R"] + (-4, 5, 0)),
     ], **view, title="Aileron drive from below, lower skin cut away. Nothing leaves the wing.", band=100)
+
+
+def aileron_hinge(m, fn):
+    """The closed hinge seen from above, and cut through the slot at three angles."""
+    k, ims = m.ail_kin, []
+    see = [n for n in m.parts if n.startswith(("wing_R_outer", "wing_tip_R", "aileron_")) and "_L" not in n]
+    shot([actor(m.parts[n].solid.val(), color_of(n, m.parts[n].kind)) for n in see], fn,
+         (-k["xh"] - 2, 494, k["zh"]), (-.55, -.5, -.67), (0, 0, -1), 26, (2400, 760))
+    ims.append(Image.open(fn).convert("RGB"))
+    half = box(k["xh"] - 30, k["xh"] + 40, k["y"] + .2, k["y"] + 30, -40, 60).val()
+    for th in (-20, 0, 20):
+        mv = aileron_group(m, "R", th)
+        acts = [actor((mv.get(n) or m.parts[n].solid.val()).intersect(half), color_of(n, m.parts[n].kind)) for n in see]
+        shot(acts, fn, (-k["xh"] - 4, k["y"], k["zh"] + 1), (0, -1, 0), (0, 0, -1), 9, (800, 520))
+        ims.append(Image.open(fn).convert("RGB"))
+    out = Image.new("RGB", (2400, 1480), "white")
+    pen = ImageDraw.Draw(out)
+    out.paste(ims[0], (0, 90))
+    pen.text((30, 20), "Aileron hinge from above: gap closed, shaft covered", font=ImageFont.load_default(38), fill="black")
+    for i, t in enumerate(("Aileron 20 deg up", "Neutral", "Aileron 20 deg down")):
+        out.paste(ims[i + 1], (800 * i, 950))
+        pen.text((800 * i + 40, 890), t + (" (cut through the shaft)" if not i else ""), font=ImageFont.load_default(30), fill="black")
+    out.save(fn)
 
 
 def aileron_motion(m, fn):
@@ -222,14 +245,14 @@ def aileron_motion(m, fn):
         clip = box(k["xh"] - 90, k["xh"] + 40, 440, k["y"] + 2.6, -40, 60)
         for n in _drive(m):
             s = mv.get(n) or m.parts[n].solid.val()
-            if n in ("aileron_R", "aileron_hinge_R"):
+            if n in ("aileron_R", "aileron_liner_R", "aileron_hinge_R"):
                 s = s.intersect(clip.val())
             acts.append(actor(s, color_of(n, m.parts[n].kind)))
         shot(acts, fn, (-(k["xh"] - 30), 470, 12), (-.55, .75, -.38), (0, 0, -1), 34, (800, 640))
         ims.append(Image.open(fn).convert("RGB"))
     out = Image.new("RGB", (2400, 800), "white")
     pen = ImageDraw.Draw(out)
-    pen.text((30, 20), "Aileron cut at the slot. The shaft only turns; its bent end tips the aileron.", font=ImageFont.load_default(38), fill="black")
+    pen.text((30, 20), "Aileron cut open to show the slot, which is closed on the real part. The bent end tips the aileron.", font=ImageFont.load_default(38), fill="black")
     for i, (im, t) in enumerate(zip(ims, ("Shaft turned 39 deg: aileron 20 deg up", "Neutral", "Shaft turned 39 deg back: aileron 20 deg down"))):
         out.paste(im, (800 * i, 150))
         pen.text((800 * i + 40, 100), t, font=ImageFont.load_default(28), fill="black")
@@ -302,6 +325,7 @@ def main():
     module(m, A, out)
     aileron_drive(m, out / "aileron-drive.png")
     aileron_motion(m, out / "aileron-motion.png")
+    aileron_hinge(m, out / "aileron-hinge.png")
 
 
 if __name__ == "__main__":

@@ -228,15 +228,16 @@ def test_bent_shaft_tips_the_aileron_as_the_formula_says(built):
     for s in ("R", "L"):
         for th in (-20, -10, 0, 10, 20):
             mv = aileron_group(m, s, th)
-            assert mv[f"aileron_{s}"].intersect(mv[f"aileron_shaft_{s}"]).Volume() < 0.5, (s, th)
+            assert mv[f"aileron_{s}"].intersect(mv[f"aileron_shaft_{s}"]).Volume() < 0.02, (s, th)
+            assert mv[f"aileron_liner_{s}"].intersect(mv[f"aileron_shaft_{s}"]).Volume() < 0.02, (s, th)
     # neutral: the whole bent end lies in the slot, with less than 0.15 mm around it
     ail = m.parts["aileron_R"].solid.val()
-    for r in (4, 6, 8):
+    for r in (3.6, 5, 6.5):
         c = cq.Vector(-(k["xh"] + r * math.cos(k["bend"]) * math.cos(tilt)), k["y"] + r * math.sin(k["bend"]),
                       k["zh"] + r * math.cos(k["bend"]) * math.sin(tilt))
         assert not ail.isInside(c)
         for s in (1, -1):
-            assert ail.isInside(c + cq.Vector(0, 0, s * 1.2)), (r, s)
+            assert ail.isInside(c + cq.Vector(0, 0, s * 1.6)), (r, s)
 
 
 def test_nothing_of_the_aileron_drive_leaves_the_wing(built):
@@ -256,14 +257,39 @@ def test_aileron_drive_goes_together_in_order(built):
     t = math.radians(m.c["wing"]["drive"]["tilt"])
     servo = ["servo_aileron_R", "servo_arm_aileron_R", "servo_arm_screw_R", "aileron_coupler_R", "J36_R_insert", "J36_R_setscrew",
              *(n for n in m.parts if n.startswith("J35_") and m.parts[n].solid.val().Center().y > 0)]
-    late = ("aileron_R", "hinge_pin_R", "J37_R", "wing_L", "wing_tip_L")
+    late = ("aileron_R", "aileron_liner_R", "hinge_pin_R", "J37_R", "wing_L", "wing_tip_L")
     for k in (1, 3, 8, 20):
         assert not _hits(m, servo, (k * math.sin(t), 0, k * math.cos(t)), ("aileron_shaft_R", "servo_cover_R", "J24", *late)), k
     for k in (1, 5, 20, 45, 80):
         assert not _hits(m, ["aileron_shaft_R"], (-k * math.cos(t), 0, k * math.sin(t)), ("J36_R", *late)), k
         assert not _hits(m, ["hinge_pin_R"], (0, k, 0), ("J37_R",)), k
     for k in (.5, 2, 5, 10, 20):
-        assert not _hits(m, ["aileron_R"], (-k * math.cos(t), 0, k * math.sin(t)), ("hinge_pin_R", "J37_R")), k
+        assert not _hits(m, ["aileron_R", "aileron_liner_R"], (-k * math.cos(t), 0, k * math.sin(t)), ("hinge_pin_R", "J37_R")), k
+
+
+def test_hinge_gap_is_closed_at_every_angle(built):
+    """Straight lines from above and below: a solid part before the hinge axis, and never the shaft first."""
+    import cadquery as cq
+    from conceptual_design.detail.analysis import aileron_group
+    _, m, _ = built
+    k, w = m.ail_kin, m.c["wing"]
+    y0 = w["span"] / 2 - w["aileron_span"]
+    lug_ends = [q for a, b in ((1.6, 8.8), *((q, q + 4) for q in w["hinge_lugs"])) for q in (a - .125, b + .125)]
+    solid = m.parts["aileron_hinge_R"].solid.val(), m.parts["wing_R_outer"].solid.val()
+    for th in (-20, 0, 20):
+        mv = aileron_group(m, "R", th)
+        for i in range(1, 63):
+            if any(abs(i + .37 - q) < .2 for q in lug_ends):
+                continue                                            # the 0.25 mm slits beside the lugs
+            for fwd in (-1.5, -.5, .3, .8, 1.3, 2.5):
+                for up in (1, -1):                                  # from outside to 1.2 mm from the axis
+                    p = cq.Vector(-k["xh"] + fwd, y0 + i + .37, k["zh"] - up * 9)
+                    ray = cq.Edge.makeLine(p, p + cq.Vector(0, 0, up * 7.8))
+                    assert any(ray.distance(q) < 1e-6 for q in (*solid, mv["aileron_R"])), (th, i, fwd, up)
+                    if ray.distance(mv["aileron_shaft_R"]) < 1e-6:      # then plastic must lie in front of it
+                        first = [min(abs(z - p.z) for z in (bb.zmin, bb.zmax)) for q in (mv["aileron_shaft_R"], *solid, mv["aileron_R"])
+                                 if ray.distance(q) < 1e-6 for bb in [ray.intersect(q).BoundingBox()]]
+                        assert first[0] > min(first[1:]) + 0.3, (th, i, fwd, up)
 
 
 def test_moving_drive_parts_keep_a_printable_gap(built):

@@ -148,10 +148,14 @@ support is in the open servo pocket. Remove it from below.
 3. Tape the aileron extension lead to a 1.5 mm rod and push it from the servo
    pocket through the slot until it leaves the wing root. Leave
    150 mm at the root and tape the servo plug to it in the pocket.
-4. Push the hinge pin through the aileron and the hinge beam on the bench. The
-   aileron must drop freely both ways. Slide the drive shaft through the
-   beam, then glue the beam between the skins. The shaft and the pin keep it
-   in line, so leave both in until the glue is hard. Then take all three out.
+4. Line the aileron slot. Fold the 0.2 mm brass strip to a U, grease the bent
+   end of the drive shaft and use it as a spacer. Push the liner in from the
+   nose with a little thin epoxy, and keep glue off the shaft. Then push the
+   hinge pin through the aileron and the hinge beam on the bench. The aileron
+   must drop freely both ways; sand the nose if it rubs in its seat. Slide the
+   drive shaft through the beam, then glue the beam between the skins, flush
+   above and below. Leave the shaft and the pin in until the glue is hard,
+   then take all three out.
 5. Glue the tip cap on, rim inside. Do not glue near the hinge pin.
 6. Prepare the servo on the bench. Centre it with the receiver or a tester,
    then fit its arm square to the case and tighten the arm screw. Set the arm
@@ -162,8 +166,8 @@ support is in the open servo pocket. Remove it from below.
    the wing tip and level. Snug the set screw (J36) on the flat. Slide the
    aileron over the bend, push the hinge pin in from the tip and close the
    hole with the M2.5x3 set screw. Hold the aileron level and tighten J36 to
-   0.05 N·m. Drive it to ±20° and feel for rubbing. If the aileron rattles on
-   the bend, bend a new shaft; if it binds, file the slot.
+   0.05 N·m. Drive it to ±20° and feel for rubbing. Grease the bend, never
+   glue it: it slides about 1 mm in the slot.
 8. Fit the servo cover with four M2x6 (J24, finger-tight with threadlocker).
 9. Pass the spar and pin through the fuselage. Put each aileron plug in
    through the tab opening first. Lay its flat lead round the end of the

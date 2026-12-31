@@ -91,7 +91,8 @@ wing:
   drive:                   # rotary drive: a bent shaft turns inside the wing and tips the aileron (ADR-0032)
     d: 2.0                 # shaft and hinge pin, spring steel
     bend: 30.0             # deg; the bend sits on the hinge axis
-    L_bent: 9.0
+    L_bent: 7.0
+    liner: 0.2             # brass strip folded into the aileron slot
     r_bend: 3.0            # bend radius of the shaft centre line (inside radius 2)
     flat: [0.2, 6.0]       # depth and length of the flat under the set screw
     tilt: 3.8              # deg; shaft slopes from the thick part of the wing to the hinge
@@ -166,6 +167,7 @@ materials:   # rho g/cm3, allowables MPa already knocked down for print quality
   AL6061: {rho: 2.70, E: 69000.0, s_y: 240.0, bearing: 380.0}
   CFRP:   {rho: 1.60, E: 100000.0, s_comp: 600.0, bearing: 200.0}               # pultruded/rolled tube [E]
   STEEL:  {rho: 7.85, E: 200000.0, s_y: 450.0, bearing: 600.0}
+  BRASS:  {rho: 8.50, E: 100000.0, s_y: 250.0, bearing: 300.0}
   COTS:   {rho: 1.0}
 
 print_fill:  # printed-solid volume fraction (perimeters + 25 % gyroid) for block-like parts
