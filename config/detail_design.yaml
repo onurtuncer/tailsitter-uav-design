@@ -88,6 +88,15 @@ wing:
   wire_slot: [9.0, 4.5]    # aileron servo lead, passes a 3-pin plug
   aileron_span: 63.8
   aileron_chord: 21.3
+  drive:                   # rotary drive: a bent shaft turns inside the wing and tips the aileron (ADR-0032)
+    d: 2.0                 # shaft and hinge pin, spring steel
+    bend: 30.0             # deg; the bend sits on the hinge axis
+    L_bent: 9.0
+    tilt: 3.8              # deg; shaft slopes from the thick part of the wing to the hinge
+    y_in: 3.8              # shaft line, from the inboard end of the aileron
+    u_servo: -69.9         # case face ahead of the hinge, along the shaft
+    play: 0.1              # slot height over the shaft diameter
+  hinge_lugs: [19.3, 37.3, 55.3]   # start of each 4 mm lug, from the inboard end of the aileron
   static_margin: 0.05
   x_ac_frac: 0.25
 

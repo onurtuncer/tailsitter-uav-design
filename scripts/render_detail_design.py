@@ -11,6 +11,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+from conceptual_design.detail.analysis import aileron_group  # noqa: E402
 from conceptual_design.detail.cad import DetailModel, box  # noqa: E402
 from conceptual_design.detail.colors import color_of  # noqa: E402
 
@@ -137,15 +138,21 @@ def label(fn, notes, focus, direction, up, scale, title="", band=0):
 def wing_exploded(m, fn):
     """Right wing pulled apart along the span, seen upside down because the servo goes in from below."""
     root, joint, tip = 100, 250, 330                     # how far each group slides out
+    up = 60
     st = {"J12_1_screw": (0, root, -45), "J12_1_nut": (0, root, 28), "longeron_R": (0, 0, 0), "spar": (0, 0, 0), "wing_pin": (0, 0, 0),
           "saddle_spar_R": (0, 0, 38), "saddle_pin_R": (0, 0, 38), "wing_R_inner": (0, root, 0),
           "wing_joint_rod_R": (0, (root + joint) / 2, 0), "wing_R_outer": (0, joint, 0), "wing_tip_R": (0, tip, 0),
-          "servo_aileron_R": (0, joint, 55), "servo_arm_aileron_R": (0, joint + 28, 55), "servo_cover_R": (0, joint, 95),
-          "aileron_pushrod_R": (0, joint, 42), "aileron_keeper_R1": (0, joint + 22, 42), "aileron_keeper_R2": (0, joint + 22, 42),
-          "aileron_R": (-75, joint, 0), "aileron_horn_R": (-75, joint, 24)}
+          "servo_aileron_R": (0, joint, up), "servo_arm_aileron_R": (0, joint, up), "servo_arm_screw_R": (0, joint, up),
+          "aileron_coupler_R": (0, joint, up), "J36_R_insert": (0, joint, up), "J36_R_setscrew": (0, joint, up + 14),
+          "servo_cover_R": (0, joint, up + 45), "aileron_shaft_R": (-128, joint, 0), "aileron_hinge_R": (-28, joint, 0),
+          "aileron_R": (-185, joint, 0), "hinge_pin_R": (-150, joint + 75, 0), "J37_R_setscrew": (-150, joint + 90, 0)}
+    for n in m.parts:
+        c = m.parts[n].solid.val().Center()
+        if c.y > 0 and n.startswith("J35_"):
+            st[n] = (-14, joint, up)
+        if c.y > 0 and n.startswith("J24_"):
+            st[n] = (0, joint, up + 68) if n.endswith("screw") else (0, joint, 18)
     for k in (1, 2):
-        st |= {f"hinge_wing_R{k}": (-22, joint, 0), f"hinge_pin_R{k}": (-34, joint, 14), f"hinge_aileron_R{k}": (-46, joint, 0),
-               f"J24_{k}_screw": (0, joint, 118), f"J24_{k}_insert": (0, joint, 30)}
         for j in ("J13", "J14"):
             st |= {f"{j}_{k}_screw": (0, 0, -45), f"{j}_{k}_nut": (0, 0, 62)}
     keep = box(m.x_le - 5, m.x_le + 185, -30, 600, -60, 60)
@@ -157,27 +164,76 @@ def wing_exploded(m, fn):
         c = s.val().BoundingBox().center
         P[n] = np.array([c.x, c.y, c.z]) + off
         acts.append(actor(s.val(), color_of(n, m.parts[n].kind), off))
-    view = dict(focus=(-m.x_le - 105, 415, 15), direction=(-.66, -.21, .73), up=(0, 0, 1), scale=230)
-    shot(acts, fn, *view.values(), (2400, 1000))
+    view = dict(focus=(-m.x_le - 105, 415, 15), direction=(-.66, -.21, .73), up=(0, 0, 1), scale=264.5)
+    shot(acts, fn, *view.values(), (2400, 1150))
     at = lambda n, *d: P[n] + (d or (0, 0, 0))  # noqa: E731
     label(fn, [
         ("Saddles, already on the frame\n(4 x M3x25 and nuts)", (1990, 190), at("saddle_spar_R")),
         ("2  Inner panel", (1490, 340), at("wing_R_inner", 40, 0, 10)),
-        ("2  Outer panel", (880, 150), at("wing_R_outer", 60, -40, 10)),
-        ("2  Joint rod, 4 mm,\n    glued in both panels", (960, 860), at("wing_joint_rod_R")),
-        ("4  Tip cap, glued\n    after the wire is in", (30, 110), at("wing_tip_R")),
-        ("5  Aileron", (110, 920), at("aileron_R", 0, 10, 0)),
-        ("5  Two pin hinges,\n    glued", (60, 690), at("hinge_wing_R2")),
-        ("6  Horn", (420, 920), at("aileron_horn_R")),
-        ("6  Push-rod and\n    two keepers", (640, 860), at("aileron_pushrod_R", -28, 0, 0)),
-        ("6  Arm and servo", (360, 110), at("servo_aileron_R", 0, 0, 5)),
-        ("6  Cover, 2 x M2x6", (610, 110), at("servo_cover_R", 0, -8, 0)),
-        ("7  Spar, one 1 m carbon\n    tube for both halves", (1130, 230), (P["spar"][0], 470, P["spar"][2])),
-        ("7  Rear pin, 4 mm", (2110, 1000), at("wing_pin", 0, -45, 0)),
-        ("8  Retention tab", (1310, 1000), (-m.x_tab, 44.5 + root, 8)),
-        ("8  Retention screw\n    M3x25 and nut, through\n    tab and longeron", (1640, 1040), at("J12_1_screw")),
+        ("2  Outer panel", (960, 150), at("wing_R_outer", 60, -60, 10)),
+        ("2  Joint rod, 4 mm,\n    glued in both panels", (960, 960), at("wing_joint_rod_R")),
+        ("4  Hinge beam,\n    glued in", (680, 920), at("aileron_hinge_R", 0, -25, 0)),
+        ("5  Tip cap, glued\n    after the wire is in", (30, 110), at("wing_tip_R")),
+        ("6  Servo with arm\n    and coupler", (330, 110), at("servo_aileron_R", 0, 0, 5)),
+        ("7  Drive shaft,\n    one 30 deg bend", (600, 1060), at("aileron_shaft_R", 0, 0, 0)),
+        ("7  Aileron", (330, 1170), at("aileron_R")),
+        ("7  Hinge pin and\n    end screw", (30, 960), at("hinge_pin_R")),
+        ("8  Cover, 4 x M2x6", (640, 110), at("servo_cover_R", 0, -8, 0)),
+        ("9  Spar, one 1 m carbon\n    tube for both halves", (1130, 230), (P["spar"][0], 470, P["spar"][2])),
+        ("9  Rear pin, 4 mm", (2110, 1070), at("wing_pin", 0, -45, 0)),
+        ("10  Retention tab", (1310, 1070), (-m.x_tab, 44.5 + root, 8)),
+        ("10  Retention screw\n      M3x25 and nut, through\n      tab and longeron", (1640, 1110), at("J12_1_screw")),
         ("Longeron (fuselage)", (2130, 540), at("longeron_R", 72, 0, 0)),
     ], **view, title="Right wing, exploded and upside down. Numbers are the steps in the assembly guide.", band=130)
+
+
+def _drive(m):
+    loose = ("servo_aileron_R", "servo_arm_aileron_R", "servo_arm_screw_R", "aileron_", "hinge_pin_R", "J36_R", "J37_R", "J35_")
+    return [n for n in m.parts if n.startswith(loose) and m.parts[n].solid.val().Center().y > 0]
+
+
+def aileron_drive(m, fn):
+    """The drive in place, wing seen from below with the lower skin cut away."""
+    low = box(m.x_le - 5, m.x_le + 200, 400, 560, 10.8, 60)
+    acts = [actor(m.parts[n].solid.val(), color_of(n, m.parts[n].kind)) for n in _drive(m)]
+    acts += [actor(m.parts[n].solid.cut(low).val(), (.75, .85, .97)) for n in ("wing_R_outer", "wing_tip_R")]
+    view = dict(focus=(-(m.x_le + 124), 487, 12), direction=(-.45, -.35, .9), up=(1, 0, 0), scale=66)
+    shot(acts, fn, *view.values(), (1900, 1300))
+    P = {n: np.array(m.parts[n].solid.val().BoundingBox().center.toTuple()) for n in _drive(m)}
+    k = m.ail_kin
+    label(fn, [
+        ("Servo in its pocket", (1350, 180), P["servo_aileron_R"] + (0, -6, 6)),
+        ("Coupler: holds the servo arm\nwith two M2 screws", (1450, 500), P["aileron_coupler_R"] + (0, -5, 3)),
+        ("Set screw on a flat\nof the shaft", (40, 560), P["J36_R_setscrew"] + (0, 0, 3)),
+        ("2 mm steel shaft,\ninside the wing", (1450, 800), P["aileron_shaft_R"] + (6, -2, 0)),
+        ("Hinge beam, glued between\nthe skins: three lugs", (1400, 1130), P["aileron_hinge_R"] + (2, -22, 3)),
+        ("One 2 mm steel pin runs\nthrough all lugs", (1400, 1000), (-k["xh"], 485.6, k["zh"] + 1)),
+        ("Bent end of the shaft,\nin a slot in the aileron", (1130, 1290), (-k["xh"] - 4, k["y"] + 2.5, k["zh"] + 2.5)),
+        ("Aileron, one solid print", (330, 1370), P["aileron_R"] + (-4, 5, 0)),
+    ], **view, title="Aileron drive from below, lower skin cut away. Nothing leaves the wing.", band=100)
+
+
+def aileron_motion(m, fn):
+    """Three positions side by side: the shaft turns, its bent end tips the aileron."""
+    k, ims = m.ail_kin, []
+    for th in (-20, 0, 20):
+        mv = aileron_group(m, "R", th)
+        acts = []
+        clip = box(k["xh"] - 90, k["xh"] + 40, 440, k["y"] + 2.6, -40, 60)
+        for n in _drive(m):
+            s = mv.get(n) or m.parts[n].solid.val()
+            if n in ("aileron_R", "aileron_hinge_R"):
+                s = s.intersect(clip.val())
+            acts.append(actor(s, color_of(n, m.parts[n].kind)))
+        shot(acts, fn, (-(k["xh"] - 30), 470, 12), (-.55, .75, -.38), (0, 0, -1), 34, (800, 640))
+        ims.append(Image.open(fn).convert("RGB"))
+    out = Image.new("RGB", (2400, 800), "white")
+    pen = ImageDraw.Draw(out)
+    pen.text((30, 20), "Aileron cut at the slot. The shaft only turns; its bent end tips the aileron.", font=ImageFont.load_default(38), fill="black")
+    for i, (im, t) in enumerate(zip(ims, ("Shaft turned 39 deg: aileron 20 deg up", "Neutral", "Shaft turned 39 deg back: aileron 20 deg down"))):
+        out.paste(im, (800 * i, 150))
+        pen.text((800 * i + 40, 100), t, font=ImageFont.load_default(28), fill="black")
+    out.save(fn)
 
 
 def main():
@@ -197,7 +253,7 @@ def main():
 
     right = box(-10, 800, 0, 300, -200, 200)
     shells = {n for n, p in m.parts.items() if p.kind == "print"} | {"motor_plate", "longeron_R"}
-    wingish = ("wing", "spar", "servo_a", "servo_c", "aileron", "hinge", "J12", "J24")
+    wingish = ("wing", "spar", "servo_a", "servo_c", "aileron", "hinge", "J12", "J24", "J35", "J36", "J37")
     shot(A(lambda n: True), out / "overview.png", (-380, 0, 0), (-.35, .75, -.55), (1, 0, 0), 440, (1300, 1100))
     shot(A(lambda n: not n.startswith(("lid", "J06"))), out / "interior.png", (-310, 0, 0), (0, .35, -1), (0, -1, 0), 165, (1600, 760))
     shot(A(lambda n: not n.startswith(wingish + ("lid", "shell"))
@@ -233,9 +289,9 @@ def main():
     face = box(m.x_le - 5, m.x_le + 200, 38, 540, 10.3, 10.5)
     acts = []
     for n, p in m.parts.items():
-        if n.startswith(("wing_R", "wing_tip_R", "aileron_R")):
+        if n.startswith(("wing_R", "wing_tip_R", "aileron_R", "aileron_hinge_R")):
             acts += [actor(p.solid.cut(below).val(), color_of(n, p.kind)), actor(p.solid.intersect(face).val(), (.9, .4, .05))]
-        elif n.startswith(("spar", "wing_pin", "wing_joint_rod_R", "servo_aileron_R", "servo_arm_aileron_R", "aileron_pushrod_R")):
+        elif n.startswith(("spar", "wing_pin", "wing_joint_rod_R", "servo_aileron_R", "servo_arm_aileron_R", "aileron_shaft_R", "aileron_coupler_R")):
             acts.append(actor(p.solid.val(), color_of(n, p.kind)))
     shot(acts, out / "wing-inside.png", (-m.x_le - 88, 285, 10), (0, -.0001, 1), (1, 0, 0), 108, (2000, 800))
 
@@ -244,14 +300,8 @@ def main():
     # propeller alone, vane drive, aileron drive
     shot(A(lambda n: n.startswith(("propeller", "prop_"))), out / "propeller.png", (-m.x_prop, 0, 0), (-1, .35, -.3), (0, 0, -1), 108, (1000, 1000))
     module(m, A, out)
-    k = m.ail_kin
-    ail = ("aileron_R", "aileron_horn_R", "aileron_pushrod_R", "servo_aileron_R", "servo_arm_aileron_R", "hinge_wing_R",
-           "hinge_aileron_R", "hinge_pin_R", "wing_R_outer")
-    yc = cfg["wing"]["span"] / 2 - cfg["wing"]["aileron_span"] / 2 - 15
-    clip = box(k["xa"] - 40, k["xh"] + 40, yc - 60, yc + 70, -40, 60)
-    acts = [actor(m.parts[n].solid.intersect(clip).val(), color_of(n, m.parts[n].kind))
-            for n in m.parts if n.startswith(ail)]
-    shot(acts, out / "aileron-drive.png", (-(k["xa"] + k["xh"]) / 2 - 8, yc + 3, 12), (-.45, .3, 1), (1, 0, 0), 72, (1200, 1000))
+    aileron_drive(m, out / "aileron-drive.png")
+    aileron_motion(m, out / "aileron-motion.png")
 
 
 if __name__ == "__main__":

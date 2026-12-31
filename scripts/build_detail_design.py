@@ -26,7 +26,7 @@ from conceptual_design.detail.analysis import (  # noqa: E402
     camera_clashes, interferences, motion_clashes, part_mass, solve_wing_station, withdraw_clashes)
 from conceptual_design.detail.calcs import run_checks  # noqa: E402
 from conceptual_design.detail.colors import color_of  # noqa: E402
-from conceptual_design.detail.printing import DOWN, check_parts, oriented, says  # noqa: E402
+from conceptual_design.detail.printing import DOWN, check_parts, says, stand  # noqa: E402
 
 REV = "B"
 TITLES = {
@@ -36,7 +36,8 @@ TITLES = {
     "esc_cold_plate": "ESC cold plate", "fc_tray": "Flight controller tray",
     "gps_bridge": "GPS bridge", "avionics_shelf": "Avionics shelf", "battery_tray": "Battery tray",
     "wing_inner": "Wing panel, inner", "wing_outer": "Wing panel, outer", "wing_tip": "Wing tip cap", "aileron": "Aileron",
-    "servo_cover": "Aileron servo cover", "wing_joint_rod": "Wing joint rod", "spar": "Wing spar",
+    "servo_cover": "Aileron servo cover", "aileron_coupler": "Aileron coupler", "aileron_shaft": "Aileron drive shaft",
+    "aileron_hinge": "Aileron hinge beam", "hinge_pin": "Aileron hinge pin", "wing_joint_rod": "Wing joint rod", "spar": "Wing spar",
     "wing_pin": "Wing rear pin", "saddle_spar": "Spar saddle", "saddle_pin": "Rear pin saddle", "tailcone": "Tailcone",
     "strut_tube": "Duct strut tube", "motor_plate": "Motor plate", "duct": "Duct with strut and leg blocks",
     "leg_tube": "Leg tube", "stator_tube": "Stator tube", "centerbody": "Centerbody", "vane_cartridge": "Vane drive cartridge", "tail_fairing": "Tail fairing",
@@ -47,7 +48,6 @@ TITLES = {
 def family(n: str) -> str:
     n = re.sub(r"wing_[LR]_(inner|outer)", r"wing_\1", n)
     n = re.sub(r"^(isolator_(?:fc))_\d$", r"\1", n)
-    n = re.sub(r"^(hinge_(?:wing|aileron|pin))_[LR]\d$", r"\1", n)
     n = re.sub(r"^bearing_[TBLR]\d$", "bearing", n)
     return re.sub(r"_(L|R|T|B|\d)$", "", n)
 
@@ -58,7 +58,8 @@ def notes_for(fam, part, cfg):
     leg = math.hypot(q["leg_foot"][0] - q["leg_root"][0], q["leg_foot"][1] - q["leg_root"][1])
     stock = {"strut_tube": (*q["d_strut"], q["L_strut"]), "stator_tube": (*q["d_stator"], q["r_stator_out"] - q["r_stator_in"]),
              "leg_tube": (8, 6, leg), "spar": (8, 6, 2 * w["y_spar_end"]), "wing_pin": (4, 0, 180),
-             "wing_joint_rod": (4, 0, 40), "vane_shaft": (q["vane_shaft_d"], 0, 34.8)}.get(fam)
+             "wing_joint_rod": (4, 0, 40), "hinge_pin": (w["drive"]["d"], 0, w["aileron_span"] - 15.1),
+             "aileron_shaft": (w["drive"]["d"], 0, w["drive"]["L_bent"] - w["drive"]["u_servo"] - 6), "vane_shaft": (q["vane_shaft_d"], 0, 34.8)}.get(fam)
     if stock:
         od, bore, length = stock
         n += [f"CUT LENGTH {length:.1f}.  Stock: OD {od:g}" + (f" x ID {bore:g}" if bore else " solid")
@@ -87,7 +88,7 @@ def notes_for(fam, part, cfg):
         "vane_shaft": ["4 h6 ground pin. Two opposed flats 0.6 deep, 4 long, at the vane root. Round at the lever, where the set screw sets neutral."],
         "wing_inner": ["L panel is the mirror image. Bond to the outer panel on spar and joint rod with 30-min epoxy.",
                        "Geodetic ribs 0.5 thick cross at 90 deg; a 9 x 4.5 slot takes the servo lead. Do not ream the spar bore, only its tight end."],
-        "wing_outer": ["L panel is the mirror image. Two pin hinges on the camber line; glue stems with the pin axis 0.6 behind the rear wall."],
+        "wing_outer": ["L panel is the mirror image. Glue the hinge beam between the skins with the aileron fitted."],
         "wing_tip": ["L is the mirror image. Glue last, after the servo lead is in."],
         "vane": ["1.5 CFRP sheet, 0/90. Elliptical nose over 3, tail tapered to 0.5 over the last 10."],
         "centerbody": ["One print, forward face down, no support. Set the four M2 inserts from the forward face, 11.7 and 1.5 deep."],
@@ -98,7 +99,14 @@ def notes_for(fam, part, cfg):
         "tail_fairing": ["Print wide side down, support inside the cone."],
         "vane_cartridge": ["One print, aft face down. Ream the four pairs of 9.05 +0.02/0 seats in line with a piloted reamer.",
                            "Slides in the centerbody with 0.25 radial clearance. Coaxiality of a seat pair 0.03."],
-        "aileron": ["Nose bevelled 25 deg each side of the hinge axis. L is the mirror image. Free travel +/-20 deg."],
+        "aileron": ["Round nose on the hinge axis, bevelled 25 deg above and below. L is the mirror image. Free travel +/-20 deg.",
+                    "Hinge bore 2.0, reamed by hand. Tap M2.5 x 3 deep at the tip end. File the slot until the bent shaft just slides."],
+        "aileron_hinge": ["L is the mirror image. Ream the lugs in line with 2.0. Glue in with the hinge pin and shaft fitted."],
+        "aileron_coupler": ["100 % full. Set the M2 insert from the thick side. Trim the servo arm to fit the slot."],
+        "aileron_shaft": [f"Spring steel. Bend {w['drive']['bend']:g} deg, {w['drive']['L_bent']:g} from the end. Inside bend radius 2 at most.",
+                          "File a flat 0.2 deep, 5 long, at the straight end, square to the plane of the bend. L is the mirror image."],
+        "hinge_pin": ["Spring steel, straight. Round both ends."],
+        "servo_cover": ["Two ribs press on the servo. Heads sit below the surface."],
         "vane_lever": ["Turned from d10.5 6061 bar, bore 4 H7. Face the two d5.4 bosses for 0.05 to 0.10 end play. M3 tapped for the set screw."],
         "vane_root_a": ["Print flat on the split face, 100 % full, 0.2 mm layers, no support."],
         "vane_root_b": ["Print flat on the split face, 100 % full, 0.2 mm layers, no support."],
@@ -175,10 +183,10 @@ def main():
         if p.kind in ("print", "cut"):
             cq.exporters.export(p.solid, str(out / f"step/{num[f]}_{f}.step"))
         if p.kind == "print":
-            for x in names if f in ("wing_inner", "wing_outer", "wing_tip", "aileron", "servo_cover", "saddle_spar", "saddle_pin") else names[:1]:
+            for x in names if f in ("wing_inner", "wing_outer", "wing_tip", "aileron", "aileron_hinge", "servo_cover", "saddle_spar", "saddle_pin") else names[:1]:
                 s_ = m.parts[x].solid
                 if x in DOWN:                      # checked parts come out standing on the bed, ready to slice
-                    s_ = cq.Workplane(obj=oriented(s_.val(), DOWN[x]))
+                    s_ = cq.Workplane(obj=stand(m, x))
                 cq.exporters.export(s_, str(out / f"stl/{x}.stl"),
                                     tolerance=0.05, angularTolerance=0.1)
 

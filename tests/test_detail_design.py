@@ -30,7 +30,7 @@ def test_no_interference(built):
 
 
 def test_control_surfaces_sweep_freely(built):
-    """Vanes, ailerons, horns, rods and hinges through +/-20 degrees."""
+    """Vanes and ailerons with everything that moves with them, through +/-20 degrees."""
     assert motion_clashes(built[1]) == []
 
 
@@ -120,11 +120,6 @@ def test_pushrods_hook_through_both_holes(built):
         for st in (q["x_servo"][1] - 5.5, q["x_vane_hinge"]):
             for r in (rt + 1.2, rt + 2.6, rt + 4.4):
                 assert rod.isInside(cq.Vector(-st, r * u[1] + 10 * w[1], r * u[2] + 10 * w[2])), (k, st, r)
-    for s in ("L", "R"):
-        rod, arm, horn = (m.parts[n + s].solid.val().BoundingBox() for n in ("aileron_pushrod_", "servo_arm_aileron_", "aileron_horn_"))
-        for o in (arm, horn):
-            assert rod.ymin < o.ymin or rod.ymax > o.ymax
-            assert rod.ymin < o.ymin + 0.1 if s == "R" else rod.ymax > o.ymax - 0.1
 
 
 def test_rod_and_its_screws_are_reachable_on_the_bench(built):
@@ -205,7 +200,7 @@ def test_servo_lead_reaches_the_fuselage(built):
     import cadquery as cq
     _, m, _ = built
     t, z = m.x_tab, m.c["wing"]["z_spar"] - .75
-    y1 = m.parts["servo_aileron_R"].solid.val().BoundingBox().ymin
+    y1 = m.parts["servo_aileron_R"].solid.val().BoundingBox().ymin - .1
 
     def hits(st0, st1, ya, yb, za, zb, sg, skip=("none",)):
         s = cq.Solid.makeBox(st1 - st0, yb - ya, zb - za, cq.Vector(-st1, ya if sg > 0 else -yb, za))
@@ -219,13 +214,65 @@ def test_servo_lead_reaches_the_fuselage(built):
             assert not hits(*run, sg), run
 
 
+def test_bent_shaft_tips_the_aileron_as_the_formula_says(built):
+    """The bent end stays in the aileron slot at every angle: tan(aileron) = tan(bend) sin(shaft)."""
+    import cadquery as cq
+    _, m, _ = built
+    k, tilt = m.ail_kin, math.radians(m.c["wing"]["drive"]["tilt"])
+    for psi in (-35, -20, 0, 15, 39):
+        p = math.radians(psi)
+        aft, down = math.cos(k["bend"]), math.sin(k["bend"]) * math.sin(p)
+        assert math.atan2(down, aft) == pytest.approx(math.atan(math.tan(k["bend"]) * math.sin(p)))
+    # and in the model: shaft and aileron never touch by more than noise
+    from conceptual_design.detail.analysis import aileron_group
+    for s in ("R", "L"):
+        for th in (-20, -10, 0, 10, 20):
+            mv = aileron_group(m, s, th)
+            assert mv[f"aileron_{s}"].intersect(mv[f"aileron_shaft_{s}"]).Volume() < 0.5, (s, th)
+    # neutral: the whole bent end lies in the slot, with less than 0.15 mm around it
+    ail = m.parts["aileron_R"].solid.val()
+    for r in (4, 6, 8):
+        c = cq.Vector(-(k["xh"] + r * math.cos(k["bend"]) * math.cos(tilt)), k["y"] + r * math.sin(k["bend"]),
+                      k["zh"] + r * math.cos(k["bend"]) * math.sin(tilt))
+        assert not ail.isInside(c)
+        for s in (1, -1):
+            assert ail.isInside(c + cq.Vector(0, 0, s * 1.2)), (r, s)
+
+
+def test_nothing_of_the_aileron_drive_leaves_the_wing(built):
+    """Every drive part stays inside the outline of the aerofoil."""
+    _, m, _ = built
+    out = m._prism(m._section(-0.05), 400, 540)
+    for n in ("servo_aileron_R", "servo_arm_aileron_R", "aileron_coupler_R", "aileron_shaft_R", "aileron_hinge_R",
+              "servo_cover_R", "J36_R_setscrew", *(k for k in m.parts if k.startswith(("J24_", "J35_")))):
+        s = m.parts[n].solid.val()
+        if s.Center().y > 0:
+            assert s.cut(out.val()).Volume() < 0.05, n
+
+
+def test_aileron_drive_goes_together_in_order(built):
+    """Servo with coupler in from below, shaft in from behind, aileron over the bend, hinge pin from the tip."""
+    _, m, _ = built
+    t = math.radians(m.c["wing"]["drive"]["tilt"])
+    servo = ["servo_aileron_R", "servo_arm_aileron_R", "servo_arm_screw_R", "aileron_coupler_R", "J36_R_insert", "J36_R_setscrew",
+             *(n for n in m.parts if n.startswith("J35_") and m.parts[n].solid.val().Center().y > 0)]
+    late = ("aileron_R", "hinge_pin_R", "J37_R", "wing_L", "wing_tip_L")
+    for k in (1, 3, 8, 20):
+        assert not _hits(m, servo, (k * math.sin(t), 0, k * math.cos(t)), ("aileron_shaft_R", "servo_cover_R", "J24", *late)), k
+    for k in (1, 5, 20, 45, 80):
+        assert not _hits(m, ["aileron_shaft_R"], (-k * math.cos(t), 0, k * math.sin(t)), ("J36_R", *late)), k
+        assert not _hits(m, ["hinge_pin_R"], (0, k, 0), ("J37_R",)), k
+    for k in (.5, 2, 5, 10, 20):
+        assert not _hits(m, ["aileron_R"], (-k * math.cos(t), 0, k * math.sin(t)), ("hinge_pin_R", "J37_R")), k
+
+
 def test_wing_halves_slide_off_with_one_screw_removed(built):
     _, m, _ = built
     half = [n for n in m.parts if n.startswith(("wing_R", "wing_tip_R", "wing_joint_rod_R", "servo_aileron_R", "servo_cover_R",
-                                                "servo_arm_aileron_R", "aileron"))
+                                                "servo_arm_aileron_R", "servo_arm_screw_R", "aileron", "hinge_pin_R", "J37_R"))
             and "_L" not in n]
     for dy in (1, 5, 12, 30, 80, 250):
-        assert not _hits(m, half, (0, dy, 0), ("J12", "J24", "hinge", "wing_L")), dy
+        assert not _hits(m, half, (0, dy, 0), ("J12", "J24", "J35", "J36", "wing_L")), dy
 
 
 def test_spar_bore_is_loose_with_tight_ends(built):

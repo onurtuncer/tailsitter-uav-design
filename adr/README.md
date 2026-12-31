@@ -42,3 +42,4 @@ Format: one file per decision, `NNNN-kebab-title.md`, each with
 | [0029](0029-forward-battery-layout.md) | Battery behind the nose, no payload bay | Proposed |
 | [0030](0030-printable-wing-panels.md) | Wing panels with leaning ribs and a wire slot | Proposed |
 | [0031](0031-geodetic-wing-ribs.md) | Geodetic wing ribs | Proposed |
+| [0032](0032-hidden-aileron-drive.md) | Aileron drive inside the wing | Proposed |

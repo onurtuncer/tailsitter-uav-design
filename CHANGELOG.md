@@ -16,6 +16,8 @@ is tagged.
   checks, torque table, BOM and A3 part drawings. Build it with
   `scripts/build_detail_design.py`; docs are in `docs/detail-design/`.
 
+- Aileron drive inside the wing: a bent steel shaft instead of an outside
+  push-rod, one continuous hinge pin, and a screwed servo coupler (ADR-0032).
 - Geodetic wing ribs: two crossing families at 45°. The skin wrinkles later and
   the wing twists less than with parallel ribs (ADR-0031).
 - Wing panels that print without inner support, with a slot for the servo lead

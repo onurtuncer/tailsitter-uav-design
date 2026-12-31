@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import math
 from functools import partial
+from types import SimpleNamespace
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Sequence, Tuple
@@ -639,10 +640,6 @@ class DetailModel:
         f = 1 - w["aileron_chord"] / w["chord"]
         return w["z_spar"] + (self._camber(w["x_frac_spar"]) - self._camber(f)) * w["chord"]
 
-    @staticmethod
-    def _hinge_y(ya, yt):
-        return (ya + 20.0, yt - 12.0)
-
     def _z_lower(self, f):
         """z of the lower skin at chord fraction f."""
         w = self.c["wing"]
@@ -696,8 +693,6 @@ class DetailModel:
         cw = self.x_tab - 11.8                          # between the spar saddle and the retention tab
         wire = (cw - sw / 2, cw + sw / 2, zs - .75 - sh / 2, zs - .75 + sh / 2)
         self.print_support = {}
-        sv = self.c["cots"]["servo"]
-        xsv = self.x_le + 0.36 * ch
         for sg, nm in ((1, "R"), (-1, "L")):
             if sg < 0:
                 for k in ("wing_{}_inner", "wing_{}_outer", "wing_tip_{}"):
@@ -750,114 +745,42 @@ class DetailModel:
                     cut.append(box(*wire[:2], y0 - 1, y1 + 1, *wire[2:]))
                 else:
                     cut.append(cyl((xp, yj - 1, zp), (0, 1, 0), 21.5, 4 + 2 * FIT))
-                    zh = self._z_hinge()
-                    # rear wall closes the skin; hinge blocks take the pin-hinge stems
-                    add.append(room(ya - 1.5, yt).intersect(
-                        box(xh - 2.0, xh - .6, ya - 1.5, y1, -40, 60)))
-                    for yh in self._hinge_y(ya, yt):
-                        add.append(room(yh - 12, yh + 3.5).intersect(slab(      # grows in from both skins
-                            [(yh + 3.5, zh - 9), (yh + 3.5, zh + 9), (yh - 12, zh + 9), (yh - 3.5, zh), (yh - 12, zh - 9)],
-                            xh - 14, xh - .6)))
+                    D = self._aileron_frame(xh, ya)
+                    # wall beside the aileron; the hinge beam closes the rest
+                    add.append(room(ya - 8, ya - .4).intersect(slab(
+                        [(ya - .4, D.zh - 9), (ya - .4, D.zh + 9), (ya - 10.6, D.zh + 9), (ya - 1.6, D.zh), (ya - 10.6, D.zh - 9)],
+                        xh - 4, xh + 25)))
                     cut.append(box(xh - .6, self.x_le + ch + 1, ya - .4, yt + 1, -40, 60))
-                    for yh in self._hinge_y(ya, yt):
-                        cut.append(cyl((xh - 12.5, yh, zh), (1, 0, 0), 13, 2.6))
-                        cut.append(cyl((xh, yh - 2.7, zh), (0, 1, 0), 5.4, 4.0))
-                        cut.append(box(xh - 2.4, xh, yh - 2.7, yh + 2.7, zh - 1.5, zh + 1.5))
-                    ys = ya - 3.0
-                    lz = 60
-                    # buried servo: case lies flat, pocket opens on the lower skin; the arm side stays put
-                    yi = ys + 8.4 - sv["dims"][2]
-                    zt, z_low = zs - 4.2, self._z_lower(0.43)
-                    add.append(room(yi - 20, ys + 21).intersect(slab(      # grows in from the lower skin
-                        [(yi - 2.8, zt), (ys + 21, zt), (ys + 21, zt + 16), (yi - 2.8 - .9 * 16, zt + 16)],
-                        xsv - 3.4, xsv + 27.4)))
-                    pocket = box(xsv - .2, xsv + 24.2, yi - 6.8, ys + 21.2, z_low - 1.4, lz)
-                    for q in (box(xsv, xsv + 24, yi - .3, ys + 8.7, zs - 3.0, lz),
-                              box(xsv + 10, xsv + 24.2, ys + 8, ys + 14.5, zs - 3.0, lz),           # arm well
-                              box(xsv - 2.2, xsv + 26.2, yi - .3, yi + 6.0, zs - 3.0, z_low - 1.4)):  # lead leaves either end
-                        pocket = pocket.union(q)
-                    cut.append(pocket)
-                    cut.append(box(xsv - 2.2, xsv + 26.2, yi - 1.9, yi, wire[2], wire[3]))   # lead runs behind the case
-                    cut.append(box(*wire[:2], y0 - 1, yi, *wire[2:]))
+                    x0, x1, yb0, yb1 = D.block
+                    yw = D.y - 19.0                     # grows in from both skins
+                    add.append(room(yb0 - 12, yb1).intersect(slab(
+                        [(yb1, -20), (yb1, 40), (yw - .9 * 31, 40), (yw, 9), (yw - .9 * 29, -20)], x0, x1)))
+                    pocket = self._servo_pocket(D)
+                    cut += [pocket, box(x0 + 2, wire[1], D.y - 20.0, D.y - 17.5, wire[2], wire[3]),    # lead runs along the case end
+                            box(*wire[:2], y0 - 1, D.y - 17.5, *wire[2:]), D.rod(D.u1 - 2, -7, 4.0)]
                     # the pocket is open below: its print support comes out by hand
-                    self.print_support[f"wing_{nm}_outer"] = pocket.intersect(
-                        self._prism(outer, yi - 20, ys + 30)).cut(slab(        # support arches over the lead groove
-                            [(yi - .5, wire[2] - .1), (yi - .5, wire[3] + .1), (yi + 2.4, (wire[2] + wire[3]) / 2)], xsv - 3, xsv + 27))
+                    self.print_support[f"wing_{nm}_outer"] = pocket.intersect(self._prism(outer, yb0, yb1)).cut(
+                        slab([(D.y - 18, wire[2] - .1), (D.y - 18, wire[3] + .1), (D.y - 14.8, (wire[2] + wire[3]) / 2)],
+                             x0, wire[1] + .1))         # support arches over the lead groove
                     # glued tip cap with a locating rim
                     cap = self._prism(outer, y1, yt).union(
                         self._prism(self._section(w["t_skin"] + .15, .03, .85), y1 - 2, y1).cut(
                             self._prism(self._section(w["t_skin"] + 1.0, .035, .845), y1 - 2, y1)))
-                    cap = cap.cut(box(xh - .6, self.x_le + ch + 1, ya - .4, yt + 1, -40, 60))
+                    cap = cap.cut(box(xh - .6, self.x_le + ch + 1, ya - .4, yt + 1, -40, 60)).cut(
+                        cyl((xh, y1 - 3, D.zh), (0, 1, 0), 8, 5.2))
                     self.add(f"wing_tip_{nm}", cap, "LW-ASA", "print")
-                    self.servo_w = (xsv, ys)
                 # geodetic ribs, short of the tip cap rim
                 half = w["t_face"] / 2
                 span = room(lo_, hi_ + half) if seg == "inner" else room(lo_ - half, y1 - 2.3)
-                add += [k.intersect(span) for k in self._geodetic_ribs(y0, y1)]
+                beam = box(xh - 6.4, xh + 40, ya - .2, yt, -40, 60)          # room for the hinge beam
+                add += [k.intersect(span).cut(beam) for k in self._geodetic_ribs(y0, y1)]
                 q = p.val().fuse(*(x for k in add for x in k.vals())).cut(*(x for k in cut for x in k.vals()))
                 if seg == "inner":
                     q = q.fuse(tab.val())
                 q = cq.Workplane(obj=q)
                 self.add(f"wing_{nm}_{seg}", q, "LW-ASA", "print")
-            xsv, ys = self.servo_w
-            z_low = self._z_lower(0.43)
-            yi = ys + 8.4 - sv["dims"][2]
-            cov = box(xsv, xsv + 24, yi - 6.6, ys + 21, z_low - 1.3, z_low - .1).cut(
-                box(xsv + 10.5, xsv + 25, ys + 8.6, ys + 14.4, z_low - 3, z_low + 3))
-            self.add(f"servo_cover_{nm}", cov if sg > 0 else cov.mirror("XZ"), "PETG", "print")
-            for dy in (yi - ys - 3.6, 17.8):
-                self.fix("J24 servo cover", "M2", 6, (xsv + 12, sg * (ys + dy), z_low - .1), (0, 0, -1),
-                         [f"servo_cover_{nm}"], "insert", f"wing_{nm}_outer", grip=1.3, light=True)
-            def sgn(y0, y1):
-                return (y0, y1) if sg > 0 else (-y1, -y0)
-            # nose bevelled 25 deg either side of the hinge axis: free to +/-20 deg
-            zh = self._z_hinge()
-            t25 = math.tan(math.radians(25))
-            wedge = (cq.Workplane("XZ", origin=(0, yt, 0))
-                     .polyline([(-(xh + .4), zh), (-(xh + .4 + 20 * t25), zh - 20), (-(self.x_le + ch + 1), zh - 20),
-                                (-(self.x_le + ch + 1), zh + 20), (-(xh + .4 + 20 * t25), zh + 20)])
-                     .close().extrude(yt - ya))
-            ail = self._prism(outer, ya, yt).intersect(wedge)
-            yr = ys + 11.5                              # push-rod plane
-            put = lambda wp: wp if sg > 0 else wp.mirror("XZ")  # noqa: E731
-            horn = box(xh + 2.5, xh + 10, yr - 2.4, yr - .9, zh - 1, zh + 5).union(
-                box(xh - 2.0, xh + 5, yr - 2.4, yr - .9, zh + 4.2, zh + 11.5)).cut(
-                cyl((xh, yr - 3, zh + 9.0), (0, 1, 0), 3, 1.6))
-            ail = ail.cut(horn)
-            for k, yh in enumerate(self._hinge_y(ya, yt), 1):
-                ail = ail.cut(cyl((xh - .5, yh, zh), (1, 0, 0), 9.0, 2.6)).cut(
-                    cyl((xh, yh - 2.7, zh), (0, 1, 0), 5.4, 4.0))
-                hw = cyl((xh - 12, yh, zh), (1, 0, 0), 10.2, 2.5).union(
-                    cyl((xh, yh - 2.4, zh), (0, 1, 0), 1.5, 3.4)).union(cyl((xh, yh + .9, zh), (0, 1, 0), 1.5, 3.4)).union(
-                    box(xh - 2.0, xh, yh - 2.4, yh - .9, zh - 1.2, zh + 1.2)).union(
-                    box(xh - 2.0, xh, yh + .9, yh + 2.4, zh - 1.2, zh + 1.2)).union(
-                    box(xh - 2.2, xh - 1.75, yh - 2.4, yh + 2.4, zh - 1.2, zh + 1.2)).cut(
-                    cyl((xh, yh - 3, zh), (0, 1, 0), 6, 1.0))
-                ha = cyl((xh + 1.8, yh, zh), (1, 0, 0), 6.4, 2.5).union(
-                    box(xh, xh + 2.2, yh - .8, yh + .8, zh - 1.2, zh + 1.2)).union(
-                    cyl((xh, yh - .8, zh), (0, 1, 0), 1.6, 3.2)).cut(cyl((xh, yh - 3, zh), (0, 1, 0), 6, 1.0))
-                self.add(f"hinge_wing_{nm}{k}", put(hw), "COTS", "cots", mass=0.15, note="nylon pin hinge 2.5 mm stem, fixed half")
-                self.add(f"hinge_aileron_{nm}{k}", put(ha), "COTS", "cots", mass=0.10, note="nylon pin hinge 2.5 mm stem, moving half")
-                self.add(f"hinge_pin_{nm}{k}", put(cyl((xh, yh - 2.4, zh), (0, 1, 0), 4.8, 1.0)), "STEEL", "cots",
-                         mass=0.03, note="1 mm hinge pin, supplied with hinge")
-            self.add(f"aileron_{nm}", put(ail), "LW-ASA", "print")
-            self.add(f"aileron_horn_{nm}", put(horn), "COTS", "cots", mass=0.5, note="glass-epoxy horn 1.5 mm, glued slot")
-            xa, za = xsv + 18.0, zs + 1.1               # servo output axis
-            arm = cyl((xa, ys + 8.7, za), (0, 1, 0), 1.8, 7).union(
-                box(xa - 1.8, xa + 1.8, ys + 8.7, ys + 10.5, za + 2, za + 14)).cut(
-                cyl((xa, ys + 8, zh + 9.0), (0, 1, 0), 4, 1.6))
-            self.add(f"servo_arm_aileron_{nm}", put(arm), "COTS", "cots", mass=0.4, note="arm supplied with servo, hole at 12 mm")
-            ends = ((xa, yr, zh + 9.0), (xh, yr, zh + 9.0))
-            rod = bent_rod(*ends, (0, -1, 0), 4.6)
-            for k, (e, sx, fc) in enumerate(zip(ends, (1, -1), (2.9, 2.5)), 1):
-                self.add(f"aileron_keeper_{nm}{k}", put(keeper(e, (sx, 0, 0), (0, -1, 0), fc)), "COTS", "cots",
-                         mass=0.1, note="nylon snap keeper for 1.5 mm wire")
-            self.add(f"aileron_pushrod_{nm}", put(rod), "STEEL", "cots", mass=1.1, note="1.5 mm spring wire, 90 deg ends")
-            self.ail_kin = dict(xh=xh, zh=zh, xa=xa, za=za, arm=zh + 9.0 - za, horn=9.0)
-            ya0, ya1 = sgn(yi, ys + 8.4)
-            self.add(f"servo_aileron_{nm}", box(xsv + 23.75 - sv["dims"][0], xsv + 23.75, ya0, ya1, zs - 2.9, zs - 2.9 + sv["dims"][1]),
-                     "COTS", "cots", mass=sv["mass"], note=sv["pn"])
-            y0, y1 = sgn(yj - 20, yj + 20)
+            self._aileron_drive(nm, sg, self._aileron_frame(xh, ya), xh, ya, yt)
+            y0, y1 = sorted((sg * (yj - 20), sg * (yj + 20)))
             self.add(f"wing_joint_rod_{nm}", cyl((xp, y0, zp), (0, 1, 0), 40, 4), "CFRP", "cut")
             side = nm
             self.fix("J12 wing retention", "M3", 25, (self.x_tab, sg * self.c["frame"]["y_lon"], -4),
@@ -883,6 +806,139 @@ class DetailModel:
                     self.fix("J13 spar saddle" if tag == "spar" else "J14 pin saddle", "M3",
                              25, (x + dx, sg * yl, -4), (0, 0, 1),
                              [f"longeron_{nm}", f"saddle_{tag}_{nm}"], "nut", grip=4 + zb)
+
+    # ----------------------------------------------------------- aileron drive
+    def _aileron_frame(self, xh, ya):
+        """Local frame of the drive shaft: u aft along the shaft from the hinge axis, n square to it (down)."""
+        g, dims, zh = self.c["wing"]["drive"], self.c["cots"]["servo"]["dims"], self._z_hinge()
+        t = math.radians(g["tilt"])
+        o = cq.Vector(-xh, 0, zh)
+
+        def at(u, y, n):
+            return (xh + u * math.cos(t) - n * math.sin(t), y, zh + u * math.sin(t) + n * math.cos(t))
+
+        def tilt(wp):
+            return cq.Workplane(obj=wp.val().rotate(o, o + cq.Vector(0, 1, 0), g["tilt"]))
+
+        y, u1 = ya + g["y_in"], g["u_servo"]
+        return SimpleNamespace(
+            y=y, u0=u1 - dims[2], u1=u1, at=at, zh=zh, xh=xh, axis=(math.cos(t), 0, math.sin(t)), down=(-math.sin(t), 0, math.cos(t)),
+            box=lambda a, b, c, d, e, f: tilt(box(xh + a, xh + b, c, d, zh + e, zh + f)),
+            rod=lambda a, b, dia: tilt(cyl((xh + a, y, zh), (1, 0, 0), b - a, dia)),
+            servo_y=(y + 5.5 - dims[0], y + 5.5), block=(at(u1 - dims[2], 0, 0)[0] - 2.4, at(u1 + 13.2, 0, 0)[0] + 1.6, y - 24.3, y + 15.1))
+
+    def _under(self, inset, x0, x1, y0, y1):
+        """Everything below the wing section shrunk by `inset`, inside a plan rectangle."""
+        return box(x0, x1, y0, y1, 9, 60).cut(self._prism(self._section(inset), y0 - 1, y1 + 1))
+
+    def _servo_pocket(self, D):
+        """Opening in the lower skin: servo seat, well for the coupler to swing in, and the cover rebate."""
+        (a, b), t = D.servo_y, self.c["cots"]["servo"]["dims"][1] / 2
+        x0, x1, y0, y1 = D.block
+        well = D.rod(D.u1 - .1, D.u1 + 13.2, 17.0).intersect(self._prism(self._section(.7), D.y - 12, D.y + 12))
+        p = D.box(D.u0 - .2, D.u1 + .1, a - .2, b + .2, -t - .1, 45)
+        for q in (well, D.box(D.u1 - .1, D.u1 + 13.2, D.y - 8.7, D.y + 8.7, 0, 45),
+                  D.box(D.u0 - .2, D.u0 + 7, a - 2.4, b + 2.4, -t - .1, 45),                 # lead leaves either end
+                  self._under(1.3, x0 + .8, x1 - .8, y0 + .8, y1 - .8)):
+            p = p.union(q)
+        for x in (x0 + .8, x1 - 7.7):
+            for y in (y0 + .8, y1 - 6.9):
+                p = p.union(self._under(2.7, x, x + 6.9, y, y + 6.1))
+        return p
+
+    def _aileron_drive(self, nm, sg, D, xh, ya, yt):
+        """Servo, arm, coupler, bent shaft, hinge beam, hinge pin and aileron of one side."""
+        w, g, sv = self.c["wing"], self.c["wing"]["drive"], self.c["cots"]["servo"]
+        zh, d, t = D.zh, g["d"], sv["dims"][1] / 2
+        put = lambda wp: wp if sg > 0 else wp.mirror("XZ")  # noqa: E731
+        side = lambda p: (p[0], sg * p[1], p[2])  # noqa: E731
+        outer = self._section()
+        u1, y = D.u1, D.y
+        rn = 2.2                                        # nose radius of aileron and lugs
+
+        # servo with its own arm: hub on the output shaft, centre screw, two-sided plate
+        self.add(f"servo_aileron_{nm}", put(D.box(D.u0, u1, *D.servo_y, -t, t)), "COTS", "cots", mass=sv["mass"], note=sv["pn"])
+        arm = D.rod(u1 + .2, u1 + 3.9, 7.0).union(D.box(u1 + 2.1, u1 + 3.9, y - 7.7, y + 7.7, -2.2, 2.2))
+        self.add(f"servo_arm_aileron_{nm}", put(arm), "COTS", "cots", mass=0.5, note="two-sided arm supplied with servo, trimmed to 15.4 mm")
+        self.add(f"servo_arm_screw_{nm}", put(D.rod(u1 + 3.9, u1 + 5.3, 4.0)), "STEEL", "cots", mass=0.2, note="arm centre screw supplied with servo (head shown)")
+
+        # coupler: the arm sits in a slot, two screws hold it, a set screw holds the shaft
+        cp = D.box(u1 + 2.1, u1 + 9.9, y - 7.9, y + 7.9, -3.3, 3.3).union(D.box(u1 + 2.1, u1 + 12.1, y - 3.4, y + 3.4, -3.3, 5.7))
+        for q in (D.box(u1 + 2, u1 + 4.0, y - 8, y + 8, -2.3, 2.3), D.rod(u1 + 2, u1 + 4.0, 7.3), D.rod(u1 + 2, u1 + 5.8, 4.6),
+                  D.rod(u1 + 5, u1 + 13, d + .1)):
+            cp = cp.cut(q)
+        self.add(f"aileron_coupler_{nm}", put(cp), "PETG", "print", 1.0)
+        for e in (-1, 1):
+            self.fix("J35 aileron coupler", "M2", 8, side(D.at(u1 + 9.9, y + 5.7 * e, 0)), tuple(-q for q in D.axis),
+                     [f"aileron_coupler_{nm}"], "tapped", f"servo_arm_aileron_{nm}", grip=6.0)
+        us = u1 + 9.2
+        ins = lambda a, b, dia, bore=0.0: put(cyl(D.at(us, y, a), D.down, b - a, dia, bore))  # noqa: E731
+        self.cut(f"aileron_coupler_{nm}", ins(0, 7, 3.2))
+        self.add(f"J36_{nm}_insert", ins(1.7, 5.7, 3.2, 2.0), "STEEL", "fastener", note="M2 heat-set insert, brass, 4 mm")
+        self.add(f"J36_{nm}_setscrew", ins(d / 2, d / 2 + 4, 2.0), "STEEL", "fastener", note="M2x4 set screw DIN 913 A2")
+
+        # shaft: straight from the coupler to the hinge axis, then bent sideways
+        b = math.radians(g["bend"])
+        end = tuple(q * math.cos(b) for q in D.axis)
+        bent = cyl(D.at(0, y, 0), (end[0], math.sin(b), end[2]), g["L_bent"], d)
+        shaft = D.rod(u1 + 6, 0, d).union(bent).union(cq.Workplane(obj=cq.Solid.makeSphere(
+            d / 2, cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), -90, 90, 360).translate(_v(D.at(0, y, 0)))))
+        self.add(f"aileron_shaft_{nm}", put(shaft), "STEEL", "cut", note="2 mm spring steel, one 30 deg bend, flat for the set screw")
+
+        # hinge beam: glued between the skins, carries the shaft bearing and three lugs
+        ye = yt - w["t_face"] - 2.5
+        beam = self._prism(self._section(w["t_skin"] + .1, .8, .93), ya + .2, ye).intersect(
+            box(xh - 6, xh - .6, ya, yt, -40, 60)).cut(cyl((xh, ya - 1, zh), (0, 1, 0), 80, 2 * rn + .8))
+        gap = self._prism(self._section(-3), ya - .5, yt + 1)
+
+        def ramp(ys):                                   # each nose piece grows out at 45 deg, so it prints standing
+            return cq.Workplane("XY", origin=(0, 0, zh - 9)).polyline(
+                [(-(xh + 1.6), ys), (-(xh - 3), ys), (-(xh - 3), ys + 4.6)]).close().extrude(18)
+        gap = gap.cut(ramp(y + 7.3))
+        for q in w["hinge_lugs"]:
+            q += ya
+            lug = cyl((xh, q, zh), (0, 1, 0), 4, 2 * rn).union(box(xh - 4, xh, q, q + 4, zh - rn, zh + rn))
+            beam = beam.union(lug)
+            gap = gap.cut(cyl((xh, q - .25, zh), (0, 1, 0), 4.5, 2 * rn + .8).union(
+                box(xh - 9, xh, q - .25, q + 4.25, zh - 9, zh + 9))).cut(ramp(q + 4.2))
+        beam = beam.cut(cyl((xh, ya - 1, zh), (0, 1, 0), 80, d + .1)).cut(D.rod(-12, 0, d + .1))
+        self.add(f"aileron_hinge_{nm}", put(beam), "PETG", "print", 1.0)
+
+        # aileron: round nose on the hinge axis, bevelled 25 deg above and below, free to +/-20 deg
+        t25, x9 = math.tan(math.radians(25)), self.x_le + w["chord"] + 1
+        wedge = (cq.Workplane("XZ", origin=(0, yt, 0)).polyline(
+            [(-(xh + .4), zh), (-(xh + .4 + 20 * t25), zh - 20), (-x9, zh - 20), (-x9, zh + 20), (-(xh + .4 + 20 * t25), zh + 20)])
+            .close().extrude(yt - ya))
+        ail = self._prism(outer, ya, yt).intersect(wedge).union(
+            cyl((xh, y + 7.4, zh), (0, 1, 0), yt - y - 7.4, 2 * rn)).union(
+            box(xh, xh + 3, y + 7.4, yt, zh - rn * .8, zh + rn * .8)).intersect(gap)
+        lat = g["L_bent"] * math.sin(b)
+        h = (d + g["play"]) / 2                         # slot follows the slope of the shaft, as the camber line does
+        ail = ail.cut(D.box(-3, g["L_bent"] * math.cos(b) + 1.6, y - 1.3, y + lat + 1.6, -h, h))
+        ail = ail.cut(D.box(-3, 2.2, y - 1.3, y + 3, -1.6, 1.6))                          # room for the bend radius
+        ail = ail.cut(cyl((xh, y + 7.7, zh), (0, 1, 0), 80, d + .1)).cut(cyl((xh, yt - 3.3, zh), (0, 1, 0), 4, 2.5))
+        self.add(f"aileron_{nm}", put(ail), "PETG", "print", 1.0)
+        self.add(f"hinge_pin_{nm}", put(cyl((xh, y + 7.9, zh), (0, 1, 0), yt - 3.4 - y - 7.9, d)), "STEEL", "cut",
+                 note="2 mm spring steel, straight")
+        self.add(f"J37_{nm}_setscrew", put(cyl((xh, yt - 3.3, zh), (0, 1, 0), 3, 2.5)), "STEEL", "fastener",
+                 note="M2.5x3 set screw DIN 913 A2")
+
+        # cover: follows the lower surface, screw heads sunk, two ribs hold the servo down
+        x0, x1, y0, y1 = D.block
+        skin = self._prism(outer, y0, y1)
+        cov = self._under(1.0, x0 + .9, x1 - .9, y0 + .9, y1 - .9)
+        for x in (x0 + .9, x1 - 7.6):
+            for q in (y0 + .9, y1 - 6.8):
+                cov = cov.union(self._under(2.6, x, x + 6.7, q, q + 5.9))
+        for u in (D.u0 + 9, D.u1 - 5):
+            cov = cov.union(D.box(u, u + 1.6, D.servo_y[0] + 2, D.servo_y[1] - 2, t + .1, 30))
+        self.add(f"servo_cover_{nm}", put(cov.intersect(skin)), "PETG", "print", 1.0)
+        for x in (x0 + 4.2, x1 - 4.2):
+            for q in (y0 + 3.7, y1 - 3.7):
+                z = self._z_lower((x - self.x_le) / w["chord"])
+                self.fix("J24 servo cover", "M2", 6, (x, sg * q, z - 1.4), (0, 0, -1), [f"servo_cover_{nm}"], "insert",
+                         f"wing_{nm}_outer", grip=1.2, light=True)
+        self.ail_kin = dict(xh=xh, zh=zh, bend=b, axis=D.axis, y=y, at=D.at(0, y, 0), L=-u1 - 9.2)
 
     # -------------------------------------------------------------- tail
     def _tail(self):

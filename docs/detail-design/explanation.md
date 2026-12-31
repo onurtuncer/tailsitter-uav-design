@@ -73,11 +73,25 @@ drives the shaft and keeps it from sliding. The servo turns it through a
 parallelogram, so its own bearing carries no air load. Two printed columns
 catch the lever if the servo runs away.
 
-![Aileron drive with the servo cover removed](img/aileron-drive.png)
+### The aileron drive
 
-Each aileron turns on two pin hinges on the camber line. Its nose is
-bevelled 25° on both sides, which leaves it free at 20° of travel. The build
-script drives every surface through that travel and fails on any contact.
+![Aileron drive in place, seen from below](img/aileron-drive.png)
+
+The servo lies in the thick part of the wing and turns a steel shaft that runs
+back to the hinge. The last 9 mm of the shaft are bent by 30° and sit in a flat
+slot in the aileron. The bend is exactly on the hinge axis. When the shaft
+turns, the bent end swings up or down and takes the aileron with it. Nothing
+sticks out of the wing.
+
+![Three positions of the aileron](img/aileron-motion.png)
+
+The shaft turns 39° for 20° of aileron. That halves the effect of play in the
+servo gears. The remaining play is in the slot, about half a degree each way.
+
+One steel pin runs through three lugs on the wing and the nose of the aileron.
+The aileron nose is round and centred on the pin, so the gap stays the same as
+it moves. The build script drives every surface through its travel and fails
+on any contact ([ADR-0032](../../adr/0032-hidden-aileron-drive.md)).
 
 ## What sizes what
 

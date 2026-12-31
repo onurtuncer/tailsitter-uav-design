@@ -125,6 +125,8 @@ def joint_table(m: DetailModel):
             T = min(T, knock * s["F_pull"] * S["K_nut"] * s["d"] / 1000)
         if f.anchor in ("tapped", "rivnut") and f.into.startswith("isolator"):
             T = min(T, 0.40)
+        if f.into.startswith("servo_arm"):                   # thread cut in a thin nylon arm
+            T = min(T, 0.02)
         if f.light:
             T = min(T, 0.45)
         F = T * 1000 / (S["K_nut"] * s["d"])
@@ -357,24 +359,42 @@ def run_checks(m: DetailModel, tab) -> Dict[str, object]:
         sv["mass"] / 1000 * L["g"] * g10 / (2 * 23 * 9), 0.05, "MPa", 2.5)
     bolt("J22 servo strap", "LC5 10 g + horn load", T=sv["mass"] / 1000 * L["g"] * g10 / 2 + hm / 10 / 2, insert=True)
     bolt("J23 vane root", "LC4 vane stalled", V=F_v * lev / 5.0 / 2, bearing=(("vane laminate", CF["bearing"], 2),))
-    bolt("J24 servo cover", "LC5 10 g", T=(sv["mass"] + 3) / 1000 * L["g"] * g10 / 2, insert=True)
+    bolt("J24 servo cover", "LC5 10 g", T=(sv["mass"] + 5) / 1000 * L["g"] * g10 / 4, insert=True)
 
     # ------------------------------------------------ control surfaces
     S_a = w["aileron_span"] * w["aileron_chord"] * 1e-6
     q_max = 0.5 * L["rho"] * L["V_max"] ** 2
     F_a = 1.2 * q_max * S_a
     hm_a = F_a * 0.40 * w["aileron_chord"]
-    rod_a = hm_a / m.ail_kin["horn"]
-    add("Control", "Aileron servo ES3352 at 4.8 V", "LC6 fully stalled aileron", "hinge moment through 9:12 arms",
-        rod_a * m.ail_kin["arm"], sv["T_4V8"] * 9.80665e-2, "N.mm", 2.5)
-    add("Control", "Aileron hinge pin d1 steel", "LC6 fully stalled aileron", "double shear, 2 hinges, air + rod load",
-        (F_a + rod_a) / 2 / (2 * math.pi / 4), 0.58 * mat["STEEL"]["s_y"], "MPa", U)
-    add("Control", "Aileron hinge stem in ASA", "LC6 fully stalled aileron", "glue shear on 2.5 x 7 mm stem",
-        (F_a + rod_a) / 2 / (math.pi * 2.5 * 7), LW["s_layer"], "MPa", U)
+    g, k = w["drive"], m.ail_kin
+    case = "LC6 fully stalled aileron"
+    T_s = hm_a * math.tan(k["bend"])                         # largest at neutral, where the shaft has least leverage
+    arm_b = 0.6 * g["L_bent"] * math.cos(k["bend"])          # centre of contact in the slot, aft of the hinge
+    F_b = hm_a / arm_b
+    d3 = math.pi * g["d"] ** 3
+    add("Control", "Aileron servo ES3352 at 4.8 V", case, "shaft torque, bent-shaft drive",
+        T_s, sv["T_4V8"] * 9.80665e-2, "N.mm", 2.5)
+    add("Control", "Aileron drive shaft d2", case, "bending at the 30 deg bend with torsion",
+        math.hypot(F_b * 0.6 * g["L_bent"] * 32 / d3, math.sqrt(3) * T_s * 16 / d3), mat["STEEL"]["s_y"], "MPa", U)
+    add("Control", "Aileron drive shaft d2", case, "twist between coupler and hinge, limit 1 deg",
+        math.degrees(T_s * k["L"] / (77000 * d3 * g["d"] / 32)), 1.0, "deg", 1.0)
+    add("Control", "Aileron slot, PETG", case, "bearing of the shaft over half its bent length",
+        F_b / (g["d"] * g["L_bent"] / 2), PE["bearing"], "MPa", J)
+    add("Control", "Aileron hinge pin d2", case, "double shear, all load on one of three lugs",
+        (F_a + F_b) / (2 * d3 / g["d"] / 4), 0.58 * mat["STEEL"]["s_y"], "MPa", U)
+    add("Control", "Aileron hinge lug, PETG", case, "net section 2 x 1.15 x 4 mm, all load on one lug",
+        (F_a + F_b) / (2 * 1.15 * 4), PE["s_layer"], "MPa", J)
+    add("Joint", "Hinge beam in the wing", case, "glue shear on two 60 x 5 mm faces, foamed ASA governs",
+        (F_a + F_b) / (2 * 60 * 5), LW["s_layer"] / 2, "MPa", U)
+    bolt("J35 aileron coupler", case, V=T_s / (2 * 5.7), bearing=(("servo arm, nylon", 30.0, 1.8),))
+    F_35 = jt["J35 aileron coupler"]["F"]
+    add("Joint", "J35 aileron coupler", "Assembly", "thread shear in the 1.8 mm servo arm",
+        F_35 / (0.5 * math.pi * 2 * 1.8), 25.0, "MPa", 1.25)
+    F_36 = 0.05 * 1000 / (0.2 * 2)                           # M2 set screw at 0.05 N.m into its brass insert
+    add("Joint", "J36 shaft set screw M2x4", case, "torque held by a 1.2 mm wide flat, screw seated on it",
+        T_s, F_36 * 0.6, "N.mm", 2.5)
+    add("Joint", "J36 shaft set screw M2x4", "Assembly", "insert pull-out from the coupler", F_36, S["M2"]["F_pull"], "N", 1.25)
     E_st = mat["STEEL"]["E"]
-    I_rod = math.pi / 64 * 1.5 ** 4
-    add("Control", "Aileron push-rod d1.5", "LC6 fully stalled aileron", "Euler buckling, pinned ends",
-        rod_a, math.pi ** 2 * E_st * I_rod / (m.ail_kin["xh"] - m.ail_kin["xa"]) ** 2, "N", 2.5)
     bolt_T = 0.6                                             # N.m, M3x3 socket set screw into aluminium
     F_ax = bolt_T * 1000 / (0.2 * 3)
     add("Joint", "J26 set screws M3x3", "LC4 vane stalled at max thrust", "lever slip torque on the round shaft, mu 0.15, r 2",

@@ -148,19 +148,31 @@ support is in the open servo pocket. Remove it from below.
 3. Tape the aileron extension lead to a 1.5 mm rod and push it from the servo
    pocket through the slot until it leaves the wing root. Leave
    150 mm at the root and tape the servo plug to it in the pocket.
-4. Glue the tip cap on, rim inside.
-5. Glue the two pin hinges into the aileron, then into the wing. Grease the
-   pins first so no glue reaches them. Check ±20° by hand before it cures.
-6. Glue the horn into its slot. Fit the arm to the servo
-   first, because its screw cannot be reached in the wing. Tuck
-   the lead behind the servo case, fit the servo, drop
-   the pushrod in, snap its keepers on, then the
-   cover (J24, finger-tight with threadlocker).
-7. Pass the spar and pin through the fuselage. Put each aileron
-   plug in through the tab opening first. Lay its flat lead round the end of
-   the fourth crossbeam and in underneath it. Then slide both halves on until
-   the tabs sit under the longerons, and check that no lead is pinched.
-8. Fit one M3x25 per side from above, washer and nyloc below (J12).
+4. Push the hinge pin through the aileron and the hinge beam on the bench. The
+   aileron must drop freely both ways. Slide the drive shaft through the
+   beam, then glue the beam between the skins. The shaft and the pin keep it
+   in line, so leave both in until the glue is hard. Then take all three out.
+5. Glue the tip cap on, rim inside. Do not glue near the hinge pin.
+6. Prepare the servo on the bench. Centre it with the receiver or a tester,
+   then fit its arm square to the case and tighten the arm screw. Set the arm
+   in the slot of the coupler and fit two M2x8 (J35, 0.02 N·m). They cut
+   their own thread in the arm. Join the plugs, tuck the lead behind the case
+   and lower the servo into its pocket.
+7. Push the shaft in from behind until it stops in the coupler, bend toward
+   the wing tip and level. Snug the set screw (J36) on the flat. Slide the
+   aileron over the bend, push the hinge pin in from the tip and close the
+   hole with the M2.5x3 set screw. Hold the aileron level and tighten J36 to
+   0.05 N·m. Drive it to ±20° and feel for rubbing. If the aileron rattles on
+   the bend, bend a new shaft; if it binds, file the slot.
+8. Fit the servo cover with four M2x6 (J24, finger-tight with threadlocker).
+9. Pass the spar and pin through the fuselage. Put each aileron plug in
+   through the tab opening first. Lay its flat lead round the end of the
+   fourth crossbeam and in underneath it. Then slide both halves on until the
+   tabs sit under the longerons, and check that no lead is pinched.
+10. Fit one M3x25 per side from above, washer and nyloc below (J12).
+
+To change a servo, take off the cover, the hinge pin and the aileron. Loosen
+J36, pull the shaft out to the rear and lift the servo out.
 
 ## 10. Battery, lid and balance
 

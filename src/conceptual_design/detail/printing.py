@@ -29,13 +29,16 @@ DOWN["tilt_lever"] = RIGHT
 WING: Dict[str, Tuple[int, int, int]] = {       # panels stand on their joint face, caps lie on the outside
     "wing_R_inner": RIGHT, "wing_R_outer": LEFT, "wing_L_inner": LEFT, "wing_L_outer": RIGHT,
     "wing_tip_R": RIGHT, "wing_tip_L": LEFT, "aileron_R": LEFT, "aileron_L": RIGHT,
+    **{f"{n}_{s}": d for s in "RL" for n, d in (("aileron_hinge", NOSE), ("aileron_coupler", NOSE), ("servo_cover", BELLY))},
 }
 DOWN.update(WING)
 
 
 def says(name: str) -> str:
     if name in WING:
-        return {"wing_t": "flat side down", "ailero": "inboard end down"}.get(name[:6], "joint face down")
+        return next(t for k, t in (
+            ("wing_tip", "flat side down"), ("aileron_hinge", "forward face down"), ("aileron_coupler", "arm slot down"),
+            ("servo_cover", "outside down"), ("aileron", "inboard end down"), ("wing", "joint face down")) if name.startswith(k))
     return SAYS[DOWN[name]]
 
 
@@ -54,6 +57,14 @@ def oriented(shape: cq.Shape, down) -> cq.Shape:
         shape = shape.rotate(o, cq.Vector(1, 0, 0), 180)
     b = shape.BoundingBox()
     return shape.translate(cq.Vector(-b.center.x, -b.center.y, -b.zmin))
+
+
+def stand(m, name: str) -> cq.Shape:
+    """The part turned for printing; the coupler is first turned square, because it slopes in the wing."""
+    s = m.parts[name].solid.val()
+    if name.startswith("aileron_coupler"):
+        s = s.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 1, 0), -m.c["wing"]["drive"]["tilt"])
+    return oriented(s, DOWN[name])
 
 
 def voxels(shape: cq.Shape, h: float) -> np.ndarray:
@@ -85,9 +96,9 @@ def voxels(shape: cq.Shape, h: float) -> np.ndarray:
     return (np.cumsum(flip, axis=2)[:, :, :nz] % 2).astype(bool)
 
 
-def check(shape: cq.Shape, down, h: float = 0.5, overhang: float = 1.2, spot: float = 4.0, bed_support: float = 12.0) -> dict:
+def check(shape: cq.Shape, down=None, h: float = 0.5, overhang: float = 1.2, spot: float = 4.0, bed_support: float = 12.0) -> dict:
     """Largest ledge and bridge [mm], where they are above the bed, and the box the part needs."""
-    s = oriented(shape, down)
+    s = shape if down is None else oriented(shape, down)
     b = s.BoundingBox()
     V = voxels(s, h)
     out = dict(size=(b.xlen, b.ylen, b.zlen), ledge=0.0, ledge_z=0.0, ledge_at=(0, 0), bridge=0.0, bridge_z=0.0, support=0.0,
@@ -126,10 +137,10 @@ def check_parts(m) -> Dict[str, dict]:
     p = m.c["printer"]
     out = {}
     for n, d in DOWN.items():
-        wp = m.parts[n].solid
+        s = stand(m, n)
         if n in m.print_support:
-            wp = wp.union(m.print_support[n])
-        r = check(wp.val(), d, h=0.25 if n in WING else 0.5, spot=p["max_spot"], bed_support=p["bed_support"])
+            s = oriented(m.parts[n].solid.union(m.print_support[n]).val(), d)
+        r = check(s, h=0.25 if n in WING else 0.5, spot=p["max_spot"], bed_support=p["bed_support"])
         r["how"] = says(n)
         r["pocket"] = n in m.print_support
         r["ok"] = (r["ledge"] <= p["max_ledge"] and r["bridge"] <= p["max_bridge"]

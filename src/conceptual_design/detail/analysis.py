@@ -111,9 +111,9 @@ def interferences(m: DetailModel) -> List[Tuple[str, str, float]]:
 def motion_clashes(m: DetailModel, angles=(-20.0, -10.0, 10.0, 20.0)) -> List[Tuple[str, str, float, float]]:
     """Drive every vane and aileron through its travel and look for contact.
 
-    Both linkages are parallelograms, so arm, horn and surface turn together
-    and the rod only translates (exact for the vanes, within 0.3 mm for the
-    ailerons, whose arms differ in length).
+    The vane linkages are parallelograms: arm, lever and vane turn together and
+    the rod only translates.  Each aileron is tipped by the bent end of a shaft
+    that turns about its own axis.
     """
     from .cad import VANE_AZ, _v, radial
 
@@ -137,10 +137,7 @@ def motion_clashes(m: DetailModel, angles=(-20.0, -10.0, 10.0, 20.0)) -> List[Tu
         a = _v(p0)
         return m.parts[name].solid.val().rotate(a, a + _v(d), th)
 
-    import math
-
     for th in angles:
-        r = math.radians(th)
         for k, az in VANE_AZ.items():
             u = radial(az)
             j23 = [n for n in m.parts if n.startswith("J23_")
@@ -161,18 +158,36 @@ def motion_clashes(m: DetailModel, angles=(-20.0, -10.0, 10.0, 20.0)) -> List[Tu
                 mv[f"vane_keeper_{k}{e}"] = m.parts[f"vane_keeper_{k}{e}"].solid.val().translate(a1)
             del tip
             test(mv, th)
-        g = m.ail_kin
         for s in ("L", "R"):
-            ax = (0, 1, 0)
-            mv = {n: turn(n, (g["xh"], 0, g["zh"]), ax, th) for n in
-                  [f"aileron_{s}", f"aileron_horn_{s}", f"hinge_aileron_{s}1", f"hinge_aileron_{s}2"]}
-            ts = math.degrees(math.asin(g["horn"] * math.sin(r) / g["arm"]))
-            mv[f"servo_arm_aileron_{s}"] = turn(f"servo_arm_aileron_{s}", (g["xa"], 0, g["za"]), ax, ts)
-            h = _v((0, 0, g["horn"]))
-            for n in (f"aileron_pushrod_{s}", f"aileron_keeper_{s}1", f"aileron_keeper_{s}2"):
-                mv[n] = m.parts[n].solid.val().translate(h.transform(_rot(_v(ax), th)) - h)
+            mv = aileron_group(m, s, th)
             test(mv, th)
+            v = mv[f"aileron_{s}"].intersect(mv[f"aileron_shaft_{s}"]).Volume()      # both move: shaft must stay in its slot
+            if v > TOL_MM3:
+                out.append((f"aileron_{s}", f"aileron_shaft_{s}", th, v))
     return out
+
+
+def aileron_group(m: DetailModel, s: str, th: float) -> dict:
+    """Moving parts of one aileron drive with the aileron at `th` degrees; the hinge pin stays."""
+    import math
+
+    from .cad import _v
+
+    g, sg = m.ail_kin, 1 if s == "R" else -1
+
+    def turn(n, p0, d, a):
+        o = _v(p0)
+        return m.parts[n].solid.val().rotate(o, o + _v(d), a)
+
+    mv = {n: turn(n, (g["xh"], 0, g["zh"]), (0, 1, 0), th) for n in (f"aileron_{s}", f"J37_{s}_setscrew")}
+    # tan(aileron angle) = tan(bend) * sin(shaft angle)
+    ts = -sg * math.degrees(math.asin(math.tan(math.radians(th)) / math.tan(g["bend"])))
+    for n in m.parts:
+        if n in (f"servo_arm_aileron_{s}", f"servo_arm_screw_{s}", f"aileron_coupler_{s}", f"aileron_shaft_{s}",
+                 f"J36_{s}_insert", f"J36_{s}_setscrew") or (
+                n.startswith("J35_") and m.parts[n].solid.val().Center().y * sg > 0):
+            mv[n] = turn(n, (g["at"][0], sg * g["at"][1], g["at"][2]), g["axis"], ts)
+    return mv
 
 
 def camera_group(m: DetailModel, tilt: float) -> dict:
