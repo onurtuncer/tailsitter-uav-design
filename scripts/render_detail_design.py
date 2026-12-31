@@ -4,8 +4,10 @@ import json
 import sys
 from pathlib import Path
 
+import numpy as np
 import vtk
 import yaml
+from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -109,6 +111,75 @@ def module(m, A, out):
     shot(A(one, (), pull), out / "vane-drive.png", (-654, 0, -88), (-.35, 1, -.25), (0, 0, -1), 88, (1000, 1300))
 
 
+def label(fn, notes, focus, direction, up, scale, title="", band=0):
+    """Write notes on a picture made by shot(): (text, xy of the text, model point it refers to)."""
+    im = Image.open(fn).convert("RGB")
+    w, h = im.size
+    d = -np.array(direction, float) / np.linalg.norm(direction)
+    right = np.cross(d, up) / np.linalg.norm(np.cross(d, up))
+    top = np.cross(right, d)
+    out = Image.new("RGB", (w, h + band), "white")
+    out.paste(im, (0, band))
+    pen = ImageDraw.Draw(out)
+    font, bold = ImageFont.load_default(26), ImageFont.load_default(38)
+    pen.text((30, 20), title, font=bold, fill="black")
+    for text, (x, y), p in notes:
+        q = np.array(p, float) - np.array(focus)
+        px, py = w / 2 + q @ right * h / 2 / scale, band + h / 2 - q @ top * h / 2 / scale
+        x0, y0, x1, y1 = pen.multiline_textbbox((x, y), text, font=font)
+        start = (min(max(px, x0 + 8), x1 - 8), y1 + 6 if py > y1 else y0 - 6)
+        pen.line([start, (px, py)], fill=(190, 0, 0), width=3)
+        pen.ellipse([px - 6, py - 6, px + 6, py + 6], fill=(190, 0, 0))
+        pen.multiline_text((x, y), text, font=font, fill="black")
+    out.save(fn)
+
+
+def wing_exploded(m, fn):
+    """Right wing pulled apart along the span, seen upside down because the servo goes in from below."""
+    root, joint, tip = 100, 250, 330                     # how far each group slides out
+    st = {"J12_1_screw": (0, root, -45), "J12_1_nut": (0, root, 28), "longeron_R": (0, 0, 0), "spar": (0, 0, 0), "wing_pin": (0, 0, 0),
+          "saddle_spar_R": (0, 0, 38), "saddle_pin_R": (0, 0, 38), "wing_R_inner": (0, root, 0),
+          "wing_joint_rod_R": (0, (root + joint) / 2, 0), "wing_R_outer": (0, joint, 0), "wing_tip_R": (0, tip, 0),
+          "servo_aileron_R": (0, joint, 55), "servo_arm_aileron_R": (0, joint + 28, 55), "servo_cover_R": (0, joint, 95),
+          "aileron_pushrod_R": (0, joint, 42), "aileron_keeper_R1": (0, joint + 22, 42), "aileron_keeper_R2": (0, joint + 22, 42),
+          "aileron_R": (-75, joint, 0), "aileron_horn_R": (-75, joint, 24)}
+    for k in (1, 2):
+        st |= {f"hinge_wing_R{k}": (-22, joint, 0), f"hinge_pin_R{k}": (-34, joint, 14), f"hinge_aileron_R{k}": (-46, joint, 0),
+               f"J24_{k}_screw": (0, joint, 118), f"J24_{k}_insert": (0, joint, 30)}
+        for j in ("J13", "J14"):
+            st |= {f"{j}_{k}_screw": (0, 0, -45), f"{j}_{k}_nut": (0, 0, 62)}
+    keep = box(m.x_le - 5, m.x_le + 185, -30, 600, -60, 60)
+    P, acts = {}, []
+    for n, off in st.items():
+        s = m.parts[n].solid
+        if n in ("longeron_R", "spar", "wing_pin"):
+            s = s.intersect(keep)
+        c = s.val().BoundingBox().center
+        P[n] = np.array([c.x, c.y, c.z]) + off
+        acts.append(actor(s.val(), color_of(n, m.parts[n].kind), off))
+    view = dict(focus=(-m.x_le - 105, 415, 15), direction=(-.66, -.21, .73), up=(0, 0, 1), scale=230)
+    shot(acts, fn, *view.values(), (2400, 1000))
+    at = lambda n, *d: P[n] + (d or (0, 0, 0))  # noqa: E731
+    label(fn, [
+        ("Saddles, already on the frame\n(4 x M3x25 and nuts)", (1990, 190), at("saddle_spar_R")),
+        ("2  Inner panel", (1490, 340), at("wing_R_inner", 40, 0, 10)),
+        ("2  Outer panel", (880, 150), at("wing_R_outer", 60, -40, 10)),
+        ("2  Joint rod, 4 mm,\n    glued in both panels", (960, 860), at("wing_joint_rod_R")),
+        ("4  Tip cap, glued\n    after the wire is in", (30, 110), at("wing_tip_R")),
+        ("5  Aileron", (110, 920), at("aileron_R", 0, 10, 0)),
+        ("5  Two pin hinges,\n    glued", (60, 690), at("hinge_wing_R2")),
+        ("6  Horn", (420, 920), at("aileron_horn_R")),
+        ("6  Push-rod and\n    two keepers", (640, 860), at("aileron_pushrod_R", -28, 0, 0)),
+        ("6  Arm and servo", (360, 110), at("servo_aileron_R", 0, 0, 5)),
+        ("6  Cover, 2 x M2x6", (610, 110), at("servo_cover_R", 0, -8, 0)),
+        ("7  Spar, one 1 m carbon\n    tube for both halves", (1130, 230), (P["spar"][0], 470, P["spar"][2])),
+        ("7  Rear pin, 4 mm", (2110, 1000), at("wing_pin", 0, -45, 0)),
+        ("8  Retention tab", (1310, 1000), (-m.x_tab, 44.5 + root, 8)),
+        ("8  Retention screw\n    M3x25 and nut, through\n    tab and longeron", (1640, 1040), at("J12_1_screw")),
+        ("Longeron (fuselage)", (2130, 540), at("longeron_R", 72, 0, 0)),
+    ], **view, title="Right wing, exploded and upside down. Numbers are the steps in the assembly guide.", band=130)
+
+
 def main():
     cfg = yaml.safe_load((ROOT / "config/detail_design.yaml").read_text())
     x_le = json.loads((ROOT / "out/detail/summary.json").read_text())["wing_LE_station"]
@@ -167,6 +238,8 @@ def main():
         elif n.startswith(("spar", "wing_pin", "wing_joint_rod_R", "servo_aileron_R", "servo_arm_aileron_R", "aileron_pushrod_R")):
             acts.append(actor(p.solid.val(), color_of(n, p.kind)))
     shot(acts, out / "wing-inside.png", (-m.x_le - 88, 285, 10), (0, -.0001, 1), (1, 0, 0), 108, (2000, 800))
+
+    wing_exploded(m, out / "wing-exploded.png")
 
     # propeller alone, vane drive, aileron drive
     shot(A(lambda n: n.startswith(("propeller", "prop_"))), out / "propeller.png", (-m.x_prop, 0, 0), (-1, .35, -.3), (0, 0, -1), 108, (1000, 1000))

@@ -136,6 +136,8 @@ Push each leg fully into its socket, drill through the block with a sharp
 
 ## 9. Wing
 
+![Right wing, exploded, with the step numbers below](img/wing-exploded.png)
+
 Print each panel standing on its joint face with an 8 mm brim. The only
 support is in the open servo pocket. Remove it from below.
 
