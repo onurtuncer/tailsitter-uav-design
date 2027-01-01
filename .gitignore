@@ -212,3 +212,5 @@ src/conceptual_design/_version.py
 # Detail design CAD exports: regenerate with scripts/build_detail_design.py
 out/detail/step/
 out/detail/stl/
+out/stand/step/
+out/stand/stl/

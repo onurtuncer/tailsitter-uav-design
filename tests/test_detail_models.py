@@ -10,6 +10,7 @@ import yaml
 
 from conceptual_design.detail.power import Drive, mission
 from conceptual_design.detail.section import camber, coordinates
+from conceptual_design.detail.stand_calcs import run, shaft_speeds
 from conceptual_design.detail.stand import limits, predicted, table, torque_gap, uncapped, updated
 from conceptual_design.detail.trim import loads, ring_grid, wing_grid
 
@@ -105,3 +106,19 @@ def test_thrust_stand_howto_shows_the_current_predictions():
     lim = limits(CFG, M_STAND)
     assert table(CFG, M_STAND) in text
     assert f"{lim['T_land']:.1f} N at the landing charge" in text and f"at most {lim['P_hover']:.0f} W" in text
+
+
+def test_shaft_speeds_match_a_cantilever_when_the_first_bearing_is_far_stiffer():
+    """A point mass on an overhang with a vanishing span behind it is a cantilever: w2 = 3EI / (M L3)."""
+    E, d, L, M = 205e9, .008, .1, .5
+    f = shaft_speeds(E, d, 1e-6, L, M, 1e-9)[0]
+    assert f == pytest.approx(math.sqrt(3 * E * math.pi / 64 * d ** 4 / (M * L ** 3)) / 2 / math.pi, rel=.01)
+
+
+def test_stand_reads_every_planned_step():
+    """Both cells carry the largest load, and no planned step lies at a speed where the shaft shakes."""
+    g = CFG["rig"]
+    r = run(CFG, {"bare": (323, 573, 3.0e5), "duct": (784, 600, 3.1e6)})
+    assert all(c.ok for c in r["checks"])
+    rpm = [q["rpm"] for q in predicted(CFG, M_STAND)]
+    assert min(rpm) > g["rpm_min"]["bare"] and sorted(rpm)[1] > g["rpm_min"]["duct"]

@@ -16,6 +16,8 @@ is tagged.
   checks, torque table, BOM and A3 part drawings. Build it with
   `scripts/build_detail_design.py`; docs are in `docs/detail-design/`.
 
+- Thrust stand as a full design: printed drum and brackets, bought shaft,
+  bearings and load cells, 18 checks, drawings and a build guide (ADR-0037).
 - Thrust-stand test plan, and `scripts/thrust_stand.py`, which prints the
   expected readings and turns the results into configuration values. It also
   shows that a full battery needs a throttle cap of 89 %.

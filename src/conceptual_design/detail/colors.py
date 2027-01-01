@@ -1,6 +1,13 @@
 """detail/colors.py -- one colour per function, shared by STEP export and renders."""
 
 PALETTE = [  # first matching prefix wins
+    (("board",), (0.82, 0.68, 0.47)),                                   # thrust stand: plywood
+    (("beam", "post", "angle"), (0.78, 0.81, 0.84)),                    # thrust stand: aluminium frame
+    (("shaft", "linear_bearing", "holder"), (0.60, 0.64, 0.68)),        # thrust stand: shaft, bearings, holders
+    (("cell_",), (0.30, 0.69, 0.31)),                                   # load cells: green
+    (("drum",), (0.16, 0.60, 0.56)),                                    # thrust stand drum: teal
+    (("arm",), (0.93, 0.44, 0.13)),                                     # torque arm: orange
+    (("bearing_base", "bearing_cap", "thrust_bracket", "torque_bracket"), (0.70, 0.60, 0.86)),  # stand mounts: lilac
     (("camera_module", "camera_computer"), (0.12, 0.50, 0.30)),         # camera and computer boards: green
     (("camera_cradle", "tilt_lever"), (0.93, 0.44, 0.13)),              # tilting parts: orange
     (("servo_arm_camera", "camera_pushrod", "camera_keeper"), (0.86, 0.22, 0.18)),   # linkage: red

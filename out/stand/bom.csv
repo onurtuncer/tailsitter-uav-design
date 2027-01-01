@@ -1,0 +1,32 @@
+No,Item,Qty,Make or buy,Specification,Unit g
+TS-SC01,beam,1,buy,"Aluminium profile 30 x 60, slot 8, cut 350 mm",542.5
+TS-SC02,post,2,buy,"Aluminium profile 30 x 60, slot 8, cut 180 mm",279.0
+TS-SC03,board,1,buy,"Birch plywood 18 mm, 400 x 300",1468.8
+TS-SC04,angle,8,buy,"Corner bracket 30 x 30, slot 8",30.0
+TS-SC05,linear bearing,2,buy,"Linear bearing LM8UU 8 x 15 x 24, seals removed",15.0
+TS-S01,Bearing base,2,print,PETG,31.8
+TS-S02,Bearing cap,2,print,PETG,8.8
+TS-SC06,shaft,1,buy,Hardened chromed shaft 8 h6 x 300,118.5
+TS-S03,Motor drum,1,print,PETG,93.8
+TS-SC07,holder drum,2,buy,Shaft flange holder SHF8 with clamp screw,13.0
+TS-S04,Torque arm,1,print,PETG,41.0
+TS-SC08,cell thrust,1,buy,"Bar load cell 10 kg, 80 x 12.7 x 12.7, with HX711 board",30.0
+TS-S05,Thrust cell bracket,1,print,PETG,55.3
+TS-SC09,cell torque,1,buy,"Bar load cell 1 kg, 80 x 12.7 x 12.7, with HX711 board",30.0
+TS-S06,Torque cell bracket,1,print,PETG,29.4
+TS-SF01,"M3 heat-set insert, brass, 5.7 mm",12,buy,"M3 heat-set insert, brass, 5.7 mm",
+TS-SF02,M3x10 ISO 7380-1 A2,4,buy,M3x10 ISO 7380-1 A2,
+TS-SF03,M3x16 ISO 7380-1 A2,8,buy,M3x16 ISO 7380-1 A2,
+TS-SF04,M4 cap nut DIN 1587 A2,2,buy,M4 cap nut DIN 1587 A2,
+TS-SF05,M4x16 ISO 7380-1 A2,1,buy,M4x16 ISO 7380-1 A2,
+TS-SF06,M4x20 ISO 7380-1 A2,1,buy,M4x20 ISO 7380-1 A2,
+TS-SF07,"M5 heat-set insert, brass, 9.5 mm",2,buy,"M5 heat-set insert, brass, 9.5 mm",
+TS-SF08,M5 nyloc DIN 985 A2,2,buy,M5 nyloc DIN 985 A2,
+TS-SF09,M5x16 ISO 7380-1 A2,2,buy,M5x16 ISO 7380-1 A2,
+TS-SF10,M5x25 ISO 7380-1 A2,6,buy,M5x25 ISO 7380-1 A2,
+TS-SF11,M6 large washer DIN 9021 A2,4,buy,M6 large washer DIN 9021 A2,
+TS-SF12,M6 nyloc DIN 985 A2,4,buy,M6 nyloc DIN 985 A2,
+TS-SF13,M6x12 ISO 7380-1 A2,12,buy,M6x12 ISO 7380-1 A2,
+TS-SF14,M6x16 ISO 7380-1 A2,14,buy,M6x16 ISO 7380-1 A2,
+TS-SF15,M6x20 ISO 7380-1 A2,4,buy,M6x20 ISO 7380-1 A2,
+TS-SF16,"Slot-8 T-nut, M6",26,buy,"Slot-8 T-nut, M6",

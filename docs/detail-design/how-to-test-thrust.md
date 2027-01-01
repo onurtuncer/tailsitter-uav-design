@@ -22,31 +22,15 @@ Do it before you print the large parts.
   hand. Do not charge it until it is cool.
 - New propeller only. Throw it away if it touches anything.
 
-## 1. Build the stand
+## 1. Build and calibrate the stand
 
-```
-   thrust cell     rear bearing     front bearing     motor plate
-   [10 kg]<--ball--==[LM8UU]===========[LM8UU]==========|[motor]  propeller
-                        |  8 mm shaft slides and turns
-                        +-- 150 mm arm --> [1 kg cell]  torque
-```
+Follow [How to build the thrust stand](how-to-build-thrust-stand.md).
 
-1. Fix two LM8UU linear bearings in line, 150 mm apart, on a plate bolted to a
-   heavy bench. An 8 mm steel shaft runs through them. It can slide and turn.
-2. Bolt the real motor plate to the front end of the shaft with a flanged hub.
-   The shaft is pushed **away** from the propeller, onto the 10 kg cell, through
-   a steel ball so that torque does not reach that cell.
-3. Clamp a 150 mm arm on the shaft. Its tip rests on the 1 kg cell.
-4. Put a clamp collar on the shaft so that it cannot slide out forwards.
-5. Place the stand with 2 m of free air in front and behind.
-6. Calibrate both cells on the finished stand: hang 0, 1, 2, 3 and 4 kg over a pulley
-   for thrust, and 0 to 400 g at the arm for torque. Load up, then down. If up and down differ
-   by more than 2 %, the bearings stick: align them.
-
-Do not stay below 5000 rpm. The shaft with the drive on it can shake there.
+Do not hold any speed below 5000 rpm, or below 9000 rpm with the duct on. The shaft can
+shake there.
 
 Record thrust, torque, rpm, voltage and current at the battery side of the speed
-controller, and three temperatures: motor can, motor plate, speed controller.
+controller, averaged over 3 s, and three temperatures: motor can, motor plate, speed controller.
 
 ## 2. Bench checks, propeller off
 
@@ -99,7 +83,7 @@ at landing. Go up slowly to full throttle, watching the current, and hold for 5 
 
 Mount the whole duct with its stator tubes and vanes on the shaft, vanes at 0°.
 Turn the propeller by hand first and check the gap all round. Calibrate again,
-then repeat section 3.
+then repeat section 3. Leave out step 1: with the duct on, the shaft can shake at that speed.
 
 Compare thrust at the same **power**, not the same rpm. The design counts no
 gain from the duct. If the duct gives less thrust than the bare propeller, stop

@@ -141,7 +141,7 @@ procurement. `design_summary` (NB16, last) is
 a pure reader: design point, margins table, frozen hardware, and every
 standing finding collected programmatically from the handoffs.
 
-## Detail mechanical design (ADR-0020..0036)
+## Detail mechanical design (ADR-0020..0037)
 
 `src/conceptual_design/detail/` is a downstream consumer: it reads
 `config/detail_design.yaml` (millimetres, unlike the other configs) and
@@ -155,6 +155,11 @@ section (NACA 33112) and battery, unlike the conceptual study. Screws are
 declared once with `DetailModel.fix(...)`; holes, joint checks, torque table
 and BOM all derive from that list. Never edit `reference.md` by hand. CAD
 exports under `out/detail/{step,stl}` are not committed.
+
+The thrust stand (ADR-0037) is `rig:` in the same config, `stand_cad.py`,
+`stand_calcs.py` and `scripts/build_thrust_stand.py`. It reuses the aircraft's
+tail parts, so run it after any change to the tail. It writes `out/stand/`,
+`reference-thrust-stand.md` and the `stand-*.png` pictures.
 
 ## Hard rules
 
