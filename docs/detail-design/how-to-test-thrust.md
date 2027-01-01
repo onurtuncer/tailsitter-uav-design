@@ -61,7 +61,7 @@ voltage before the next one. Do the capped top step once.
 | 2 | 10.0 | 9217 | 0.16 | 24.1 | 9 | 207 | 10 |
 | 3 | 15.0 | 11288 | 0.23 | 23.9 | 16 | 374 | 10 |
 | 4 | 20.0 | 13035 | 0.31 | 23.7 | 24 | 576 | 10 |
-| 5 (hover) | 26.4 | 14987 | 0.41 | 23.3 | 38 | 883 | 10 |
+| 5 (hover) | 27.1 | 15181 | 0.42 | 23.3 | 39 | 918 | 10 |
 | 6 | 30.0 | 15964 | 0.47 | 23.1 | 47 | 1074 | 5 |
 | 7 | 35.0 | 17243 | 0.54 | 22.7 | 60 | 1367 | 5 |
 | top, full battery, throttle capped | 39.5 | 18307 | 0.61 | 23.2 | 71 | 1651 | 5 |
@@ -77,7 +77,7 @@ Stop at once if:
 Then discharge the battery until it rests at 3.75 V per cell, which is the state
 at landing. Go up slowly to full throttle, watching the current, and hold for 5 s.
 
-**Pass: at least 34.4 N at the landing charge.** That is 1.3 times the weight.
+**Pass: at least 35.3 N at the landing charge.** That is 1.3 times the weight.
 
 ## 4. Same steps with the duct and the tail
 
@@ -91,10 +91,10 @@ and look for a rubbing tip or a blocked inlet.
 
 ## 5. Torque the vanes can cancel
 
-Hold the hover thrust, 26.4 N. Move all four vanes together to 0°, 5°, 10°, 15° and
+Hold the hover thrust, 27.1 N. Move all four vanes together to 0°, 5°, 10°, 15° and
 20°, first one way, then the other.
 
-The stand now measures what is **left over**. The model says 0.41 N·m at 0° and
+The stand now measures what is **left over**. The model says 0.42 N·m at 0° and
 0.18 N·m at 20°. This is the open fault of the design: with 0.18 N·m left, the
 aircraft turns in hover. If less than 0.05 N·m is left at 15°, the fault does
 not exist and no change is needed. Otherwise the tail needs fixed blades or
@@ -103,14 +103,14 @@ larger vanes.
 ## 6. One mission
 
 1. Full battery, duct on. Hover thrust for 80 s.
-2. 15 minutes at about 161 W, the cruise power.
+2. 15 minutes at about 165 W, the cruise power.
 3. Hover thrust for 80 s again. Note the temperatures at the end.
 
 | Pass if | Limit | Model |
 |---|---|---|
-| Hover power | at most 1014 W | 883 W |
-| Charge left | at least 20 % | 26 % |
-| Battery | at most 60 °C on a 40 °C day | 50 °C |
+| Hover power | at most 994 W | 918 W |
+| Charge left | at least 20 % | 23 % |
+| Battery | at most 60 °C on a 40 °C day | 51 °C |
 | Motor can and speed controller | at most 90 °C | not modelled |
 | Motor plate | at most 60 °C | not modelled |
 

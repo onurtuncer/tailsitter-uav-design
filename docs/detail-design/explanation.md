@@ -102,7 +102,7 @@ on any contact ([ADR-0032](../../adr/0032-hidden-aileron-drive.md)).
 
 | Part | Sized by |
 |---|---|
-| Strut tubes, 10 x 6 | Bending at touchdown, and staying above shaft speed |
+| Strut rods, 10 mm solid | Staying above shaft speed, and bending at touchdown |
 | Stator tubes, 10 x 8 | Staying above shaft speed, not strength |
 | Wing spar length | Skin buckling outboard of a shorter spar |
 | Leg splay | Tipping in wind on the ground |
@@ -152,8 +152,12 @@ test or a design change settles them.
   [thrust-stand test](how-to-test-thrust.md) replaces the first two.
 - Full throttle on a full battery would overload the speed controller: about
   92 A against 80 A. The flight controller must cap the throttle at 89 % there.
+- The speed controller does not report rpm or current. Current comes from the
+  power module.
+- The motor in the design is not sold in Turkey. The choice is open
+  ([ADR-0038](../../adr/0038-buy-everything-in-turkey.md)).
 - The ESC cold plate keeps the shortfall reported in ADR-0009. Its area here
-  is 29 cm² against the 246 cm² that model asks for. Measure the ESC loss on
+  is 36 cm² against the 246 cm² that model asks for. Measure the ESC loss on
   the thrust stand before closing the skin.
 
 ## Nose and fuselage

@@ -16,6 +16,9 @@ is tagged.
   checks, torque table, BOM and A3 part drawings. Build it with
   `scripts/build_detail_design.py`; docs are in `docs/detail-design/`.
 
+- Parts sold in Turkey: solid 10 mm struts, SkyWalker 80 A speed controller with a
+  longer cold plate, HQProp Cine8 and RadioMaster RP1. The motor is still open.
+  Mass 2.77 kg, thrust-to-weight 1.41 at landing (ADR-0038).
 - Thrust stand as a full design: printed drum and brackets, bought shaft,
   bearings and load cells, 18 checks, drawings and a build guide (ADR-0037).
 - Thrust-stand test plan, and `scripts/thrust_stand.py`, which prints the

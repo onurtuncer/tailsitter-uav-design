@@ -1,12 +1,12 @@
 number,item,qty,kind,spec,unit_g,total_g
 TS-P01,"Lower shell, forward",1,print,"3D print, PETG",48.0,48.0
-TS-P02,"Lower shell, aft",1,print,"3D print, PETG",42.33,42.3
+TS-P02,"Lower shell, aft",1,print,"3D print, PETG",41.54,41.5
 TS-P03,"Lid, forward",1,print,"3D print, PETG",41.91,41.9
 TS-P04,"Lid, aft",1,print,"3D print, PETG",40.21,40.2
 TS-P05,Longeron,2,cut,"cut stock, AL6060",27.12,54.2
 TS-P06,Crossbeam,4,cut,"cut stock, AL6060",7.07,28.5
-TS-P07,ESC cold plate,1,cut,"cut stock, AL6061",14.81,14.8
-TS-C01,esc,1,cots,APD 80F3[X],30.0,30.0
+TS-P07,ESC cold plate,1,cut,"cut stock, AL6061",18.74,18.7
+TS-C01,esc,1,cots,"SkyWalker 80A, 2-6S (Motorobit)",72.0,72.0
 TS-C02,arming socket,1,cots,XT60E-M panel socket,5.0,5.0
 TS-C03,arming plug,1,cots,XT60 plug with a short wire loop and a red flag; remove before handling,6.0,6.0
 TS-C04,camera module,1,cots,"Waveshare IMX219-77 (or -120, same board)",8.7,8.7
@@ -35,7 +35,7 @@ TS-C19,ubec,1,cots,"Hobbywing UBEC 5A, 2-8S, set to 5 V",21.0,21.0
 TS-C20,tape ubec,1,cots,"VHB foam tape 1 mm, cut to the box",0.3,0.3
 TS-C21,airspeed,1,cots,Digital airspeed sensor board,5.0,5.0
 TS-C22,tape airspeed,1,cots,"VHB foam tape 1 mm, cut to the box",0.3,0.3
-TS-C23,rx,1,cots,ELRS receiver,5.0,5.0
+TS-C23,rx,1,cots,RadioMaster RP1 V2 ELRS receiver,5.0,5.0
 TS-C24,tape rx,1,cots,"VHB foam tape 1 mm, cut to the box",0.3,0.3
 TS-C25,tape flight controller,2,cots,"VHB foam tape 1 mm, cut to the box",0.2,0.4
 TS-C26,nose dome,1,cots,"Clear acrylic hemisphere, OD 80, 2 mm, no flange",22.75,22.7
@@ -63,10 +63,10 @@ TS-P31,Wing rear pin,1,cut,"cut stock, CFRP",3.62,3.6
 TS-P32,Spar saddle,2,print,"3D print, PETG",4.75,9.5
 TS-P33,Rear pin saddle,2,print,"3D print, PETG",3.5,7.0
 TS-P34,Tailcone,1,print,"3D print, PETG",96.0,96.0
-TS-P35,Duct strut tube,2,cut,"cut stock, CFRP",20.11,40.2
+TS-P35,Duct strut,2,cut,"cut stock, CFRP",31.42,62.8
 TS-P36,Motor plate,1,cut,"cut stock, AL6061",17.66,17.7
 TS-C31,motor,1,cots,"3115 1200KV, 24 mOhm (E-power X3115)",165.0,165.0
-TS-C32,propeller,1,cots,"HQProp 8x4.5x3, reinforced nylon (5 mm bore)",13.0,13.0
+TS-C32,propeller,1,cots,"HQProp Cine8 8x4.5x3, reinforced nylon (5 mm bore)",15.5,15.5
 TS-P37,Leg tube,4,cut,"cut stock, CFRP",8.09,32.4
 TS-C33,foot,4,cots,8 mm rubber tube cap,2.0,8.0
 TS-P38,Stator tube,4,cut,"cut stock, CFRP",3.99,16.0

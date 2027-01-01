@@ -122,3 +122,12 @@ def test_stand_reads_every_planned_step():
     assert all(c.ok for c in r["checks"])
     rpm = [q["rpm"] for q in predicted(CFG, M_STAND)]
     assert min(rpm) > g["rpm_min"]["bare"] and sorted(rpm)[1] > g["rpm_min"]["duct"]
+
+
+def test_plain_models_import_without_cadquery():
+    """GitHub runs the plain models without CadQuery, so none of them may pull it in."""
+    import subprocess
+    import sys
+    code = ("import sys; sys.modules['cadquery'] = None; "
+            "from conceptual_design.detail import power, trim, stand, stand_calcs, check")
+    subprocess.run([sys.executable, "-c", code], check=True)

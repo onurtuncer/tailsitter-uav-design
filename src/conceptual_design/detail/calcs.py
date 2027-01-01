@@ -8,35 +8,15 @@ Units N, mm, MPa.  Moments N.mm.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
 from typing import Dict, List
 
 from .analysis import cg, inertia
 from .cad import DetailModel, box, rot
+from .check import Check
 from .power import mission
 from .stand import uncapped
 from .trim import cruise_trim
 from .vanes import cruise_exit, vane_moment
-
-
-@dataclass
-class Check:
-    group: str
-    item: str
-    case: str
-    method: str
-    applied: float
-    allow: float
-    unit: str
-    factor: float
-
-    @property
-    def margin(self) -> float:
-        return self.allow / (self.factor * self.applied) - 1.0 if self.applied > 0 else 99.0
-
-    @property
-    def ok(self) -> bool:
-        return self.margin >= 0.0
 
 
 def tube_I(od, idd):
@@ -198,7 +178,7 @@ def run_checks(m: DetailModel, tab) -> Dict[str, object]:
 
     P = land["P"]
     Is = tube_I(*q["d_strut"])
-    add("Member", "Strut tube 10x6 CFRP", "LC3 landing", f"bending at tailcone wall, P = {P:.0f} N per leg",
+    add("Member", "Strut rod d10 CFRP" if not q["d_strut"][1] else f"Strut tube {q['d_strut'][0]:.0f}x{q['d_strut'][1]:.0f} CFRP", "LC3 landing", f"bending at tailcone wall, P = {P:.0f} N per leg",
         land["M_wall"] * q["d_strut"][0] / 2 / Is, CF["s_comp"], "MPa", U)
     add("Member", "Leg tube 8x6 CFRP", "LC3 landing", "bending at socket mouth",
         land["M_leg"] * 4 / I8, CF["s_comp"], "MPa", U)

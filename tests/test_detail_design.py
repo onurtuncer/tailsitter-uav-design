@@ -42,7 +42,7 @@ def test_vanes_cannot_hold_the_propeller_reaction(built):
     """Open finding of ADR-0023, pinned: change it on purpose, not by accident."""
     h = built[2]["hover"]
     assert h["vane_roll"] == pytest.approx(0.23, abs=0.02)
-    assert h["Q"] == pytest.approx(0.405, abs=0.01)
+    assert h["Q"] == pytest.approx(0.425, abs=0.01)
 
 
 def test_cartridge_bosses_grow_out_of_the_shell(built):
@@ -514,9 +514,9 @@ def test_modes_clear_the_shaft_speed(built):
 
 def test_regression_pins(built):
     _, m, r = built
-    assert r["M"] == pytest.approx(2.697, abs=0.03)
-    assert r["cg"] == pytest.approx(344.8, abs=3.0)
-    assert r["prop"]["TW_land"] == pytest.approx(1.46, abs=0.03)
+    assert r["M"] == pytest.approx(2.766, abs=0.03)
+    assert r["cg"] == pytest.approx(346.6, abs=3.0)
+    assert r["prop"]["TW_land"] == pytest.approx(1.41, abs=0.03)
     assert abs(r["trim"]["M"]) == pytest.approx(0.107, abs=0.03)
 
 

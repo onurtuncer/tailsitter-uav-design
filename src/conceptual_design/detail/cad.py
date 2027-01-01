@@ -363,8 +363,9 @@ class DetailModel:
 
         # belly window + ESC cold plate
         x0 = f["x_esc_plate"]
-        x1 = x0 + 80.0
-        self.x_esc = (x0 + 8, x0 + 66)
+        eL, eW, eH = self.c["cots"]["esc"]["dims"]
+        x1 = x0 + eL + 16.0                      # room for the plate screws at both ends
+        self.x_esc = (x0 + 8, x0 + 8 + eL)
         self.cut("shell_lower_aft", wedge(
             [(x0 + 7, -2), (x0 + 7, 2), (x0 + 20, 15), (x1 - 7, 15), (x1 - 7, -15), (x0 + 20, -15)], 40, 60))
         self.add("esc_cold_plate", box(x0, x1, -18, 18, 48.0, 50.0)
@@ -378,7 +379,7 @@ class DetailModel:
                 self.fix("J07 cold plate", "M3", 10, (x, y, z0), (0, 0, -1),
                          ["shell_lower_aft", "esc_cold_plate"], "nut", grip=z0 - 48.0, light=True)
         e = self.c["cots"]["esc"]
-        self.add("esc", box(*self.x_esc, -12.5, 12.5, 35.9, 47.9), "COTS", "cots",
+        self.add("esc", box(*self.x_esc, -eW / 2, eW / 2, 47.9 - eH, 47.9), "COTS", "cots",
                  mass=e["mass"], note=e["pn"])
         # arming plug: the last connection, made from outside with the lid closed
         ar = self.c["cots"]["arming"]

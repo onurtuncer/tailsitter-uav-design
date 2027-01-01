@@ -81,7 +81,7 @@ screw of the shaft holder 2 N·m.
 3. Fix the speed controller on its cold plate to the board, not to the drum.
    Leave a soft loop of at least 150 mm in every wire that goes to the drum:
    a stiff wire shows up as torque.
-4. For the duct test, push the two strut tubes through the duct and the drum,
+4. For the duct test, push the two strut rods through the duct and the drum,
    and finish the tail as in [How to assemble](how-to-assemble.md). Leave the
    legs off.
 

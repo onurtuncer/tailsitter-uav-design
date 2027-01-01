@@ -6,7 +6,7 @@ from typing import Dict, List
 
 import numpy as np
 
-from .calcs import Check
+from .check import Check
 from .power import Drive
 
 

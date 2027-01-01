@@ -39,7 +39,7 @@ TITLES = {
     "servo_cover": "Aileron servo cover", "aileron_coupler": "Aileron coupler", "aileron_shaft": "Aileron drive shaft", "aileron_liner": "Aileron slot liner",
     "aileron_hinge": "Aileron hinge beam", "hinge_pin": "Aileron hinge pin", "wing_joint_rod": "Wing joint rod", "spar": "Wing spar",
     "wing_pin": "Wing rear pin", "saddle_spar": "Spar saddle", "saddle_pin": "Rear pin saddle", "tailcone": "Tailcone",
-    "strut_tube": "Duct strut tube", "motor_plate": "Motor plate", "duct": "Duct with strut and leg blocks",
+    "strut_tube": "Duct strut", "motor_plate": "Motor plate", "duct": "Duct with strut and leg blocks",
     "leg_tube": "Leg tube", "stator_tube": "Stator tube", "centerbody": "Centerbody", "vane_cartridge": "Vane drive cartridge", "tail_fairing": "Tail fairing",
     "servo_strap": "Vane servo strap", "vane_shaft": "Vane shaft", "vane": "Jet vane", "vane_root_a": "Vane root clamp, screw-head half", "vane_root_b": "Vane root clamp, nut half", "vane_lever": "Vane lever",
 }

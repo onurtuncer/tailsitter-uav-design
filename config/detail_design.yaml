@@ -120,7 +120,7 @@ tail:
   r_duct_in: 104.5          # 2.5 mm tip clearance on the 204 mm prop
   t_duct: 1.0
   x_stator: [629.3, 639.5]
-  d_strut: [10.0, 6.0]      # landing case sizes it (docs/detail_design)
+  d_strut: [10.0, 0.0]      # solid rod: the duct must not shake at full throttle; 10x6 tube is not sold in Turkey (ADR-0038)
   d_stator: [10.0, 8.0]    # keeps the centerbody mode above 1/rev; bore carries servo wires
   L_strut: 250.0
   r_stator_in: 24.2         # four short tubes: inner end at the socket mouth, outer end in the duct pod
@@ -135,8 +135,8 @@ tail:
   vane_stop_deg: 25.0       # printed hard stops; the controller limits at 20
   vane_shaft_d: 4.0         # 3 mm put the vane bending mode on 1/rev
   vane_bearing: [4.0, 9.0, 4.0]   # bore, OD, width: 684ZZ
-  hover_T: 26.2             # N, hover thrust for the vane control check
-  hover_Q: 0.405            # N m, propeller torque there (power.py; a test keeps both in step)
+  hover_T: 27.1             # N, hover thrust for the vane control check
+  hover_Q: 0.425            # N m, propeller torque there (power.py; a test keeps both in step)
   x_servo: [622.8, 646.0]
   r_servo_top: 29.0
   vane_chord: 40.0
@@ -148,20 +148,20 @@ tail:
 cots:   # mass g, envelope mm.  source tag
   # 150 g without leads, 37 x 45.3 mm over all [V]; split of the length, leads 15 g [E].  Mount 19 x 19, M5 shaft: class standard [M]
   motor:   {pn: "3115 1200KV, 24 mOhm (E-power X3115)", mass: 165.0, d: 37.0, L_body: 29.0, L_shaft: 16.3, d_shaft: 5.0, pcd: 19.0}
-  prop:    {pn: "HQProp 8x4.5x3, reinforced nylon (5 mm bore)", mass: 13.0, d: 203.2, t_hub: 8.0, d_hub: 15.0,        # [V]
+  prop:    {pn: "HQProp Cine8 8x4.5x3, reinforced nylon (5 mm bore)", mass: 15.5, d: 203.2, t_hub: 9.0, d_hub: 18.0,        # [V]
             pitch: 114.3, beta_max_deg: 40.0,
             # radius, chord, t/c [E]
             planform: [[5.0, 8.0, 0.32], [16.0, 9.0, 0.24], [30.0, 16.0, 0.15], [44.0, 20.0, 0.115], [60.0, 18.8, 0.095],
                        [78.0, 15.6, 0.08], [90.0, 12.6, 0.07], [96.0, 9.8, 0.066], [100.0, 6.2, 0.065], [101.6, 2.6, 0.065]]}
   battery: {pn: "Masterflight 6S 5000 mAh 40C LiPo, XT60", mass: 720.0, dims: [155.0, 50.0, 44.0]}   # [V] three Turkish shops
   fc:      {pn: "Holybro Pixhawk 6C", mass: 59.3, dims: [84.8, 44.0, 12.4]}                        # [V] PX4 docs (repo catalog says 34.6)
-  esc:     {pn: "APD 80F3[X]", mass: 30.0, dims: [58.0, 25.0, 12.0]}                               # repo catalog
+  esc:     {pn: "SkyWalker 80A, 2-6S (Motorobit)", mass: 72.0, dims: [85.0, 40.0, 17.0]}            # [V] seller page; no telemetry (ADR-0038)
   # overall size, mass and torque [V].  Height is taken as case height although shops do not say whether
   # it includes the shaft; shaft offset 5.5 mm and diameter are to be measured [M]
   servo:   {pn: "EMAX ES3352", mass: 12.4, dims: [23.2, 9.2, 24.05], d_shaft: 4.8, T_4V8: 2400.0, T_6V: 2800.0}   # g.cm
   gps:     {pn: "Holybro M9N", mass: 32.0, d: 50.0, h: 14.4}                                       # [E]
   radio:   {pn: "SiK 100 mW", mass: 22.0, dims: [53.0, 28.0, 11.0]}                                # [E]
-  rx:      {pn: "ELRS receiver", mass: 5.0, dims: [20.0, 14.0, 4.0]}                               # [E]
+  rx:      {pn: "RadioMaster RP1 V2 ELRS receiver", mass: 5.0, dims: [20.0, 14.0, 4.0]}                               # [E]
   pm:      {pn: "Holybro PM02", mass: 20.0, dims: [36.0, 20.0, 11.0]}                              # [E]
   airspeed: {pn: "Digital airspeed sensor board", mass: 5.0, dims: [22.0, 18.0, 9.0]}                  # [E]
   ubec:    {pn: "Hobbywing UBEC 5A, 2-8S, set to 5 V", mass: 21.0, dims: [50.0, 17.0, 10.0]}        # [V] servos and camera computer

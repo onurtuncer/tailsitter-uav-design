@@ -77,7 +77,7 @@ the battery disconnected whenever the propeller is fitted.**
 ## 5. Duct
 
 1. Hold the duct over the tailcone.
-2. Push each strut tube in from outside: block, tailcone, far block. Centre
+2. Push each strut rod in from outside: block, tailcone, far block. Centre
    it to 0.5 mm.
 3. Check that the duct bore runs true to the motor axis within 0.5 mm, then
    tighten the clamps (J17).
@@ -128,8 +128,10 @@ lever set screw once the cartridge is in.
 4. Fit J20 from aft, between the four cartridge bosses, then J19 at the four outer
    ends.
 5. A standard servo plug is about as wide as the 8 mm tube bore. Lead bare wires, one servo per
-   tube, past the cross screws to the outer tube end, along the blocks and in
-   through the strut tubes. Sleeve them at the tube mouth. Crimp a
+   tube, past the cross screws to the outer tube end and along the blocks. The
+   struts are solid: tape the wires flat along the aft side of each strut and lead
+   them in through a cooling slot of the tailcone. Keep them clear of the
+   propeller. Sleeve them at the tube mouth and at the slot. Crimp a
    micro plug on each hub end and on each servo lead.
 6. Join the four plugs. Slide the cartridge in from aft, shafts in their slots,
    and tuck the plugs into its centre hole. Fit the tail
