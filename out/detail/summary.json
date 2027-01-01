@@ -1,129 +1,180 @@
 {
- "M": 2.2883894263438873,
- "cg": 360.6725293195228,
+ "M": 2.6960393316652933,
+ "cg": 344.73274586718924,
  "prop": {
-  "CT": 0.15345067166566032,
-  "rpm_hover": 15877.30201570342,
-  "P_hover": 828.5278939359649,
-  "I_hover": 38.35777286740578,
-  "T_max": 28.441599807550645,
-  "TW": 1.2673699726504064,
-  "rpm_max": 17874.27406307749,
-  "Q_max": 500.0562021427305,
-  "rpm465": 10044.0,
-  "T465": 8.980708584563027,
-  "P_max": 1170.0,
-  "tip_speed": 190.17382364723954
+  "rpm_hover": 14986.811024716557,
+  "P_hover": 882.6380972120508,
+  "I_hover": 41.31276745887697,
+  "V_hover": 21.36477780363263,
+  "Q_hover": 0.4106399537856607,
+  "T_max": 39.451775948419694,
+  "TW": 1.4921746538663128,
+  "rpm_max": 18307.07920569143,
+  "Q_max": 612.7465309037968,
+  "I_max": 71.15361481665383,
+  "P_max": 1651.3116601383285,
+  "T_land": 38.50616740325668,
+  "TW_land": 1.4564091383818782,
+  "soc_land": 0.2589730385338276,
+  "E_used": 82.25399272274518,
+  "E_nom": 111.00000000000001,
+  "T_batt": 49.70071277334629,
+  "P_cruise": 151.08065206785972,
+  "loss_ratio": 2.8049460487775675,
+  "CT": 0.20290840387782194,
+  "tip_speed": 194.77866569982416
  },
  "land": {
   "k": 15.325714508734688,
-  "F": 211.05432079139365,
-  "P": 105.52716039569682,
-  "n": 9.404671698464984,
-  "stroke": 13.771254884795487,
+  "F": 231.42144470757077,
+  "P": 115.71072235378539,
+  "n": 8.752995419147764,
+  "stroke": 15.10020590398413,
   "a": 39.383299853124996,
   "rp": 115.0,
   "rf": 232.0,
   "th": 0.529317069719056,
   "lf": 204.70543990118657,
-  "M_wall": 20326.29341128912,
-  "M_pod": 12346.677766296529,
-  "M_leg": 10907.791806788855
+  "M_wall": 22287.81751139739,
+  "M_pod": 13538.154515392891,
+  "M_leg": 11960.413456739881
  },
  "tip": {
-  "angle": 21.553354309296417,
-  "V_tip": 8.570142003525893,
-  "V_old": 5.9811300748427305,
-  "h": 415.3274706804772,
+  "angle": 20.8262008515443,
+  "V_tip": 9.105750357786107,
+  "V_old": 6.354932893359017,
+  "h": 431.26725413281076,
   "r": 164.04877323527904
  },
  "vib": {
-  "f_1rev": 264.6217002617237,
-  "f_1rev_max": 297.9045677179582,
-  "f_3rev": 793.8651007851711,
+  "f_1rev": 249.78018374527593,
+  "f_1rev_max": 305.1179867615238,
+  "f_3rev": 749.3405512358278,
   "f_centerbody": [
    363.4566774873403,
    726.9133549746806
   ],
   "f_duct": [
-   344.8397807876635,
-   689.679561575327
+   344.4717781000578,
+   688.9435562001156
   ],
   "k_fc": 3.3829529786185137,
-  "Tr": 0.06444552036651292,
+  "Tr": 0.07084381741622191,
   "m_aft": 0.23301088462714162,
-  "F_imbalance": 17.5179815862593
+  "F_imbalance": 18.37660842455934
  },
  "ctl": {
   "I": [
-   0.04723859531069608,
-   0.09481684123378936,
-   0.13615243170060334
+   0.04784423389882103,
+   0.11005304525052585,
+   0.15162624760532667
   ],
-  "arm": 0.29872747068047717,
-  "ddot_pitch": 90.87722865212756,
-  "ddot_yaw": 63.28709412861239,
-  "ddot_roll": 47.72772376605574
+  "arm": 0.3146672541328107,
+  "ddot_pitch": 108.13606403257546,
+  "ddot_yaw": 78.48709135879659,
+  "ddot_roll": 76.67489287117633
  },
- "spar_defl": 26.9994725437066,
- "F_pin": 26.246207920386517,
- "F_vane": 2.357898517441439,
+ "trim": {
+  "alpha": 2.6797607215161774,
+  "M": -0.10801326437892818,
+  "M_wing": -0.2564276891483188,
+  "M_duct": 0.07890162576339232,
+  "M_hull": 0.06951279900599831,
+  "L_duct": -0.3787027897062709,
+  "static_margin": 0.10310575145773335,
+  "vane": 0.37308189835031524,
+  "V_stall": 13.598269612878472,
+  "z_cg": 0.5938453877023717
+ },
+ "spar_defl": 31.809113900839808,
+ "F_pin": 11.979421513932383,
+ "F_vane": 3.2706769186209734,
  "hover": {
-  "V": 25.05514342628191,
-  "q": 384.503129918329,
+  "V": 27.097144648371497,
+  "q": 449.73133945804545,
   "swirl": [
-   23.47690734552339,
-   13.580252774008319,
-   9.578184926435897
+   20.843795492552456,
+   11.95597708551366,
+   8.41437875967574
   ],
-  "Q": 0.395,
-  "vane_roll": 0.19751119987883894,
-  "short": 0.19748880012116107,
-  "roll0": 0.1581611701341418,
-  "roll10": 0.039350029744697146,
-  "F0": 0.5546955667513055,
-  "F20": 0.6683204220328115,
-  "pitch10": 0.1503896418567463,
-  "pitch20": 0.2730011449946088,
+  "Q": 0.405,
+  "vane_roll": 0.22803408557611532,
+  "short": 0.1769659144238847,
+  "roll0": 0.16400752829962362,
+  "roll10": 0.0640265572764917,
+  "F0": 0.5790442663234665,
+  "F20": 0.7706427143512197,
+  "pitch10": 0.2077064532383839,
+  "pitch20": 0.3566343136003481,
   "slope": 2.6390961828628563,
   "wind": [
-   1.4414601034982006,
-   2.5284357565055373
+   1.730234162165795,
+   3.0020884308157205
   ],
   "f_vane": 841.7731950759934,
   "play": 0.4583662361046586
  },
- "wing_LE_station": 325.2,
- "spar_station": 378.33,
- "n_parts": 453,
- "n_checks": 116,
- "n_failed": 1,
+ "wing_LE_station": 309.4,
+ "spar_station": 362.53,
+ "n_parts": 463,
+ "n_checks": 129,
+ "n_failed": 2,
  "clashes": [],
  "motion_clashes": [],
  "min_margins": [
   [
-   -0.5,
+   -0.65,
+   "Crosswind in hover",
+   "Steady wind",
+   "target speed against the lower estimate of what the vanes hold"
+  ],
+  [
+   -0.44,
    "Propeller reaction in hover",
    "All four vanes at full travel",
    "propeller torque against the most the vanes can hold"
   ],
   [
+   0.08,
+   "Battery energy",
+   "Mission",
+   "hover, cruise and avionics, with 20 % left after landing"
+  ],
+  [
    0.11,
-   "J16 plate-tailcone",
-   "LC4 torque + imbalance",
-   "insert pull-out: preload + factored tension"
+   "J04 tailcone-longeron",
+   "LC3 + 30 % side",
+   "bearing in PETG tongue, t = 5 mm"
+  ],
+  [
+   0.12,
+   "Speed controller current",
+   "Full throttle, full battery",
+   "battery side"
+  ],
+  [
+   0.12,
+   "Thrust-to-weight, landing",
+   "Hover",
+   "same, pack at 26 % after the mission"
+  ],
+  [
+   0.13,
+   "Stall speed",
+   "Level flight",
+   "stall at 13.6 m/s; cruise is at least 1.3 times faster"
   ],
   [
    0.14,
-   "J30 camera board",
-   "LC5 10 g",
-   "insert pull-out: preload + factored tension"
+   "Motor heat, power",
+   "Hover",
+   "against a 3115 motor its maker runs for 127 s"
   ],
   [
    0.14,
-   "J33 camera computer",
-   "LC5 10 g",
-   "insert pull-out: preload + factored tension"
+   "Pod, strut socket",
+   "LC3 landing",
+   "couple bearing 6M/(d L^2)"
   ],
   [
    0.15,
@@ -132,46 +183,16 @@
    "insert pull-out from the coupler"
   ],
   [
-   0.17,
-   "Aileron slot, PETG",
-   "LC6 fully stalled aileron",
-   "0.6 mm wall over the liner, 6 mm wide plate pushed at its middle"
+   0.15,
+   "Leg tube 8x6 CFRP",
+   "LC3 landing",
+   "bending at socket mouth"
   ],
   [
-   0.19,
-   "J27 nose ring",
-   "LC5 10 g + dome drag at 35 m/s",
-   "insert pull-out: preload + factored tension"
-  ],
-  [
-   0.21,
-   "Camera pivot arms",
-   "Vibration",
-   "sideways mode above 1/rev in hover, frame plate taken as rigid"
-  ],
-  [
-   0.21,
-   "J22 servo strap",
-   "LC5 10 g + horn load",
-   "insert pull-out: preload + factored tension"
-  ],
-  [
-   0.22,
-   "J04 tailcone-longeron",
-   "LC3 + 30 % side",
-   "bearing in PETG tongue, t = 5 mm"
-  ],
-  [
-   0.22,
-   "J29 camera unit",
-   "LC5 10 g",
-   "insert pull-out: preload + factored tension"
-  ],
-  [
-   0.23,
-   "J32 camera servo strap",
-   "LC5 10 g",
-   "insert pull-out: preload + factored tension"
+   0.15,
+   "Thrust-to-weight, full battery",
+   "Hover",
+   "bench table and pack model, duct gain not counted"
   ]
  ],
  "joints": {
@@ -182,7 +203,7 @@
    "F": 339.2920065876977
   },
   "J03 longeron-crossbeam": {
-   "n": 10,
+   "n": 8,
    "size": "M3",
    "T": 0.45,
    "F": 749.9999999999999
@@ -217,8 +238,8 @@
    "T": 0.20357520395261863,
    "F": 339.2920065876977
   },
-  "J11 tray-crossbeam-shelf": {
-   "n": 4,
+  "J11 cradle-longeron": {
+   "n": 8,
    "size": "M3",
    "T": 0.20357520395261863,
    "F": 339.2920065876977
@@ -226,8 +247,8 @@
   "J12 wing retention": {
    "n": 2,
    "size": "M3",
-   "T": 0.063,
-   "F": 104.99999999999999
+   "T": 0.252,
+   "F": 419.99999999999994
   },
   "J13 spar saddle": {
    "n": 4,
@@ -348,6 +369,12 @@
    "size": "M2",
    "T": 0.02,
    "F": 50.0
+  },
+  "J38 arming socket": {
+   "n": 2,
+   "size": "M2",
+   "T": 0.04655840312620073,
+   "F": 116.39600781550182
   }
  }
 }

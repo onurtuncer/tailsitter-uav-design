@@ -34,7 +34,7 @@ TITLES = {
     "lid_aft": "Lid, aft", "longeron": "Longeron", "crossbeam": "Crossbeam", "nose_ring": "Nose ring", "camera_frame": "Camera frame", "camera_cradle": "Camera cradle",
     "camera_strap": "Camera servo strap", "tilt_lever": "Camera tilt lever", "pitot_mast": "Pitot mast", "pitot_block": "Pitot mast inner block",
     "esc_cold_plate": "ESC cold plate", "fc_tray": "Flight controller tray",
-    "gps_bridge": "GPS bridge", "avionics_shelf": "Avionics shelf", "battery_tray": "Battery tray",
+    "gps_bridge": "GPS bridge", "battery_tray": "Battery cradle",
     "wing_inner": "Wing panel, inner", "wing_outer": "Wing panel, outer", "wing_tip": "Wing tip cap", "wing_root": "Wing root plate", "aileron": "Aileron",
     "servo_cover": "Aileron servo cover", "aileron_coupler": "Aileron coupler", "aileron_shaft": "Aileron drive shaft", "aileron_liner": "Aileron slot liner",
     "aileron_hinge": "Aileron hinge beam", "hinge_pin": "Aileron hinge pin", "wing_joint_rod": "Wing joint rod", "spar": "Wing spar",
@@ -84,7 +84,9 @@ def notes_for(fam, part, cfg):
         "duct": [f"Bore dia {2 * q['r_duct_in']:.1f} +0.4/0: prop dia 204 leaves 2.5 radial clearance. Runout to motor axis 0.5 max.",
                  "Print inlet lip down, axis vertical, so the leg sockets need no support. Blocks: 5 perimeters."],
         "motor_plate": ["4x 3.3 on PCD 19 and 4x 3.3 on PCD 68. Flatness 0.05. PCD 19 true position 0.1 to the outside diameter."],
-        "longeron": ["8 x 8 x 1 EN AW-6060 tube. L and R are mirror images. Two 5.0 rivet-nut holes in the top face."],
+        "longeron": ["8 x 8 x 1 EN AW-6060 tube. L and R are mirror images. Two 3.3 holes in the top face, one wall only, with nut blocks behind.",
+                     "Bond the nut blocks in with epoxy, pulled up by a greased screw, before any cross screw is fitted."],
+        "battery_tray": ["100 % full. Low support under the lugs only. The avionics tape to the underside of the floor."],
         "vane_shaft": ["4 h6 ground pin. Two opposed flats 0.6 deep, 4 long, at the vane root. Round at the lever, where the set screw sets neutral."],
         "wing_inner": ["L panel is the mirror image. Bond to the outer panel on spar and joint rod with 30-min epoxy.",
                        "Geodetic ribs 0.5 thick cross at 90 deg; a 9 x 4.5 slot takes the servo lead. Do not ream the spar bore, only its tight end."],
@@ -125,7 +127,7 @@ def main():
     ap.add_argument("--no-drawings", action="store_true")
     a = ap.parse_args()
     cfg = yaml.safe_load((ROOT / "config/detail_design.yaml").read_text())
-    m, tab = solve_wing_station(cfg, 265.0)
+    m, tab = solve_wing_station(cfg, 309.4)
     r = run_checks(m, tab)
     clash = interferences(m)
     motion = motion_clashes(m) + withdraw_clashes(m) + camera_clashes(m)
@@ -167,6 +169,8 @@ def main():
              ["3-pin micro plug and socket pair, 1.25 mm (vane servo wires)", 4, 0.5],
              ["Servo extension lead, 3-pin, 450 mm (ailerons; mass counted in the harness)", 2, 0.0],
              ["Double-sided transfer tape 0.13 mm (servo pockets)", 1, 0.0],
+             ["Capacitor 470 uF 35 V, low ESR, at the speed controller (mass counted in the harness)", 1, 0.0],
+             ["XT60 plug, battery side of the arming loop (mass counted in the harness)", 1, 0.0], ["Silicone wire 12 AWG, main power (mass counted in the harness)", 1, 0.0],
              ["Epoxy, 30 min", 1, 0.0], ["Thermal pad 1 mm, 58 x 25 mm (ESC)", 1, 3.0]]
     with open(out / "bom.csv", "w", newline="") as fh:
         wr = csv.writer(fh)
@@ -195,7 +199,7 @@ def main():
                                     tolerance=0.05, angularTolerance=0.1)
 
     # ---- machine-readable summary
-    summ = {k: r[k] for k in ("M", "cg", "prop", "land", "tip", "vib", "ctl", "spar_defl", "F_pin", "F_vane", "hover")}
+    summ = {k: r[k] for k in ("M", "cg", "prop", "land", "tip", "vib", "ctl", "trim", "spar_defl", "F_pin", "F_vane", "hover")}
     summ.update(wing_LE_station=m.x_le, spar_station=m.x_spar, n_parts=len(m.parts),
                 n_checks=len(r["checks"]), n_failed=sum(not c.ok for c in r["checks"]), clashes=clash, motion_clashes=motion,
                 min_margins=sorted(((round(c.margin, 2), c.item, c.case, c.method) for c in r["checks"]))[:12],
@@ -243,12 +247,23 @@ def write_reference(cfg, m, tab, r, rows, hw, extra, clash, motion, prints):
          f"| Contacts while surfaces sweep ±20° and the vane cartridge is withdrawn | {len(motion)} |",
          f"| Strength checks, failed | {len(r['checks'])}, {sum(not c.ok for c in r['checks'])} |", "",
          "## Propulsion check", "",
-         "From the vendor static test of the EMAX 2812 (930 KV) with an 8060 three-blade prop at 25.2 V, no duct.", "",
+         "Battery, speed controller, motor and propeller solved together (ADR-0035). The propeller is from the Hobbywing bench table for the HQ 8x4.5x3, no duct.", "",
          "| Quantity | Value |", "|---|---|", f"| Thrust coefficient | {P['CT']:.3f} |",
          f"| Speed to hover | {P['rpm_hover']:.0f} rpm |", f"| Electrical power to hover | {P['P_hover']:.0f} W |",
-         f"| Maximum thrust at the 60 A battery limit | {P['T_max']:.1f} N |", f"| Thrust-to-weight | {P['TW']:.2f} |",
-         f"| Previous 465 KV motor, no-load speed on 6S | {P['rpm465']:.0f} rpm |",
-         f"| Thrust at that speed | {P['T465']:.1f} N |", "",
+         f"| Current and voltage in the landing hover | {P['I_hover']:.0f} A, {P['V_hover']:.1f} V |",
+         f"| Maximum thrust, full battery and at landing | {P['T_max']:.1f} N, {P['T_land']:.1f} N |",
+         f"| **Thrust-to-weight, full battery and at landing** | {P['TW']:.2f}, {P['TW_land']:.2f} |",
+         f"| Battery used in the mission | {P['E_used']:.0f} of {P['E_nom']:.0f} Wh |",
+         f"| Battery temperature after landing on a 40 °C day | {P['T_batt']:.0f} °C |",
+         f"| Voltage loss of the bench motor, times its data-sheet resistance | {P['loss_ratio']:.1f} |", "",
+         "## Cruise trim", "",
+         "Vortex lattice of wing and duct plus a slender hull, level flight at cruise speed (ADR-0036). Propeller inflow and legs are left out.", "",
+         "| Quantity | Value |", "|---|---|",
+         f"| Hull angle | {r['trim']['alpha']:.1f}° |",
+         f"| Pitching moment of wing, duct, hull | {r['trim']['M_wing']:+.2f}, {r['trim']['M_duct']:+.2f}, {r['trim']['M_hull']:+.2f} N·m |",
+         f"| Left for the vanes | {r['trim']['M']:+.2f} N·m |", f"| Most the vanes can hold in cruise | {r['trim']['vane']:.2f} N·m |",
+         f"| Static margin of the whole aircraft | {100 * r['trim']['static_margin']:.0f} % of chord |",
+         f"| Stall speed | {r['trim']['V_stall']:.1f} m/s |", f"| CG below the thrust line | {r['trim']['z_cg']:.1f} mm |", "",
          "## Hover control", "",
          "Flow in the duct exit with four movable vanes and nothing else (ADR-0023).", "",
          "| Quantity | Value |", "|---|---|",

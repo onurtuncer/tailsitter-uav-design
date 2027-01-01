@@ -191,7 +191,7 @@ def wing_exploded(m, fn):
 def wing_root(m, fn):
     """Root plate and retention tab: from the fuselage side, and in place on the longeron."""
     names = [n for n in m.parts if n.startswith(("wing_R_inner", "wing_root_R", "J12_1_insert"))]
-    fuse = [n for n in m.parts if n.startswith(("longeron_R", "spar", "wing_pin", "saddle_spar_R", "saddle_pin_R", "J12_1", "J13", "J14", "crossbeam_4"))]
+    fuse = [n for n in m.parts if n.startswith(("longeron_R", "spar", "wing_pin", "saddle_spar_R", "saddle_pin_R", "J12_1", "J13", "J14", "crossbeam_3"))]
     fuse = [n for n in fuse if m.parts[n].solid.val().Center().y > -1]
     keep = box(m.x_le - 5, m.x_le + 190, -20, 130, -40, 60)
     below = box(m.x_le - 5, m.x_le + 190, 40, 140, 13.2, 60)
@@ -314,7 +314,7 @@ def main():
         x = z = 0
         if n.startswith(("lid", "J06")):
             z = -130
-        elif n.startswith(("shell", "J01", "J07", "esc")):
+        elif n.startswith(("shell", "J01", "J07", "J38", "esc", "arming")):
             z = 130
         if n.startswith(("nose", "camera", "J27", "J29", "J30", "J31", "J32", "J33", "computer", "tilt", "servo_camera", "servo_arm_camera")):
             x = 110

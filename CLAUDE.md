@@ -141,13 +141,17 @@ procurement. `design_summary` (NB16, last) is
 a pure reader: design point, margins table, frozen hardware, and every
 standing finding collected programmatically from the handoffs.
 
-## Detail mechanical design (ADR-0020..0022)
+## Detail mechanical design (ADR-0020..0036)
 
 `src/conceptual_design/detail/` is a downstream consumer: it reads
 `config/detail_design.yaml` (millimetres, unlike the other configs) and
 writes `out/detail/` and `docs/detail-design/reference.md`. Run
 `python scripts/build_detail_design.py` in a CadQuery environment after any
-change; it exits 1 on a failed check or an interference. Screws are
+change; it exits 1 on a failed check or an interference. It needs
+no notebook output. `power.py` solves battery, motor and propeller over the
+mission (ADR-0035) and `trim.py` the cruise trim (ADR-0036); both have
+known-answer tests without CadQuery. The detail design uses its own wing
+section (NACA 33112) and battery, unlike the conceptual study. Screws are
 declared once with `DetailModel.fix(...)`; holes, joint checks, torque table
 and BOM all derive from that list. Never edit `reference.md` by hand. CAD
 exports under `out/detail/{step,stl}` are not committed.

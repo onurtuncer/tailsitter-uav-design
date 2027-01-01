@@ -1,0 +1,65 @@
+"""Known-answer tests for the trim, power and section models (ADR-0035, ADR-0036).  No CadQuery needed."""
+import math
+from pathlib import Path
+
+import numpy as np
+import pytest
+import yaml
+
+from conceptual_design.detail.power import Drive, mission
+from conceptual_design.detail.section import camber, coordinates
+from conceptual_design.detail.trim import loads, ring_grid, wing_grid
+
+CFG = yaml.safe_load((Path(__file__).resolve().parents[1] / "config/detail_design.yaml").read_text())
+Q = .5 * 1.225 * 400
+
+
+def test_flat_wing_lift_slope():
+    """Aspect ratio 6: lifting-surface theory gives 4.2 to 4.3 per radian."""
+    L = loads([wing_grid(0, 1, 6, lambda f: 0.0, nc=8)], .02, .25)[0, 0]
+    assert L / (Q * 6 * .02) == pytest.approx(4.25, abs=.1)
+
+
+def test_ring_wing_carries_twice_a_flat_ellipse():
+    """Ribner: an annular wing lifts like two elliptical wings of its own diameter and chord."""
+    d, c = 1.0, .3
+    L = loads([ring_grid(0, c, d / 2)], .02, 0)[0, 0] / (Q * .02)
+    assert L == pytest.approx(2 * math.pi / 4 * d * c * 2 * math.pi / (1 + math.pi * c / (2 * d)), rel=.1)
+
+
+@pytest.mark.parametrize("name, cm", [("4412", -.106), ("33112", 0.0), ("23112", 0.0)])
+def test_pitching_moment_of_the_camber_line(name, cm):
+    """Thin-aerofoil values about the quarter chord: -0.106 for the 4412, zero for reflex camber by design."""
+    L, M = loads([wing_grid(0, 1, 200, lambda f: camber(name, f)[0], nc=24, ns=60)], 0, .25)[0]
+    assert M / (Q * 200) == pytest.approx(cm, abs=.008)
+
+
+def test_naca_4412_coordinates_are_unchanged():
+    from conceptual_design.airfoil_selection import naca4_coordinates
+    for a, b in zip(coordinates("4412", 70), naca4_coordinates(.04, .4, .12, n=70)):
+        assert np.allclose(a, b)
+
+
+def test_reflex_section_is_12_percent_thick_and_closes():
+    xu, yu, xl, yl = coordinates("33112", 400)
+    assert max(a - b for a, b in zip(yu, yl)) == pytest.approx(.12, abs=.002)
+    assert abs(yu[-1] - yl[-1]) < .004
+
+
+def test_power_model_never_flatters_the_bench_table():
+    """Same motor and propeller as the vendor: thrust within 6 %, power 0 to 12 % above the measurement."""
+    d, t = Drive(CFG), CFG["power"]["test_motor"]
+    for g, P, n in CFG["power"]["prop_test"]:
+        i, v = d.motor(n, t["KV"], t["I0"], t["R"] * d.loss_ratio)
+        assert d.kT * n * n == pytest.approx(g, rel=.06)
+        assert -.001 < i * v / P - 1 < .13, g
+
+
+def test_old_battery_would_fail_at_landing():
+    """The check must be able to fail: six P50B cells cannot land this aircraft."""
+    import copy
+    c = copy.deepcopy(CFG)
+    c["power"]["battery"].update(V_nom=3.6, R_cell=.0128, R_leads=.010, T_amb=40.0)
+    c["cots"]["battery"]["mass"] = 450.0
+    r = mission(c, 2.42)
+    assert r["TW_land"] < 1.3 and r["T_batt"] > 70

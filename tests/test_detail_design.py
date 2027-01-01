@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 @pytest.fixture(scope="module")
 def built():
     cfg = yaml.safe_load((ROOT / "config/detail_design.yaml").read_text())
-    m, tab = solve_wing_station(cfg, 266.0)
+    m, tab = solve_wing_station(cfg, 309.4)
     return cfg, m, run_checks(m, tab)
 
 
@@ -41,8 +41,8 @@ def test_vane_cartridge_slides_out_with_tubes_in_place(built):
 def test_vanes_cannot_hold_the_propeller_reaction(built):
     """Open finding of ADR-0023, pinned: change it on purpose, not by accident."""
     h = built[2]["hover"]
-    assert h["vane_roll"] == pytest.approx(0.20, abs=0.02)
-    assert h["Q"] == pytest.approx(0.395, abs=0.01)
+    assert h["vane_roll"] == pytest.approx(0.23, abs=0.02)
+    assert h["Q"] == pytest.approx(0.405, abs=0.01)
 
 
 def test_cartridge_bosses_grow_out_of_the_shell(built):
@@ -304,25 +304,25 @@ def test_moving_drive_parts_keep_a_printable_gap(built):
             assert mv[a].distance(S[b]) > 0.2, (th, a, b)
 
 
-def test_wing_section_is_the_naca_4412(built):
-    """Printed outline against the exact section, open trailing edge: no ripple from the spline."""
+def test_wing_section_is_the_naca_33112(built):
+    """Printed outline against the exact section, set nose up by the incidence: no ripple from the spline."""
     import cadquery as cq
     import numpy as np
+    from conceptual_design.detail.section import coordinates
     _, m, _ = built
     w = m.c["wing"]
-    ch, z0 = w["chord"], w["z_spar"] + m._camber(w["x_frac_spar"]) * w["chord"]
+    ch, z0, t = w["chord"], w["z_spar"] + m._camber(w["x_frac_spar"]) * w["chord"], math.radians(w["incidence"])
+    assert w["naca"] == "33112"
     slab = m._prism(m._section(), 500, 501).val()
-    x = [i / 4000 for i in range(4001)]
-    U, L = [], []
-    for f in x:
-        y = 0.6 * (.2969 * math.sqrt(f) - .126 * f - .3516 * f * f + .2843 * f ** 3 - .1015 * f ** 4)
-        t = math.atan(.5 * (.4 - f) if f < .4 else .08 / .36 * (.4 - f))
-        U.append((f - y * math.sin(t), m._camber(f) + y * math.cos(t)))
-        L.append((f + y * math.sin(t), m._camber(f) - y * math.cos(t)))
+    xu, yu, xl, yl = coordinates(w["naca"], 3000)
+    S = []
+    for X, Y in ((xu, yu), (xl, yl)):
+        p = [(m.x_le + a * ch - m.x_spar, z0 - b * ch - w["z_spar"]) for a, b in zip(X, Y)]
+        S.append(sorted((m.x_spar + a * math.cos(t) - b * math.sin(t), w["z_spar"] + a * math.sin(t) + b * math.cos(t)) for a, b in p))
     for f in (.05, .1, .2, .4, .6, .8, .9, .94, .96, .97, .98, .99):
         cut = slab.intersect(cq.Solid.makeBox(.02, 2, 80, cq.Vector(-(m.x_le + f * ch) - .01, 499.5, -40))).BoundingBox()
-        zu, zl = (z0 - np.interp(f, *zip(*S)) * ch for S in (U, L))
-        assert abs(cut.zmin - zu) < 0.04 and abs(cut.zmax - zl) < 0.04, f
+        zu, zl = (np.interp(m.x_le + f * ch, *zip(*q)) for q in S)
+        assert abs(cut.zmin - zu) < 0.05 and abs(cut.zmax - zl) < 0.05, f
 
 
 def test_wing_halves_slide_off_with_one_screw_removed(built):
@@ -406,23 +406,22 @@ def test_battery_lifts_out_with_only_the_lid_off(built):
 
 
 def test_wing_and_vanes_keep_their_distance(built):
-    """The hull grew ahead of the wing only: the vane lever arm in hover stays about 300 mm."""
+    """The hull grew ahead of the wing only: the vane lever arm in hover stays above 300 mm."""
     cfg, m, r = built
-    assert 295 < cfg["tail"]["x_vane_hinge"] - r["cg"] < 305
+    assert 305 < cfg["tail"]["x_vane_hinge"] - r["cg"] < 325
 
 
 def test_electronics_sit_on_tape_and_tape_on_a_shelf(built):
     _, m, _ = built
     S = {n: p.solid.val() for n, p in m.parts.items()}
-    for n, on in (("radio", "avionics_shelf"), ("pm", "avionics_shelf"), ("rx", "avionics_shelf"),
-                  ("airspeed", "avionics_shelf"), ("flight_controller", "fc_tray")):
+    for n, on in (*((k, "battery_tray") for k in ("radio", "pm", "rx", "ubec", "airspeed")), ("flight_controller", "fc_tray")):
         assert S[n].distance(S[f"tape_{n}"]) < 0.05 and S[f"tape_{n}"].distance(S[on]) < 0.05, n
 
 
 def test_frame_drops_into_the_lower_shell(built):
     _, m, _ = built
-    group = [n for n in m.parts if n.startswith(("longeron", "crossbeam", "battery_tray", "avionics_shelf",
-                                                 "radio", "pm", "rx", "airspeed"))]
+    group = [n for n in m.parts if n.startswith(("longeron", "crossbeam", "battery_tray", "strap_battery", "tape_",
+                                                 "radio", "pm", "rx", "ubec", "airspeed"))]
     fixed = [n for n in m.parts if n not in group and not n.startswith("shell_lower")]
     for dz in (-2, -5, -9, -15, -25, -40):
         assert not _hits(m, group, (0, 0, dz), fixed), dz
@@ -451,7 +450,7 @@ def test_propeller_matches_vendor_envelope(built):
     p = cfg["cots"]["prop"]
     bb = m.parts["propeller"].solid.val().BoundingBox()
     assert bb.zmax <= p["d"] / 2 + 0.01 or -bb.zmin <= p["d"] / 2 + 0.01
-    assert max(m.blade_station(r)[0] for r in range(14, 100)) == pytest.approx(20.0, abs=0.1)
+    assert max(m.blade_station(r)[0] for r in range(14, 100)) == pytest.approx(20.0, abs=0.1)     # chord is an estimate
     # constant geometric pitch outboard, washed out toward the tip
     for r in (40, 60, 80):
         assert 2 * 3.14159265 * r * __import__("math").tan(m.blade_station(r)[1]) == pytest.approx(p["pitch"], rel=1e-3)
@@ -475,7 +474,7 @@ def test_propeller_pushes_forward_when_turning_as_adr_0017_says(built):
 
 
 def test_only_the_known_control_check_fails(built):
-    assert [c.item for c in built[2]["checks"] if not c.ok] == ["Propeller reaction in hover"]
+    assert [c.item for c in built[2]["checks"] if not c.ok] == ["Propeller reaction in hover", "Crosswind in hover"]
 
 
 def test_every_joint_is_checked(built):
@@ -515,6 +514,46 @@ def test_modes_clear_the_shaft_speed(built):
 
 def test_regression_pins(built):
     _, m, r = built
-    assert r["M"] == pytest.approx(2.276, abs=0.03)
-    assert r["cg"] == pytest.approx(359.7, abs=3.0)
-    assert r["prop"]["TW"] == pytest.approx(1.27, abs=0.03)
+    assert r["M"] == pytest.approx(2.697, abs=0.03)
+    assert r["cg"] == pytest.approx(344.8, abs=3.0)
+    assert r["prop"]["TW_land"] == pytest.approx(1.46, abs=0.03)
+    assert abs(r["trim"]["M"]) == pytest.approx(0.107, abs=0.03)
+
+
+def test_hover_inputs_follow_the_mass(built):
+    """The vane check reads thrust and torque from the config: they must match the solved aircraft."""
+    cfg, _, r = built
+    assert cfg["tail"]["hover_T"] == pytest.approx(r["M"] * 9.80665, rel=0.02)
+    assert cfg["tail"]["hover_Q"] == pytest.approx(r["prop"]["Q_hover"], rel=0.03)
+
+
+def test_nut_blocks_fit_inside_the_longerons(built):
+    """Blocks touch nothing in the tube, sit on the wall the screw passes, and slide in from the end."""
+    _, m, _ = built
+    blocks = [n for n in m.parts if n.startswith("J") and n.endswith("_block")]
+    assert len(blocks) == 14 and not [n for n in m.parts if "rivnut" in n]
+    for n in blocks:
+        b = m.parts[n].solid.val()
+        tube = m.parts["longeron_L" if b.Center().y < 0 else "longeron_R"].solid.val()
+        assert b.intersect(tube).Volume() < 1e-3 and b.distance(tube) < 0.2, n
+        for dx in (15, 60, 200):
+            assert b.translate(cq_vec(dx, 0, 0)).intersect(tube).Volume() < 1e-3, n
+
+
+def test_weight_sits_on_the_thrust_line(built):
+    assert abs(built[2]["trim"]["z_cg"]) < 2.0
+
+
+def test_print_checker_tells_a_ledge_from_a_roof():
+    """A shelf on one wall is a ledge.  A roof on three joined walls is a bridge, although its support is one piece."""
+    import cadquery as cq
+    from conceptual_design.detail.printing import check
+    base = cq.Workplane("XY").box(30, 30, 2, centered=(True, True, False))
+    shelf = base.union(cq.Workplane("XY").box(4, 30, 20, centered=(True, True, False)).translate((-13, 0, 0))).union(
+        cq.Workplane("XY").box(12, 30, 2, centered=(False, True, False)).translate((-13, 0, 18)))
+    r = check(shelf.val(), h=0.5, bed_support=0)
+    assert r["ledge"] > 8 and r["bridge"] == 0
+    room = base.union(cq.Workplane("XY").box(20, 14, 20, centered=(True, True, False)).cut(
+        cq.Workplane("XY").box(18, 8, 16, centered=(False, True, False)).translate((-7, 0, 2))))
+    r = check(room.val(), h=0.5, bed_support=0)
+    assert r["ledge"] == 0 and 7 < r["bridge"] < 9

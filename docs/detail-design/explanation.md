@@ -108,16 +108,35 @@ on any contact ([ADR-0032](../../adr/0032-hidden-aileron-drive.md)).
 | Leg splay | Tipping in wind on the ground |
 | Screw torque | Pressure under the head on plastic, not the screw |
 
-## Two problems the structure cannot fix
+## Why the battery, motor and propeller belong together
 
-- **Thrust.** The largest thrust the battery can feed is about 1.15 times
-  the weight, without crediting the duct. That is too little for control in
-  gusts. A duct that adds 13 % or more would bring it to 1.3.
-- **Battery heat.** Hover current of 44 A takes the pack to about 80 °C by
-  the end of the mission on a 40 °C day. The limit is 60 °C.
+A battery gives its lowest voltage at landing, which is when the aircraft
+needs thrust most. The design therefore solves pack, motor and propeller
+together, minute by minute, and applies the thrust target at landing.
 
-Both improve with less mass or a shorter hover. See
-[ADR-0022](../../adr/0022-motor-and-propeller-match.md).
+The flatter 8x4.5 propeller needs about a fifth less power than an 8x6 for the
+same thrust. The larger motor wastes less voltage and has more metal to soak up
+heat. A LiPo pack is heavier than lithium-ion cells but sags much less.
+[ADR-0035](../../adr/0035-power-chain-solved-together.md) compares the options.
+
+## Why the wing points up and its tail curls up
+
+An ordinary wing section pitches the nose down. Most aircraft hold that with a
+tailplane. This one has only the vanes, and in cruise the jet on them is weak.
+A reflex section curls up at the trailing edge and balances itself.
+
+The duct matters too. It is a ring-shaped wing behind the CG, so when the hull
+flies nose up it lifts the tail. The wing is therefore set 4° nose up on the
+hull, and the hull and duct fly nearly level.
+[ADR-0036](../../adr/0036-reflex-wing-and-incidence.md) has the numbers.
+
+## What the vanes still cannot do
+
+- **Roll in hover.** They hold about half of the propeller reaction (ADR-0023).
+- **Crosswind in hover.** They hold 2 to 3 m/s against a target of 5 m/s.
+
+Both checks fail on purpose in the [reference](reference.md#checks), until a
+test or a design change settles them.
 
 ## What is not proven
 
@@ -125,7 +144,11 @@ Both improve with less mass or a shorter hover. See
 - The servo's shaft position and the motor's thread depth are not published.
   Measure them on the received parts.
 - Landing load comes from a linear spring model of the tubes.
-- Flutter, fatigue and heat in the tail have not been analysed.
+- Flutter and fatigue have not been analysed. Motor temperature is judged from
+  a similar motor.
+- Trim leaves out the propeller inflow and the legs. Maximum lift of the wing
+  section comes from a trained model, not a test.
+- Pack resistance, servo stall current and cruise drag are estimates.
 - The ESC cold plate keeps the shortfall reported in ADR-0009. Its area here
   is 29 cm² against the 246 cm² that model asks for. Measure the ESC loss on
   the thrust stand before closing the skin.
@@ -142,11 +165,14 @@ support. The reasons for the other changes are in
 
 ## Why the battery sits behind the nose
 
-The camera is light, so the battery now balances the tail. It sits as far
-forward as the camera computer allows. The cylinder grew 39 mm, which moves
-the wing and tail away from the battery until the balance is right. Dead
-weight in the nose would have done the same, at the cost of thrust margin.
-[ADR-0029](../../adr/0029-forward-battery-layout.md) has the numbers.
+The camera is light, so the battery balances the tail. It sits as far forward
+as the camera computer allows, and the hull was made 39 mm longer for it
+([ADR-0029](../../adr/0029-forward-battery-layout.md)).
+
+It hangs between the longerons, not on top of beams. A 720 g pack that sits
+high would pull the CG off the thrust line, and the vanes would spend travel
+in hover just to hold the nose straight. The cradle also ties the longerons
+together at the front, and the small electronics tape to its underside.
 
 ## Nose camera
 

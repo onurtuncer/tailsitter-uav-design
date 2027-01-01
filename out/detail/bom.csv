@@ -1,96 +1,99 @@
 number,item,qty,kind,spec,unit_g,total_g
-TS-P01,"Lower shell, forward",1,print,"3D print, PETG",47.8,47.8
-TS-P02,"Lower shell, aft",1,print,"3D print, PETG",41.87,41.9
+TS-P01,"Lower shell, forward",1,print,"3D print, PETG",48.0,48.0
+TS-P02,"Lower shell, aft",1,print,"3D print, PETG",42.33,42.3
 TS-P03,"Lid, forward",1,print,"3D print, PETG",41.91,41.9
 TS-P04,"Lid, aft",1,print,"3D print, PETG",40.21,40.2
-TS-P05,Longeron,2,cut,"cut stock, AL6060",27.05,54.1
-TS-P06,Crossbeam,5,cut,"cut stock, AL6060",7.07,35.5
+TS-P05,Longeron,2,cut,"cut stock, AL6060",27.12,54.2
+TS-P06,Crossbeam,4,cut,"cut stock, AL6060",7.07,28.5
 TS-P07,ESC cold plate,1,cut,"cut stock, AL6061",14.81,14.8
 TS-C01,esc,1,cots,APD 80F3[X],30.0,30.0
-TS-C02,camera module,1,cots,"Waveshare IMX219-77 (or -120, same board)",8.7,8.7
+TS-C02,arming socket,1,cots,XT60E-M panel socket,5.0,5.0
+TS-C03,arming plug,1,cots,XT60 plug with a short wire loop and a red flag; remove before handling,6.0,6.0
+TS-C04,camera module,1,cots,"Waveshare IMX219-77 (or -120, same board)",8.7,8.7
 TS-P08,Camera cradle,1,print,"3D print, PETG",2.21,2.2
 TS-P09,Camera tilt lever,1,print,"3D print, PETG",0.37,0.4
-TS-C03,servo camera,1,cots,EMAX ES3352,12.4,12.4
-TS-C04,servo arm camera,1,cots,"arm supplied with servo, hole at 8 mm",0.4,0.4
-TS-C05,camera pushrod,1,cots,"1.5 mm steel wire, 90 deg ends",0.48,0.5
-TS-C06,camera keeper,2,cots,Snap keeper for 1.5 mm wire,0.2,0.4
+TS-C05,servo camera,1,cots,EMAX ES3352,12.4,12.4
+TS-C06,servo arm camera,1,cots,"arm supplied with servo, hole at 8 mm",0.4,0.4
+TS-C07,camera pushrod,1,cots,"1.5 mm steel wire, 90 deg ends",0.48,0.5
+TS-C08,camera keeper,2,cots,Snap keeper for 1.5 mm wire,0.2,0.4
 TS-P10,Camera frame,1,print,"3D print, PETG",17.29,17.3
 TS-P11,Camera servo strap,1,print,"3D print, PETG",0.75,0.8
-TS-C07,camera computer,1,cots,Raspberry Pi Zero 2 W,11.0,11.0
+TS-C09,camera computer,1,cots,Raspberry Pi Zero 2 W,11.0,11.0
 TS-P12,Flight controller tray,1,print,"3D print, PETG",9.15,9.1
-TS-C08,flight controller,1,cots,Holybro Pixhawk 6C,59.3,59.3
-TS-C09,isolator fc,4,cots,"M3 FF bobbin 8x8, 40-55 ShA",1.0,4.0
+TS-C10,flight controller,1,cots,Holybro Pixhawk 6C,59.3,59.3
+TS-C11,isolator fc,4,cots,"M3 FF bobbin 8x8, 40-55 ShA",1.0,4.0
 TS-P13,GPS bridge,1,print,"3D print, PETG",7.77,7.8
-TS-C10,gps,1,cots,Holybro M9N,32.0,32.0
-TS-P14,Avionics shelf,1,print,"3D print, PETG",11.43,11.4
-TS-C11,strap battery,2,cots,Hook-and-loop strap 20 x 250 mm,4.0,8.0
-TS-P15,Battery tray,1,print,"3D print, PETG",24.78,24.8
-TS-C12,battery,1,cots,Molicel P50B 6S1P,450.0,450.0
-TS-C13,radio,1,cots,SiK 100 mW,22.0,22.0
-TS-C14,tape radio,1,cots,"VHB foam tape 1 mm, cut to the box",0.3,0.3
-TS-C15,pm,1,cots,Holybro PM02,20.0,20.0
-TS-C16,tape pm,1,cots,"VHB foam tape 1 mm, cut to the box",0.3,0.3
-TS-C17,airspeed,1,cots,Digital airspeed sensor board,5.0,5.0
-TS-C18,tape airspeed,1,cots,"VHB foam tape 1 mm, cut to the box",0.3,0.3
-TS-C19,rx,1,cots,ELRS receiver,5.0,5.0
-TS-C20,tape rx,1,cots,"VHB foam tape 1 mm, cut to the box",0.3,0.3
-TS-C21,tape flight controller,2,cots,"VHB foam tape 1 mm, cut to the box",0.2,0.4
-TS-C22,nose dome,1,cots,"Clear acrylic hemisphere, OD 80, 2 mm, no flange",22.75,22.7
-TS-P16,Nose ring,1,print,"3D print, PETG",22.38,22.4
-TS-P17,Pitot mast,1,print,"3D print, PETG",3.86,3.9
-TS-P18,Pitot mast inner block,1,print,"3D print, PETG",3.44,3.4
-TS-C23,pitot tube,1,cots,Pitot-static tube from the airspeed kit,5.0,5.0
-TS-P19,Wing root plate,2,print,"3D print, PETG",5.1,10.2
-TS-P20,"Wing panel, inner",2,print,"3D print, LW-ASA",48.54,97.1
-TS-P21,Wing tip cap,2,print,"3D print, LW-ASA",1.61,3.2
-TS-P22,"Wing panel, outer",2,print,"3D print, LW-ASA",56.8,113.6
-TS-C24,servo aileron,2,cots,EMAX ES3352,12.4,24.8
-TS-C25,servo arm aileron,2,cots,"two-sided arm supplied with servo, trimmed to 15.4 mm",0.5,1.0
-TS-C26,servo arm screw,2,cots,arm centre screw supplied with servo (head shown),0.2,0.4
-TS-P23,Aileron coupler,2,print,"3D print, PETG",0.93,1.9
-TS-P24,Aileron drive shaft,2,cut,"cut stock, STEEL",1.74,3.5
-TS-P25,Aileron hinge beam,2,print,"3D print, PETG",3.83,7.7
-TS-P26,Aileron slot liner,2,cut,"cut stock, BRASS",0.11,0.2
-TS-P27,Aileron,2,print,"3D print, PETG",5.46,10.9
-TS-P28,Aileron hinge pin,2,cut,"cut stock, STEEL",1.2,2.4
-TS-P29,Aileron servo cover,2,print,"3D print, PETG",2.42,4.8
-TS-P30,Wing joint rod,2,cut,"cut stock, CFRP",0.8,1.6
-TS-P31,Wing spar,1,cut,"cut stock, CFRP",35.19,35.2
-TS-P32,Wing rear pin,1,cut,"cut stock, CFRP",3.62,3.6
-TS-P33,Spar saddle,2,print,"3D print, PETG",4.75,9.5
-TS-P34,Rear pin saddle,2,print,"3D print, PETG",2.54,5.1
-TS-P35,Tailcone,1,print,"3D print, PETG",95.26,95.3
-TS-P36,Duct strut tube,2,cut,"cut stock, CFRP",20.11,40.2
-TS-P37,Motor plate,1,cut,"cut stock, AL6061",17.66,17.7
-TS-C27,motor,1,cots,EMAX Pro 2812 1100KV,80.0,80.0
-TS-C28,propeller,1,cots,Gemfan 8060-3 (5 mm bore),11.9,11.9
-TS-P38,Leg tube,4,cut,"cut stock, CFRP",8.09,32.4
-TS-C29,foot,4,cots,8 mm rubber tube cap,2.0,8.0
-TS-P39,Stator tube,4,cut,"cut stock, CFRP",3.99,16.0
-TS-P40,Duct with strut and leg blocks,1,print,"3D print, PETG",179.3,179.3
-TS-P41,Centerbody,1,print,"3D print, PETG",41.18,41.2
-TS-P42,Vane drive cartridge,1,print,"3D print, PETG",26.06,26.1
-TS-P43,Tail fairing,1,print,"3D print, PETG",14.31,14.3
-TS-C30,servo vane,4,cots,EMAX ES3352,12.4,49.6
-TS-P44,Vane servo strap,4,print,"3D print, PETG",0.69,2.8
-TS-C31,servo horn,4,cots,"arm supplied with servo, hole at 10 mm",0.4,1.6
-TS-P45,Vane lever,4,cut,"cut stock, AL6061",1.85,7.4
-TS-C32,vane keeper T1,1,cots,nylon snap keeper for 1.5 mm wire,0.1,0.1
-TS-C33,vane keeper T2,1,cots,nylon snap keeper for 1.5 mm wire,0.1,0.1
-TS-C34,vane pushrod,4,cots,"1.5 mm spring wire, 90 deg ends",0.8,3.2
-TS-C35,bearing,8,cots,684ZZ 4x9x4,1.0,8.0
-TS-P46,Vane shaft,4,cut,"cut stock, STEEL",3.36,13.4
-TS-P47,Jet vane,4,cut,"cut stock, CFRP",4.51,18.0
-TS-P48,"Vane root clamp, screw-head half",4,print,"3D print, PETG",1.04,4.2
-TS-P49,"Vane root clamp, nut half",4,print,"3D print, PETG",1.04,4.2
-TS-C36,vane keeper R1,1,cots,nylon snap keeper for 1.5 mm wire,0.1,0.1
-TS-C37,vane keeper R2,1,cots,nylon snap keeper for 1.5 mm wire,0.1,0.1
-TS-C38,vane keeper B1,1,cots,nylon snap keeper for 1.5 mm wire,0.1,0.1
-TS-C39,vane keeper B2,1,cots,nylon snap keeper for 1.5 mm wire,0.1,0.1
-TS-C40,vane keeper L1,1,cots,nylon snap keeper for 1.5 mm wire,0.1,0.1
-TS-C41,vane keeper L2,1,cots,nylon snap keeper for 1.5 mm wire,0.1,0.1
+TS-C12,gps,1,cots,Holybro M9N,32.0,32.0
+TS-C13,strap battery,2,cots,Hook-and-loop strap 20 x 250 mm,4.0,8.0
+TS-P14,Battery cradle,1,print,"3D print, PETG",41.53,41.5
+TS-C14,battery,1,cots,"Masterflight 6S 5000 mAh 40C LiPo, XT60",720.0,720.0
+TS-C15,radio,1,cots,SiK 100 mW,22.0,22.0
+TS-C16,tape radio,1,cots,"VHB foam tape 1 mm, cut to the box",0.3,0.3
+TS-C17,pm,1,cots,Holybro PM02,20.0,20.0
+TS-C18,tape pm,1,cots,"VHB foam tape 1 mm, cut to the box",0.3,0.3
+TS-C19,ubec,1,cots,"Hobbywing UBEC 5A, 2-8S, set to 5 V",21.0,21.0
+TS-C20,tape ubec,1,cots,"VHB foam tape 1 mm, cut to the box",0.3,0.3
+TS-C21,airspeed,1,cots,Digital airspeed sensor board,5.0,5.0
+TS-C22,tape airspeed,1,cots,"VHB foam tape 1 mm, cut to the box",0.3,0.3
+TS-C23,rx,1,cots,ELRS receiver,5.0,5.0
+TS-C24,tape rx,1,cots,"VHB foam tape 1 mm, cut to the box",0.3,0.3
+TS-C25,tape flight controller,2,cots,"VHB foam tape 1 mm, cut to the box",0.2,0.4
+TS-C26,nose dome,1,cots,"Clear acrylic hemisphere, OD 80, 2 mm, no flange",22.75,22.7
+TS-P15,Nose ring,1,print,"3D print, PETG",22.38,22.4
+TS-P16,Pitot mast,1,print,"3D print, PETG",3.86,3.9
+TS-P17,Pitot mast inner block,1,print,"3D print, PETG",3.44,3.4
+TS-C27,pitot tube,1,cots,Pitot-static tube from the airspeed kit,5.0,5.0
+TS-P18,Wing root plate,2,print,"3D print, PETG",5.09,10.2
+TS-P19,"Wing panel, inner",2,print,"3D print, LW-ASA",48.87,97.7
+TS-P20,Wing tip cap,2,print,"3D print, LW-ASA",1.62,3.2
+TS-P21,"Wing panel, outer",2,print,"3D print, LW-ASA",58.41,116.8
+TS-C28,servo aileron,2,cots,EMAX ES3352,12.4,24.8
+TS-C29,servo arm aileron,2,cots,"two-sided arm supplied with servo, trimmed to 15.4 mm",0.5,1.0
+TS-C30,servo arm screw,2,cots,arm centre screw supplied with servo (head shown),0.2,0.4
+TS-P22,Aileron coupler,2,print,"3D print, PETG",0.93,1.9
+TS-P23,Aileron drive shaft,2,cut,"cut stock, STEEL",1.74,3.5
+TS-P24,Aileron hinge beam,2,print,"3D print, PETG",3.79,7.6
+TS-P25,Aileron slot liner,2,cut,"cut stock, BRASS",0.11,0.2
+TS-P26,Aileron,2,print,"3D print, PETG",5.07,10.1
+TS-P27,Aileron hinge pin,2,cut,"cut stock, STEEL",1.2,2.4
+TS-P28,Aileron servo cover,2,print,"3D print, PETG",2.29,4.6
+TS-P29,Wing joint rod,2,cut,"cut stock, CFRP",0.8,1.6
+TS-P30,Wing spar,1,cut,"cut stock, CFRP",35.19,35.2
+TS-P31,Wing rear pin,1,cut,"cut stock, CFRP",3.62,3.6
+TS-P32,Spar saddle,2,print,"3D print, PETG",4.75,9.5
+TS-P33,Rear pin saddle,2,print,"3D print, PETG",3.5,7.0
+TS-P34,Tailcone,1,print,"3D print, PETG",96.0,96.0
+TS-P35,Duct strut tube,2,cut,"cut stock, CFRP",20.11,40.2
+TS-P36,Motor plate,1,cut,"cut stock, AL6061",17.66,17.7
+TS-C31,motor,1,cots,"3115 1200KV, 24 mOhm (E-power X3115)",165.0,165.0
+TS-C32,propeller,1,cots,"HQProp 8x4.5x3, reinforced nylon (5 mm bore)",13.0,13.0
+TS-P37,Leg tube,4,cut,"cut stock, CFRP",8.09,32.4
+TS-C33,foot,4,cots,8 mm rubber tube cap,2.0,8.0
+TS-P38,Stator tube,4,cut,"cut stock, CFRP",3.99,16.0
+TS-P39,Duct with strut and leg blocks,1,print,"3D print, PETG",179.3,179.3
+TS-P40,Centerbody,1,print,"3D print, PETG",41.18,41.2
+TS-P41,Vane drive cartridge,1,print,"3D print, PETG",26.06,26.1
+TS-P42,Tail fairing,1,print,"3D print, PETG",14.31,14.3
+TS-C34,servo vane,4,cots,EMAX ES3352,12.4,49.6
+TS-P43,Vane servo strap,4,print,"3D print, PETG",0.69,2.8
+TS-C35,servo horn,4,cots,"arm supplied with servo, hole at 10 mm",0.4,1.6
+TS-P44,Vane lever,4,cut,"cut stock, AL6061",1.85,7.4
+TS-C36,vane keeper T1,1,cots,nylon snap keeper for 1.5 mm wire,0.1,0.1
+TS-C37,vane keeper T2,1,cots,nylon snap keeper for 1.5 mm wire,0.1,0.1
+TS-C38,vane pushrod,4,cots,"1.5 mm spring wire, 90 deg ends",0.8,3.2
+TS-C39,bearing,8,cots,684ZZ 4x9x4,1.0,8.0
+TS-P45,Vane shaft,4,cut,"cut stock, STEEL",3.36,13.4
+TS-P46,Jet vane,4,cut,"cut stock, CFRP",4.51,18.0
+TS-P47,"Vane root clamp, screw-head half",4,print,"3D print, PETG",1.04,4.2
+TS-P48,"Vane root clamp, nut half",4,print,"3D print, PETG",1.04,4.2
+TS-C40,vane keeper R1,1,cots,nylon snap keeper for 1.5 mm wire,0.1,0.1
+TS-C41,vane keeper R2,1,cots,nylon snap keeper for 1.5 mm wire,0.1,0.1
+TS-C42,vane keeper B1,1,cots,nylon snap keeper for 1.5 mm wire,0.1,0.1
+TS-C43,vane keeper B2,1,cots,nylon snap keeper for 1.5 mm wire,0.1,0.1
+TS-C44,vane keeper L1,1,cots,nylon snap keeper for 1.5 mm wire,0.1,0.1
+TS-C45,vane keeper L2,1,cots,nylon snap keeper for 1.5 mm wire,0.1,0.1
 TS-F01,"M2 heat-set insert, brass, 4 mm",42,fastener,"M2 heat-set insert, brass, 4 mm",0.15,6.5
-TS-F02,M2 nyloc DIN 985 A2,20,fastener,M2 nyloc DIN 985 A2,0.24,4.7
+TS-F02,M2 nyloc DIN 985 A2,22,fastener,M2 nyloc DIN 985 A2,0.24,5.2
 TS-F03,"M2 round spacer, OD 4, 2 mm, Al",1,fastener,"M2 round spacer, OD 4, 2 mm, Al",0.05,0.0
 TS-F04,"M2 round spacer, OD 4, 3 mm, Al",4,fastener,"M2 round spacer, OD 4, 3 mm, Al",0.07,0.3
 TS-F05,M2.5x3 set screw DIN 913 A2,2,fastener,M2.5x3 set screw DIN 913 A2,0.12,0.2
@@ -102,26 +105,26 @@ TS-F10,M2x4 set screw DIN 913 A2,2,fastener,M2x4 set screw DIN 913 A2,0.1,0.2
 TS-F11,M2x5 ISO 7380-1 A2,4,fastener,M2x5 ISO 7380-1 A2,0.22,0.9
 TS-F12,M2x6 ISO 7380-1 A2,9,fastener,M2x6 ISO 7380-1 A2,0.25,2.2
 TS-F13,M2x6 ISO 7380-1 Al 7075,8,fastener,M2x6 ISO 7380-1 Al 7075,0.08,0.7
-TS-F14,M2x8 ISO 7380-1 A2,7,fastener,M2x8 ISO 7380-1 A2,0.3,2.1
+TS-F14,M2x8 ISO 7380-1 A2,9,fastener,M2x8 ISO 7380-1 A2,0.3,2.7
 TS-F15,"M3 heat-set insert, brass, 5.7 mm",17,fastener,"M3 heat-set insert, brass, 5.7 mm",0.43,7.3
 TS-F16,M3 nyloc DIN 985 A2,16,fastener,M3 nyloc DIN 985 A2,0.6,9.6
-TS-F17,M3 nyloc DIN 985 Al,22,fastener,M3 nyloc DIN 985 Al,0.21,4.5
-TS-F18,"M3 rivet nut, reduced head, Al",14,fastener,"M3 rivet nut, reduced head, Al",0.22,3.1
-TS-F19,M3x10 ISO 7380-1 A2,4,fastener,M3x10 ISO 7380-1 A2,0.89,3.5
-TS-F20,M3x10 ISO 7380-1 Al 7075,6,fastener,M3x10 ISO 7380-1 Al 7075,0.3,1.8
-TS-F21,M3x12 ISO 7380-1 A2,4,fastener,M3x12 ISO 7380-1 A2,1.0,4.0
-TS-F22,M3x12 ISO 7380-1 Al 7075,8,fastener,M3x12 ISO 7380-1 Al 7075,0.34,2.7
-TS-F23,M3x16 ISO 7380-1 A2,2,fastener,M3x16 ISO 7380-1 A2,1.22,2.4
-TS-F24,M3x16 ISO 7380-1 Al 7075,4,fastener,M3x16 ISO 7380-1 Al 7075,0.42,1.7
-TS-F25,M3x20 ISO 7380-1 A2,4,fastener,M3x20 ISO 7380-1 A2,1.44,5.8
-TS-F26,M3x25 ISO 7380-1 A2,12,fastener,M3x25 ISO 7380-1 A2,1.72,20.6
-TS-F27,M3x25 ISO 7380-1 Al 7075,14,fastener,M3x25 ISO 7380-1 Al 7075,0.59,8.3
-TS-F28,M3x3 set screw DIN 913 A2,4,fastener,M3x3 set screw DIN 913 A2,0.17,0.7
-TS-F29,M3x6 ISO 7380-1 Al 7075,4,fastener,M3x6 ISO 7380-1 Al 7075,0.23,0.9
-TS-F30,M3x8 ISO 4762 12.9,4,fastener,M3x8 ISO 4762 12.9,0.77,3.1
-TS-F31,M3x8 ISO 7380-1 Al 7075,15,fastener,M3x8 ISO 7380-1 Al 7075,0.27,4.0
-TS-F32,M5 nyloc DIN 985 A2,1,fastener,M5 nyloc DIN 985 A2,1.4,1.4
-TS-F33,M5 washer DIN 125 A2,1,fastener,M5 washer DIN 125 A2,0.72,0.7
+TS-F17,M3 nyloc DIN 985 Al,24,fastener,M3 nyloc DIN 985 Al,0.21,5.0
+TS-F18,M3x10 ISO 7380-1 A2,4,fastener,M3x10 ISO 7380-1 A2,0.89,3.5
+TS-F19,M3x10 ISO 7380-1 Al 7075,6,fastener,M3x10 ISO 7380-1 Al 7075,0.3,1.8
+TS-F20,M3x12 ISO 7380-1 A2,4,fastener,M3x12 ISO 7380-1 A2,1.0,4.0
+TS-F21,M3x12 ISO 7380-1 Al 7075,8,fastener,M3x12 ISO 7380-1 Al 7075,0.34,2.7
+TS-F22,M3x16 ISO 7380-1 A2,2,fastener,M3x16 ISO 7380-1 A2,1.22,2.4
+TS-F23,M3x16 ISO 7380-1 Al 7075,8,fastener,M3x16 ISO 7380-1 Al 7075,0.42,3.4
+TS-F24,M3x20 ISO 7380-1 A2,4,fastener,M3x20 ISO 7380-1 A2,1.44,5.8
+TS-F25,M3x25 ISO 7380-1 A2,12,fastener,M3x25 ISO 7380-1 A2,1.72,20.6
+TS-F26,M3x25 ISO 7380-1 Al 7075,12,fastener,M3x25 ISO 7380-1 Al 7075,0.59,7.1
+TS-F27,M3x3 set screw DIN 913 A2,4,fastener,M3x3 set screw DIN 913 A2,0.17,0.7
+TS-F28,M3x6 ISO 7380-1 Al 7075,4,fastener,M3x6 ISO 7380-1 Al 7075,0.23,0.9
+TS-F29,M3x8 ISO 4762 12.9,4,fastener,M3x8 ISO 4762 12.9,0.77,3.1
+TS-F30,M3x8 ISO 7380-1 Al 7075,15,fastener,M3x8 ISO 7380-1 Al 7075,0.27,4.0
+TS-F31,M5 nyloc DIN 985 A2,1,fastener,M5 nyloc DIN 985 A2,1.4,1.4
+TS-F32,M5 washer DIN 125 A2,1,fastener,M5 washer DIN 125 A2,0.72,0.7
+TS-F33,"Nut block 5.7 x 8 x 4, Al 6061, tapped M3 (cut from bar)",14,fastener,"Nut block 5.7 x 8 x 4, Al 6061, tapped M3 (cut from bar)",0.42,5.8
 TS-F34,M3 washer DIN 125 A2 (under every nut on aluminium or foam),26,hardware,M3 washer DIN 125 A2 (under every nut on aluminium or foam),0.12,3.1
 TS-F35,"Bearing retaining compound, medium strength",1,hardware,"Bearing retaining compound, medium strength",0.0,0.0
 TS-F36,Neutral-cure clear silicone (dome to ring),1,hardware,Neutral-cure clear silicone (dome to ring),1.0,1.0
@@ -130,5 +133,8 @@ TS-F38,"Threadlocker, medium (blue)",1,hardware,"Threadlocker, medium (blue)",0.
 TS-F39,"3-pin micro plug and socket pair, 1.25 mm (vane servo wires)",4,hardware,"3-pin micro plug and socket pair, 1.25 mm (vane servo wires)",0.5,2.0
 TS-F40,"Servo extension lead, 3-pin, 450 mm (ailerons; mass counted in the harness)",2,hardware,"Servo extension lead, 3-pin, 450 mm (ailerons; mass counted in the harness)",0.0,0.0
 TS-F41,Double-sided transfer tape 0.13 mm (servo pockets),1,hardware,Double-sided transfer tape 0.13 mm (servo pockets),0.0,0.0
-TS-F42,"Epoxy, 30 min",1,hardware,"Epoxy, 30 min",0.0,0.0
-TS-F43,"Thermal pad 1 mm, 58 x 25 mm (ESC)",1,hardware,"Thermal pad 1 mm, 58 x 25 mm (ESC)",3.0,3.0
+TS-F42,"Capacitor 470 uF 35 V, low ESR, at the speed controller (mass counted in the harness)",1,hardware,"Capacitor 470 uF 35 V, low ESR, at the speed controller (mass counted in the harness)",0.0,0.0
+TS-F43,"XT60 plug, battery side of the arming loop (mass counted in the harness)",1,hardware,"XT60 plug, battery side of the arming loop (mass counted in the harness)",0.0,0.0
+TS-F44,"Silicone wire 12 AWG, main power (mass counted in the harness)",1,hardware,"Silicone wire 12 AWG, main power (mass counted in the harness)",0.0,0.0
+TS-F45,"Epoxy, 30 min",1,hardware,"Epoxy, 30 min",0.0,0.0
+TS-F46,"Thermal pad 1 mm, 58 x 25 mm (ESC)",1,hardware,"Thermal pad 1 mm, 58 x 25 mm (ESC)",3.0,3.0

@@ -26,7 +26,7 @@ PALETTE = [  # first matching prefix wins
     (("motor_plate", "longeron", "crossbeam", "esc_cold", "vane_lever",
       "vane_shaft", "servo_horn"), (0.74, 0.77, 0.80)),                 # metal: silver
     (("motor",), (0.62, 0.14, 0.36)),                                   # motor: burgundy
-    (("vane_cartridge", "battery_tray", "fc_tray", "gps_bridge", "avionics_shelf", "saddle",
+    (("vane_cartridge", "battery_tray", "fc_tray", "gps_bridge", "saddle",
       "servo_strap", "servo_cover"), (0.70, 0.60, 0.86)),               # printed mounts: lilac
     (("battery",), (0.30, 0.69, 0.31)),                                 # battery: green
     (("servo", "flight", "gps", "radio", "pm", "rx", "airspeed", "esc"), (0.10, 0.47, 0.62)),  # electronics

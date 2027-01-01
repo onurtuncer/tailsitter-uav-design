@@ -60,16 +60,23 @@ frame:                # 8x8x1 mm aluminium square tube (EN AW-6060), stock
   wall: 1.0
   y_lon: 44.5         # longeron axis; 81 mm clear opening for the 72 mm battery
   x_lon: [93.0, 463.0]
-  x_cross: [100.0, 240.5, 295.5]   # battery front, battery aft + FC front, FC aft; two more follow the wing station
+  x_cross: [256.5, 311.5]   # FC front, FC aft; two more follow the wing station.  The battery cradle ties the front (ADR-0035)
   x_shell_screw: [118.0, 165.0, 215.0, 285.0]   # two more follow the wing station
-  x_lid_screw: [135.0, 305.0]
+  x_lid_screw: [135.0, 297.0]
   x_battery: 79.0     # front face, 3 mm behind the camera computer with its stop
-  x_fc: 268.0         # centre of the flight-controller tray
+  z_battery: 13.0     # underside of the pack: puts its weight, and the CG, on the thrust line
+  x_cradle_screw: [102.0, 146.0, 172.0, 228.0]
+  x_strap: [114.0, 185.0]
+  block: [5.7, 8.0, 4.0]   # aluminium nut block inside the longeron: width, length, thickness
+  x_arming: 212.0     # arming plug in the belly, behind the pitot mast
+  x_fc: 284.0         # centre of the flight-controller tray
   x_esc_plate: 262.0  # front edge of the cold plate
   L_cross: 96.0
 
 wing:
-  naca: "4412"
+  naca: "33112"       # reflex camber: almost no pitching moment (ADR-0036)
+  incidence: 4.0      # deg, nose up against the hull: the duct then flies nearly unloaded and stops pitching the nose down
+  CL_max: 1.24        # 0.9 x section value 1.38 from NeuralFoil at Re 2.4e5 [E]; check in a wind tunnel or with XFOIL
   chord: 177.1        # sqrt(S*..)=S/b of the converged design point
   span: 1063.0
   x_frac_spar: 0.30
@@ -94,7 +101,7 @@ wing:
     liner: 0.2             # brass strip folded into the aileron slot
     r_bend: 3.0            # bend radius of the shaft centre line (inside radius 2)
     flat: [0.2, 6.0]       # depth and length of the flat under the set screw
-    tilt: 3.8              # deg; shaft slopes from the thick part of the wing to the hinge
+    tilt: 5.5              # deg; shaft slopes from the thick part of the wing to the hinge
     y_in: 3.8              # shaft line, from the inboard end of the aileron
     u_servo: -69.9         # case face ahead of the hinge, along the shaft
     play: 0.1              # slot height over the shaft diameter
@@ -104,7 +111,7 @@ wing:
 
 tail:
   x_strut: [550.6, 560.8]   # two diagonal through-tubes
-  x_plate: 576.5            # forward face of motor plate
+  x_plate: 574.0            # forward face of motor plate
   t_plate: 2.0
   d_plate: 76.0
   r_plate_bolt: 34.0
@@ -128,8 +135,8 @@ tail:
   vane_stop_deg: 25.0       # printed hard stops; the controller limits at 20
   vane_shaft_d: 4.0         # 3 mm put the vane bending mode on 1/rev
   vane_bearing: [4.0, 9.0, 4.0]   # bore, OD, width: 684ZZ
-  hover_T: 22.4             # N, hover thrust for the vane control check
-  hover_Q: 0.395            # N m, propeller torque there (vendor test power, 80 % drive efficiency)
+  hover_T: 26.2             # N, hover thrust for the vane control check
+  hover_Q: 0.405            # N m, propeller torque there (power.py; a test keeps both in step)
   x_servo: [622.8, 646.0]
   r_servo_top: 29.0
   vane_chord: 40.0
@@ -139,13 +146,14 @@ tail:
   leg_foot: [232.0, 776.0]  # keeps 87 mm from duct outlet to ground
 
 cots:   # mass g, envelope mm.  source tag
-  motor:   {pn: "EMAX Pro 2812 1100KV", mass: 80.0, d: 33.2, L_body: 27.0, L_shaft: 17.5, d_shaft: 5.0, pcd: 19.0}  # [V] 71.6 g bare + leads [E]
-  prop:    {pn: "Gemfan 8060-3 (5 mm bore)", mass: 11.9, d: 204.0, t_hub: 7.5, d_hub: 15.0,        # [V] envelope
-            pitch: 152.4, beta_max_deg: 48.0,
-            # radius, chord, t/c: 20 mm maximum chord is [V], the distribution is [E]
+  # 150 g without leads, 37 x 45.3 mm over all [V]; split of the length, leads 15 g [E].  Mount 19 x 19, M5 shaft: class standard [M]
+  motor:   {pn: "3115 1200KV, 24 mOhm (E-power X3115)", mass: 165.0, d: 37.0, L_body: 29.0, L_shaft: 16.3, d_shaft: 5.0, pcd: 19.0}
+  prop:    {pn: "HQProp 8x4.5x3, reinforced nylon (5 mm bore)", mass: 13.0, d: 203.2, t_hub: 8.0, d_hub: 15.0,        # [V]
+            pitch: 114.3, beta_max_deg: 40.0,
+            # radius, chord, t/c [E]
             planform: [[5.0, 8.0, 0.32], [16.0, 9.0, 0.24], [30.0, 16.0, 0.15], [44.0, 20.0, 0.115], [60.0, 18.8, 0.095],
-                       [78.0, 15.6, 0.08], [90.0, 12.6, 0.07], [96.0, 9.8, 0.066], [100.0, 6.2, 0.065], [102.0, 2.6, 0.065]]}
-  battery: {pn: "Molicel P50B 6S1P", mass: 450.0, dims: [139.0, 72.0, 25.0]}                       # [V]
+                       [78.0, 15.6, 0.08], [90.0, 12.6, 0.07], [96.0, 9.8, 0.066], [100.0, 6.2, 0.065], [101.6, 2.6, 0.065]]}
+  battery: {pn: "Masterflight 6S 5000 mAh 40C LiPo, XT60", mass: 720.0, dims: [155.0, 50.0, 44.0]}   # [V] three Turkish shops
   fc:      {pn: "Holybro Pixhawk 6C", mass: 59.3, dims: [84.8, 44.0, 12.4]}                        # [V] PX4 docs (repo catalog says 34.6)
   esc:     {pn: "APD 80F3[X]", mass: 30.0, dims: [58.0, 25.0, 12.0]}                               # repo catalog
   # overall size, mass and torque [V].  Height is taken as case height although shops do not say whether
@@ -156,7 +164,41 @@ cots:   # mass g, envelope mm.  source tag
   rx:      {pn: "ELRS receiver", mass: 5.0, dims: [20.0, 14.0, 4.0]}                               # [E]
   pm:      {pn: "Holybro PM02", mass: 20.0, dims: [36.0, 20.0, 11.0]}                              # [E]
   airspeed: {pn: "Digital airspeed sensor board", mass: 5.0, dims: [22.0, 18.0, 9.0]}                  # [E]
-  harness_mass: 80.0       # [E] power + signal looms, connectors, tape, adhesive
+  ubec:    {pn: "Hobbywing UBEC 5A, 2-8S, set to 5 V", mass: 21.0, dims: [50.0, 17.0, 10.0]}        # [V] servos and camera computer
+  arming:  {pn: "XT60E-M panel socket", mass: 5.0, flange: [27.0, 16.0, 2.0], body: [16.0, 8.5, 12.0], pitch: 20.5, plug: 8.0}   # [M] all dimensions
+  harness_mass: 90.0       # [E] power + signal looms, connectors, tape, adhesive
+
+power:       # solved together in detail/power.py (ADR-0035)
+  # Hobbywing bench table, XRotor 2812 1100KV with HQ 8x4.5x3 at 24 V, no duct: thrust g, power W, rpm  [V]
+  prop_test: [[839, 159, 8581], [1270, 282, 10422], [1725, 442, 12043], [2211, 644, 13563], [2741, 904, 15041], [3286, 1226, 16340], [3722, 1538, 17186]]
+  test_motor: {KV: 1100, R: 0.0466, I0: 1.88, V: 24.0}        # [V]
+  motor: {KV: 1200, R: 0.024, I0: 3.0, I_esc: 80.0}           # [V]; I0 raised from 2.4 A at 10 V [E]
+  # a 3115 motor is run at 1003 W for 127 s by Hobbywing (XRotor 3115 900KV data sheet) [V]; ours is taken to cool as well [E]
+  motor_rating: {P: 1003.0, t: 127.0}
+  TW_min: 1.3                 # at landing, duct gain not counted
+  battery:
+    cells: 6
+    Ah: 5.0
+    V_nom: 3.7
+    R_cell: 0.004             # [E] ohm; measure the pack on a charger
+    R_leads: 0.004            # [E]
+    ocv: [[0.0, 3.27], [0.1, 3.68], [0.2, 3.73], [0.3, 3.77], [0.4, 3.79], [0.5, 3.82], [0.6, 3.86], [0.7, 3.92], [0.8, 3.98], [0.9, 4.06], [1.0, 4.20]]  # [E] typical LiPo
+    cp: 1000.0                # J/kgK [E]
+    UA: 0.28                  # W/K, out/thermal.yaml
+    T_amb: 40.0
+    T_max: 60.0
+    soc_min: 0.20             # left in the pack after landing
+  ubec: {I_peak: 15.0, I_servo: 1.2, I_computer: 0.8}         # [V] peak; stall current per servo [E], measure
+
+cruise:
+  V: 20.0                     # config/mission.yaml
+  t: 900.0
+  t_leg: 80.0                 # hover 60 s and transition 20 s, at hover power
+  LD: 7.0                     # [E] legs, duct and struts included; the conceptual study used 8
+  eta: 0.50                   # [E] battery to thrust power
+  P_avionics: 10.0            # [E]
+  V_stall_ratio: 1.3
+  trim_share: 0.5             # of the vane moment; the rest is for gusts and manoeuvres
 
 materials:   # rho g/cm3, allowables MPa already knocked down for print quality
   PETG:   {rho: 1.24, E: 1900.0, s_layer: 16.0, s_plane: 30.0, bearing: 30.0}   # [E] coupon-test (ADR-0021)
@@ -179,18 +221,12 @@ loads:
   sf_ult: 1.5
   sf_fitting: 1.15          # extra factor on every joint
   V_max: 35.0
-  Cm0: -0.10                # NACA 4412 zero-lift pitching moment
+  Cm0: -0.03                # NACA 33112 is near -0.01; kept higher for the torsion checks [E]
   v_sink: 1.0               # m/s design touchdown sink speed
   legs_active: 2            # worst case: first contact on one diagonal pair
   rho: 1.225
   Cd_plate: 1.2             # wing broadside to wind on the ground
   crash_g_aft: 10.0         # equipment retention, config/vibration.yaml shock_load_g
-  I_batt_max: 60.0
-  V_sag: 19.5               # loaded 6S Li-ion at end of mission [E]
-  eta_esc_motor: 0.80
-  # vendor static test, EMAX 2812-930KV + 8060 3-blade at 25.2 V (g, W, rpm)
-  prop_test: [[310, 63.0, 6180], [590, 124.74, 7940], [920, 219.74, 9710]]
-  prop_test_max: [2980, 1217.16]
   # hover control (ADR-0023)
   vane_cl_max: 0.75         # flat plate, Re 70k [E]
   vane_ar_factor: 1.5       # hub acts as a partial reflection plane [E]

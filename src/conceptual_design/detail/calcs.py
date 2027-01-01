@@ -13,7 +13,9 @@ from typing import Dict, List
 
 from .analysis import cg, inertia
 from .cad import DetailModel, box, rot
-from .vanes import vane_moment
+from .power import mission
+from .trim import cruise_trim
+from .vanes import cruise_exit, vane_moment
 
 
 @dataclass
@@ -38,29 +40,6 @@ class Check:
 
 def tube_I(od, idd):
     return math.pi / 64 * (od ** 4 - idd ** 4)
-
-
-def propulsion(c: dict, M_kg: float) -> Dict[str, float]:
-    """Hover point from the vendor static test of the 8060 3-blade prop."""
-    L = c["loads"]
-    D = 0.2032
-    ct = [t / 1000 * L["g"] / (L["rho"] * (n / 60) ** 2 * D ** 4) for t, _, n in L["prop_test"]]
-    CT = sum(ct) / len(ct)
-    (t1, p1, _), (t2, p2) = L["prop_test"][-1], L["prop_test_max"]
-    b = math.log(p2 / p1) / math.log(t2 / t1)
-    T = M_kg * L["g"]
-    rpm = 60 * math.sqrt(T / (CT * L["rho"] * D ** 4))
-    P = p2 * (M_kg * 1000 / t2) ** b
-    P_max = L["I_batt_max"] * L["V_sag"]
-    T_max = t2 * (P_max / p2) ** (1 / b) / 1000 * L["g"]
-    rpm_max = rpm * math.sqrt(T_max / T)
-    Q_max = P_max * L["eta_esc_motor"] / (rpm_max * math.pi / 30)
-    # what the repo's frozen 465 KV motor could give, even at no load
-    rpm465 = 465 * 21.6
-    T465 = CT * L["rho"] * (rpm465 / 60) ** 2 * D ** 4
-    return dict(CT=CT, rpm_hover=rpm, P_hover=P, I_hover=P / 21.6, T_max=T_max, TW=T_max / T,
-                rpm_max=rpm_max, Q_max=Q_max * 1000, rpm465=rpm465, T465=T465, P_max=P_max,
-                tip_speed=math.pi * D * rpm_max / 60)
 
 
 def landing(m: DetailModel, M: float) -> Dict[str, float]:
@@ -121,9 +100,9 @@ def joint_table(m: DetailModel):
             foam = any(m.parts[n].material == "LW-ASA" for n in plastics)
             T = min(T, s["d"] * S["K_nut"] * (mats["LW-ASA"]["bearing"] if foam else 20.0) * A / 1000)
         if f.anchor == "insert":
-            knock = 0.35 / 2 if f.into.startswith("wing") else 0.7
+            knock = 0.35 / 2 if m.parts[f.into].material == "LW-ASA" else 0.7
             T = min(T, knock * s["F_pull"] * S["K_nut"] * s["d"] / 1000)
-        if f.anchor in ("tapped", "rivnut") and f.into.startswith("isolator"):
+        if f.anchor == "tapped" and f.into.startswith("isolator"):
             T = min(T, 0.40)
         if f.into.startswith("servo_arm"):                   # thread cut in a thin nylon arm
             T = min(T, 0.02)
@@ -152,7 +131,7 @@ def run_checks(m: DetailModel, tab) -> Dict[str, object]:
     W = M * L["g"]
     U = L["sf_ult"]
     J = U * L["sf_fitting"]
-    prop, land, tip = propulsion(c, M), landing(m, M), tipover(m, M, xcg)
+    prop, land, tip = mission(c, M), landing(m, M), tipover(m, M, xcg)
     jt = joint_table(m)
     CF, PE, AL, LW = mat["CFRP"], mat["PETG"], mat["AL6060"], mat["LW-ASA"]
     out: List[Check] = []
@@ -172,8 +151,10 @@ def run_checks(m: DetailModel, tab) -> Dict[str, object]:
             if V > 0:
                 add("Joint", joint, case, f"bearing in {name}, t = {t:g} mm", V / (s["d"] * t), sig, "MPa", fac)
         if insert:
-            pull = s["F_pull"] * (0.35 if "wing" in str(r["into"]) else 1.0)
-            add("Joint", joint, case, "insert pull-out: preload + factored tension", r["F"] + fac * T, pull, "N", 1.25)
+            # torque already comes from the pull-out strength, so the useful question is whether the joint stays
+            # closed once the plastic has crept to half the preload.  Shear goes through the screw and is in the bearing rows
+            if T > 0:
+                add("Joint", joint, case, "insert joint stays closed at half preload", T, 0.5 * r["F"], "N", fac)
 
     # ------------------------------------------------ members
     n = L["n_limit"]
@@ -267,7 +248,7 @@ def run_checks(m: DetailModel, tab) -> Dict[str, object]:
     M_f = sum(v[0] * (xsp - v[1][0]) for k, v in tab.items() if v[1][0] < xsp) / 1000 * L["g"] * n
     add("Member", "Longerons 8x8x1, forward body", "LC1 2.5 g", "two tubes, cantilever from the spar, shell ignored",
         M_f / (2 * (8 ** 4 - 6 ** 4) / 12 / 4), AL["s_y"], "MPa", U)
-    bolt("J03 longeron-crossbeam", "LC5 10 g battery", V=0.48 * L["g"] * g10 / 4,
+    bolt("J03 longeron-crossbeam", "LC5 10 g avionics", V=0.06 * L["g"] * g10 / 4,
          bearing=(("longeron wall", P_al, 2),))
     # tail joint: axial inertia of the forward body + side moment
     Ffwd = land["F"] * sum(v[0] for v in tab.values() if v[1][0] < c["hull"]["x_tail"]) / M_g
@@ -282,8 +263,19 @@ def run_checks(m: DetailModel, tab) -> Dict[str, object]:
     bolt("J09 FC isolator", "LC5 10 g", V=fcm * g10 / 4)
     add("Joint", "J09 FC isolator", "LC5 10 g", "bobbin shear, rated 15 N [E]", fcm * g10 / 4, 15.0, "N", U)
     bolt("J10 GPS bridge", "LC5 10 g", V=0.04 * L["g"] * g10 / 4, insert=True, bearing=(("PETG tray", P_pe, 2),))
-    bolt("J11 tray-crossbeam-shelf", "LC5 10 g battery", V=0.48 * L["g"] * g10 / 4,
-         bearing=(("PETG tray", P_pe, 2),))
+    eqp = sum(c["cots"][k]["mass"] for k in ("radio", "pm", "ubec", "airspeed", "rx"))
+    m_cr = (c["cots"]["battery"]["mass"] + tab["battery_tray"][0] + eqp + 10) / 1000       # with straps and tape
+    n_cr = 2 * len(c["frame"]["x_cradle_screw"])
+    h_cr = c["frame"]["z_battery"] - c["cots"]["battery"]["dims"][2] / 2                    # pack centre from the longeron axis
+    bolt("J11 cradle-longeron", "LC5 10 g battery", V=m_cr * L["g"] * g10 / n_cr,
+         T=m_cr * L["g"] * g10 * abs(h_cr) / 126 / 2, bearing=(("PETG cradle lug", P_pe, 2.5),))
+    bolt("J11 cradle-longeron", "LC1 2.5 g", T=m_cr * L["g"] * n / n_cr, note=", pack hangs on the lugs")
+    add("Joint", "J11 cradle-longeron", "LC1 2.5 g", "lug bending, 14 wide, 2.5 thick, 17 mm from wall to screw, gussets ignored",
+        m_cr * L["g"] * n / n_cr * 17.2 * 6 / (14 * 2.5 ** 2), PE["s_plane"], "MPa", J)
+    zc_ = (c["frame"]["z_battery"] + 2.1 - 4) / 2
+    I_w = 2 * 2.0 * (2 * zc_) ** 3 / 12                                                    # two side walls, floor ignored
+    add("Joint", "Battery cradle", "LC1 2.5 g", "side walls bending between end lugs, 126 mm, floor ignored",
+        m_cr * L["g"] * n * 126 / 8 * zc_ / I_w, PE["s_plane"], "MPa", U)
     q_dome = 0.5 * L["rho"] * L["V_max"] ** 2 * math.pi * (c["nose"]["dome_d"] / 2000) ** 2
     m_dome = sum(tab[k][0] for k in ("nose_dome", "nose_ring")) / 1000
     bolt("J27 nose ring", "LC5 10 g + dome drag at 35 m/s", V=(q_dome + m_dome * L["g"] * g10) / 4,
@@ -305,15 +297,16 @@ def run_checks(m: DetailModel, tab) -> Dict[str, object]:
     yb = (A1 * 1.25 + A2 * 5.25) / (A1 + A2)
     I_a = 12 * 2.5 ** 3 / 12 + A1 * (yb - 1.25) ** 2 + 3 * 5.5 ** 3 / 12 + A2 * (5.25 - yb) ** 2
     k_a = 2 * 3 * mat["PETG"]["E"] * I_a / (c["nose"]["x_lip"] - cm["x_pivot"]) ** 3
-    rps = L["prop_test"][-1][2] / 60 * math.sqrt(c["tail"]["hover_T"] / (L["prop_test"][-1][0] / 1000 * L["g"]))
+    rps = prop["rpm_hover"] / 60
     add("Member", "Camera pivot arms", "Vibration", "sideways mode above 1/rev in hover, frame plate taken as rigid",
         rps, math.sqrt(k_a * 1000 / (m_tilt / 1000)) / 2 / math.pi, "Hz", 1.15)
     bolt("J28 pitot mast", "20 N knock on the tube", V=10.0, T=20 * (c["pitot"]["z"] - m.hull.R) / 17, insert=True)
-    b_st = 70.0                                     # forward stop is 2.5 mm thick and 70 wide
-    add("Joint", "Battery forward stop", "LC5 10 g battery", "2.5 mm wall bending over 6 mm",
-        0.45 * L["g"] * g10 * 6 * 6 / (b_st * 2.5 ** 2), PE["s_plane"], "MPa", J)
-    add("Joint", "Battery aft stop", "LC5 10 g battery", "2.5 mm wall bending over 6 mm",
-        0.45 * L["g"] * g10 * 6 * 6 / (72 * 2.5 ** 2), PE["s_plane"], "MPa", J)
+    W_b, b_st = c["cots"]["battery"]["mass"] / 1000 * L["g"] * g10, c["cots"]["battery"]["dims"][1]
+    add("Joint", "Battery forward stop", "LC5 10 g battery", "2.5 mm wall, load 8 mm above the floor",
+        W_b * 8 * 6 / ((b_st + 4.6) * 2.5 ** 2), PE["s_plane"], "MPa", J)
+    add("Joint", "Battery aft stop", "LC5 10 g battery", "2.5 mm wall, load 8 mm above the floor",
+        W_b * 8 * 6 / ((b_st + 4.6) * 2.5 ** 2), PE["s_plane"], "MPa", J)
+    bolt("J38 arming socket", "40 N pull on the plug", T=20.0)
     bolt("J12 wing retention", "Handling 40 N pull", V=40.0,
          bearing=(("longeron wall", P_al, 1),), insert=True)
     add("Joint", "J12 wing retention", "Handling 40 N pull", "tab shear-out behind the insert",
@@ -322,7 +315,7 @@ def run_checks(m: DetailModel, tab) -> Dict[str, object]:
         40.0 / (2 * 160 * w["root_plate"][1]), LW["s_layer"] / 2, "MPa", U)
     # the tab sits 0.15 mm under the longeron and the spar has 0.2 mm of play: the tab may take the whole root load
     add("Joint", "J12 wing retention", "LC1 2.5 g", "tab bending if it meets the longeron before the spar seats",
-        lift / 2 * 9.5 * 6 / (12 * 8.85 ** 2), PE["s_layer"], "MPa", J)
+        lift / 2 * 9.5 * 6 / (12 * 7.2 ** 2), PE["s_layer"], "MPa", J)
     R_sp = lift / 2
     bolt("J13 spar saddle", "Inverted -1.25 g", T=R_sp / 2 / 2)
     add("Joint", "J13 spar saddle", "LC1 2.5 g", "spar bearing on saddle, 10 mm",
@@ -452,13 +445,44 @@ def run_checks(m: DetailModel, tab) -> Dict[str, object]:
                  wind=sorted(wind), f_vane=f_vb,
                  play=math.degrees(2 * 0.04 / 10))
 
+    # ------------------------------------------------ the aircraft as a whole
+    p, cr, e = c["power"], c["cruise"], c["power"]["ubec"]
+    W_g = M * L["g"]
+    add("System", "Thrust-to-weight, full battery", "Hover", "bench table and pack model, duct gain not counted", p["TW_min"], prop["TW"], "-", 1.0)
+    add("System", "Thrust-to-weight, landing", "Hover", f"same, pack at {100 * prop['soc_land']:.0f} % after the mission",
+        p["TW_min"], prop["TW_land"], "-", 1.0)
+    add("System", "Battery energy", "Mission", "hover, cruise and avionics, with 20 % left after landing",
+        prop["E_used"], (1 - p["battery"]["soc_min"]) * prop["E_nom"], "Wh", 1.0)
+    add("System", "Battery temperature", "Mission, 40 °C day", "pack heated by its own resistance; rise against allowed rise",
+        prop["T_batt"] - p["battery"]["T_amb"], p["battery"]["T_max"] - p["battery"]["T_amb"], "K", 1.0)
+    add("System", "Motor heat, power", "Hover", "against a 3115 motor its maker runs for 127 s", prop["P_hover"], p["motor_rating"]["P"], "W", 1.0)
+    add("System", "Motor heat, time", "Hover", "same; one climb or landing with transition", cr["t_leg"], p["motor_rating"]["t"], "s", 1.0)
+    add("System", "Speed controller current", "Full throttle, full battery", "battery side", prop["I_max"], p["motor"]["I_esc"], "A", 1.0)
+    add("System", "5 V servo supply", "All seven servos stalled", "servo stall current 1.2 A assumed, plus camera computer",
+        7 * e["I_servo"] + e["I_computer"], e["I_peak"], "A", 1.0)
+    V_s = math.sqrt(2 * W_g / (L["rho"] * S_w * w["CL_max"]))
+    add("System", "Stall speed", "Level flight", f"stall at {V_s:.1f} m/s; cruise is at least 1.3 times faster", cr["V_stall_ratio"] * V_s, cr["V"], "m/s", 1.0)
+    tr = cruise_trim(c, m.hull, m.x_le, xcg, W_g)
+    T_cr = W_g / cr["LD"]
+    exc = cruise_exit(cr["V"], T_cr, 0.08, L["rho"], c["hull"]["r_end"] / 1000, q["r_duct_in"] / 1000)
+    vane_cr = (vane_moment(exc, vp, math.radians(L["vane_delta_max"]))["F"]
+               - vane_moment(exc, vp, math.radians(-L["vane_delta_max"]))["F"]) * (q["x_vane_hinge"] - xcg) / 1000
+    add("System", "Cruise trim", f"Level flight at {cr['V']:g} m/s", "pitching moment of wing, duct and hull against half the vane moment",
+        abs(tr["M"]), cr["trim_share"] * vane_cr, "N·m", 1.0)
+    add("System", "Static margin", "Cruise", "wing, duct and hull; at least 5 % of chord", 0.05, max(1e-6, tr["static_margin"]), "-", 1.0)
+    zcg = cg(tab)[1][2] / 1000
+    add("System", "CG off the thrust line", "Hover", "moment against a fifth of the vane pitch moment", abs(zcg) * W_g, 0.2 * hover["pitch20"], "N·m", 1.0)
+    add("System", "Crosswind in hover", "Steady wind", "target speed against the lower estimate of what the vanes hold",
+        L["wind_design"], hover["wind"][0], "m/s", 1.0)
+    trim = dict(tr, vane=vane_cr, V_stall=V_s, z_cg=zcg * 1000)
+
     # ------------------------------------------------ vibration
     f1 = prop["rpm_hover"] / 60
     E = CF["E"]
     l_s = q["r_duct_in"] - (c["hull"]["r_end"] - 2)
     k_lo, k_hi = 4 * 3 * E * tube_I(*q["d_stator"]) / l_s ** 3, 4 * 12 * E * tube_I(*q["d_stator"]) / l_s ** 3
     f_cb = [math.sqrt(k * 1000 / aft) / (2 * math.pi) for k in (k_lo, k_hi)]
-    aft2 = sum(v[0] for v in tab.values() if v[1][0] > m.hull.dx + 545 and v[1][0] < 1000) / 1000 - 0.095
+    aft2 = sum(v[0] for k, v in tab.items() if v[1][0] > m.hull.dx + 545 and not k.startswith(("motor", "prop", "J15", "J16"))) / 1000
     l_t = 105.5 - m.hull.r(q["x_strut"][0])
     f_du = [math.sqrt(4 * a * E * Is / l_t ** 3 * 1000 / aft2) / (2 * math.pi) for a in (3, 12)]
     m_fc = fcm / L["g"]
@@ -471,5 +495,5 @@ def run_checks(m: DetailModel, tab) -> Dict[str, object]:
     arm_v = (q["x_vane_hinge"] - xcg) / 1000
     ctl = dict(I=I_cg, arm=arm_v, ddot_pitch=math.degrees(hover["pitch10"] / I_cg[1]),
                ddot_yaw=math.degrees(hover["pitch10"] / I_cg[2]), ddot_roll=math.degrees(hover["roll10"] / I_cg[0]))
-    return dict(hover=hover, F_aileron=F_a, M=M, cg=xcg, checks=out, joints=jt, prop=prop, land=land, tip=tip, vib=vib, ctl=ctl,
+    return dict(trim=trim, hover=hover, F_aileron=F_a, M=M, cg=xcg, checks=out, joints=jt, prop=prop, land=land, tip=tip, vib=vib, ctl=ctl,
                 spar_defl=defl, F_pin=F_pin, F_vane=F_v)

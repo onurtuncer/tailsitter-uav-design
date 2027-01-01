@@ -45,3 +45,5 @@ Format: one file per decision, `NNNN-kebab-title.md`, each with
 | [0032](0032-hidden-aileron-drive.md) | Aileron drive inside the wing | Proposed |
 | [0033](0033-closed-aileron-hinge.md) | Closed aileron hinge and lined slot | Proposed |
 | [0034](0034-wing-root-plate.md) | Wing root plate with retention tab | Proposed |
+| [0035](0035-power-chain-solved-together.md) | Battery, motor and propeller chosen together | Proposed |
+| [0036](0036-reflex-wing-and-incidence.md) | Reflex wing section, set 4 degrees nose up | Proposed |

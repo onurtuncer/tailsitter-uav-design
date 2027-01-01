@@ -11,11 +11,19 @@ is tagged.
 
 ### Added
 
-- **Detail mechanical design** (ADR-0020 to 0022, proposed): 340-plus-solid
+- **Detail mechanical design** (ADR-0020 to 0022, proposed): 450-plus-solid
   CAD model including every screw, nut and insert, hand-calculated strength
   checks, torque table, BOM and A3 part drawings. Build it with
   `scripts/build_detail_design.py`; docs are in `docs/detail-design/`.
 
+- Battery, motor and propeller solved together over the mission: 6S 5 Ah LiPo,
+  3115 1200 KV motor, 8x4.5 propeller. Thrust-to-weight 1.46 at landing, mass
+  2.70 kg (ADR-0035).
+- Cruise trim: reflex NACA 33112 wing set 4° nose up, with a vortex-lattice
+  trim check (ADR-0036).
+- Checks of the whole aircraft: thrust at landing, energy, pack and motor heat,
+  trim, static margin, stall, CG offset and crosswind.
+- Battery cradle, 5 V servo supply and an arming plug in the belly (ADR-0035).
 - Wing root plate in PETG with the retention tab. One screw from above holds
   each wing, with no loose nut inside the fuselage (ADR-0034).
 - Closed aileron hinge: a round full-length nose turns in a seat with flush
@@ -27,7 +35,7 @@ is tagged.
 - Wing panels that print without inner support, with a slot for the servo lead
   and an easier spar fit (ADR-0030).
 - New fuselage layout: battery behind the nose, no payload bay, hull 39 mm
-  longer. Mass 2.28 kg, thrust-to-weight 1.27 (ADR-0029).
+  longer (ADR-0029).
 - Nose camera on a servo-driven tilt mount, with its computer (ADR-0028).
 - Clear nose dome for a camera that looks forward and down, pitot tube mount,
   and a layer-by-layer print check of every fuselage part (ADR-0027).
@@ -44,8 +52,15 @@ is tagged.
 
 ### Fixed
 
+- Cruise trim was never checked: the vanes could not have held the nose-down
+  moment of the NACA 4412 wing (ADR-0036).
+- Thrust-to-weight was computed for a nearly full battery only (ADR-0035).
+- Rivet nuts were drawn 6.5 mm long. Real ones are 9 mm and do not fit in the
+  longerons; nut blocks replace them (ADR-0035).
+- The round nose of the aileron started in mid-air above each hinge lug. The
+  print checker missed it on one side.
 - The upper wing surface had a ripple of about 0.1 mm near the trailing edge.
-  From 5 % chord back, the section now follows the NACA 4412 to 0.02 mm.
+  From 5 % chord back, the section now follows the exact shape to 0.05 mm.
 - Two corners of the aileron coupler rubbed the wing by 0.06 mm. Moving drive
   parts now keep at least 0.2 mm from fixed ones, and a test checks it.
 - Fuselage: the lid could not be fitted, the battery could reach screw heads,

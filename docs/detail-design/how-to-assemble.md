@@ -8,31 +8,39 @@ the battery disconnected whenever the propeller is fitted.**
 
 1. Run the motor, propeller and duct on a thrust stand. Stop if thrust is
    below 1.3 times the all-up weight.
-2. Measure the servo shaft position and the motor thread depth. An M3x8
+2. Measure the resistance of the battery on a charger, and the stall current of
+   one servo. Correct `power:` in `config/detail_design.yaml`. Hover the
+   drive on the stand for 80 s and measure the motor temperature.
+3. Measure the servo shaft position and the motor thread depth. An M3x8
    through the 2 mm plate enters the motor 5.5 mm and must not touch the
    windings.
-3. Print a coupon in each material and pull one insert of each size.
-4. Ream every tube bore until the tube slides by hand.
+4. Print a coupon in each material and pull one insert of each size.
+5. Ream every tube bore until the tube slides by hand.
 
 ![Interior with the lid off](img/interior.png)
 
 ## 1. Frame
 
-1. Set M3 rivet nuts in each longeron: two in the top face for the lid, five
-   in the outer face for the shell.
-2. Bolt the five crossbeams under the longerons (J03).
+1. Bond seven M3 nut blocks inside each longeron: two behind the top face for
+   the lid, five behind the outer face for the shell. Roughen the block, coat
+   it with epoxy and slide it in on a rod. Pull it against the wall with a
+   greased screw until the glue is hard. Do this before any other screw goes
+   through the tube.
+2. Bolt the four crossbeams under the longerons (J03).
 3. Bolt the spar saddles (J13) and pin saddles (J14) under the longerons.
    Leave them loose, pass the spar and pin through, then tighten.
 4. Remove the spar and pin.
 
 ## 2. Trays
 
-1. Fit the battery tray above and the avionics shelf below crossbeams 1 and
-   2 with the same screws (J11). The front stop of the tray faces the nose.
-   Cover the four screw heads with foam tape; the battery lies on them.
-2. Fit four isolators on crossbeams 2 and 3 (J09). Screw the GPS bridge to
+1. Hang the battery cradle under the longerons with eight M3x16 from above
+   (J11). The high stop faces the nose. Thread both straps through the slots
+   in its floor.
+2. Fit four isolators on crossbeams 1 and 2 (J09). Screw the GPS bridge to
    the tray from below (J10), then the tray to the isolators.
-3. Tape the flight controller, GPS and shelf avionics in place.
+3. Tape the flight controller and GPS in place. Tape the radio, power module,
+   servo regulator, airspeed sensor and receiver to the underside of the
+   cradle. Set the regulator to 5 V before connecting any servo.
 
 ## 3. Lower shell
 
@@ -41,6 +49,8 @@ the battery disconnected whenever the propeller is fitted.**
    Fit the pitot mast to the belly (J28) and glue the tube in it. Put a
    grommet in the hose hole.
 2. Fit the ESC cold plate (J07). Fix the ESC to it with the thermal pad.
+   Screw the arming socket to the belly from inside (J38). Wire it into the
+   positive battery lead.
 3. Drop the frame into the shell.
 4. Fit the side screws J01.
 5. Measure the dome. Bond it to the nose ring with neutral-cure clear
@@ -175,10 +185,10 @@ support is in the open servo pocket. Remove it from below.
 8. Fit the servo cover with four M2x6 (J24, finger-tight with threadlocker).
 9. Pass the spar and pin through the fuselage. Put each aileron plug in
    through the tab opening first. Lay its flat lead round the end of the
-   fourth crossbeam and in underneath it. Then slide both halves on until the
+   third crossbeam and in underneath it. Then slide both halves on until the
    tabs sit under the longerons, and check that no lead is pinched.
 10. Take the lid off and fit one M3x16 per side from above, through the
-    longeron into the insert of the tab (J12, 0.06 N·m, threadlocker). This is
+    longeron into the insert of the tab (J12, 0.25 N·m, threadlocker). This is
     the only screw to undo when you take a wing off.
 
 To change a servo, take off the cover, the hinge pin and the aileron. Loosen
@@ -186,12 +196,15 @@ J36, pull the shaft out to the rear and lift the servo out.
 
 ## 10. Battery, lid and balance
 
-1. Seat the battery against the aft stop and pull both straps tight.
+1. Take the arming plug out. Seat the battery against the aft stop, pull both
+   straps tight and connect it.
 2. Lower the lid straight on. Fit four screws in the longerons, one aft
    (J06) and one in the nose ring (J27).
 3. Weigh the aircraft and find the CG. It must lie within 5 mm of the
    station in the reference. The battery
    cannot move, so tape a small weight at the end that is too light.
+4. Fit the arming plug only when the aircraft stands ready and everyone is
+   clear of the propeller. Pull it before touching the aircraft again.
 
 ## 11. Ground checks
 

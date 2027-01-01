@@ -16,7 +16,7 @@ from scipy import ndimage
 NOSE, AFT, BELLY, TOP = (1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1)
 DOWN: Dict[str, Tuple[int, int, int]] = {      # body direction that faces the bed
     "nose_ring": AFT, "shell_lower_fwd": NOSE, "lid_fwd": NOSE, "shell_lower_aft": AFT, "lid_aft": AFT,
-    "battery_tray": BELLY, "avionics_shelf": BELLY,
+    "battery_tray": BELLY,
     "fc_tray": BELLY, "gps_bridge": TOP, "pitot_mast": NOSE, "pitot_block": NOSE,
     "camera_frame": AFT, "camera_cradle": AFT, "camera_strap": NOSE,
     "saddle_spar_R": NOSE, "saddle_pin_R": NOSE, "saddle_spar_L": NOSE, "saddle_pin_L": NOSE, "tailcone": NOSE,
@@ -96,6 +96,15 @@ def voxels(shape: cq.Shape, h: float) -> np.ndarray:
     return (np.cumsum(flip, axis=2)[:, :, :nz] % 2).astype(bool)
 
 
+def _spanned(me: np.ndarray, below: np.ndarray) -> bool:
+    """True when a printed line can cross the patch: nearly every cell has support at both ends along one axis."""
+    both = np.zeros_like(me)
+    for q, flip in ((below, False), (below.T, True)):
+        ends = (np.maximum.accumulate(q, 0) & np.maximum.accumulate(q[::-1], 0)[::-1])
+        both |= ends.T if flip else ends
+    return float(both[me].mean()) > 0.9
+
+
 def check(shape: cq.Shape, down=None, h: float = 0.5, overhang: float = 1.2, spot: float = 4.0, bed_support: float = 12.0) -> dict:
     """Largest ledge and bridge [mm], where they are above the bed, and the box the part needs."""
     s = shape if down is None else oriented(shape, down)
@@ -123,7 +132,7 @@ def check(shape: cq.Shape, down=None, h: float = 0.5, overhang: float = 1.2, spo
             rim = ndimage.binary_dilation(me, np.ones((3, 3)), 3) & V[:, :, k - 1][sl]
             depth = float(dist[sl][me].max())
             _, sides = ndimage.label(rim, np.ones((3, 3)))
-            if sides >= 2:
+            if sides >= 2 or _spanned(me, V[:, :, k - 1][sl]):
                 if 2 * depth > out["bridge"]:
                     out.update(bridge=2 * depth, bridge_z=k * h)
             elif depth > out["ledge"]:
