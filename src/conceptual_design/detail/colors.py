@@ -18,6 +18,7 @@ PALETTE = [  # first matching prefix wins
     (("shell",), (0.95, 0.93, 0.86)),                                   # lower shell: ivory
     (("aileron", "vane_T", "vane_B", "vane_L", "vane_R"), (0.86, 0.22, 0.18)),  # control surfaces: red
     (("wing_joint", "wing_pin", "spar", "strut", "stator", "leg"), (0.13, 0.14, 0.17)),  # carbon: black
+    (("wing_root",), (0.70, 0.60, 0.86)),                               # PETG root plate: lilac
     (("wing",), (0.27, 0.56, 0.83)),                                    # wing: blue
     (("tailcone", "centerbody", "tail_fairing"), (0.16, 0.60, 0.56)),   # tail bodies: teal
     (("duct",), (0.20, 0.31, 0.55)),                                    # duct: navy

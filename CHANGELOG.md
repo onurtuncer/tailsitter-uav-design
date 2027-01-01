@@ -16,6 +16,8 @@ is tagged.
   checks, torque table, BOM and A3 part drawings. Build it with
   `scripts/build_detail_design.py`; docs are in `docs/detail-design/`.
 
+- Wing root plate in PETG with the retention tab. One screw from above holds
+  each wing, with no loose nut inside the fuselage (ADR-0034).
 - Closed aileron hinge: a round full-length nose turns in a seat with flush
   lips, and the slot for the drive shaft is lined with brass (ADR-0033).
 - Aileron drive inside the wing: a bent steel shaft instead of an outside

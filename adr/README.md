@@ -44,3 +44,4 @@ Format: one file per decision, `NNNN-kebab-title.md`, each with
 | [0031](0031-geodetic-wing-ribs.md) | Geodetic wing ribs | Proposed |
 | [0032](0032-hidden-aileron-drive.md) | Aileron drive inside the wing | Proposed |
 | [0033](0033-closed-aileron-hinge.md) | Closed aileron hinge and lined slot | Proposed |
+| [0034](0034-wing-root-plate.md) | Wing root plate with retention tab | Proposed |

@@ -327,11 +327,29 @@ def test_wing_section_is_the_naca_4412(built):
 
 def test_wing_halves_slide_off_with_one_screw_removed(built):
     _, m, _ = built
-    half = [n for n in m.parts if n.startswith(("wing_R", "wing_tip_R", "wing_joint_rod_R", "servo_aileron_R", "servo_cover_R",
+    half = [n for n in m.parts if n.startswith(("wing_R", "wing_root_R", "wing_tip_R", "wing_joint_rod_R", "servo_aileron_R", "servo_cover_R",
                                                 "servo_arm_aileron_R", "servo_arm_screw_R", "aileron", "hinge_pin_R", "J37_R"))
             and "_L" not in n]
     for dy in (1, 5, 12, 30, 80, 250):
         assert not _hits(m, half, (0, dy, 0), ("J12", "J24", "J35", "J36", "wing_L")), dy
+
+
+def test_one_screw_from_above_holds_the_wing(built):
+    """A 5 mm driver reaches J12 straight from above with the lid off, and nothing needs holding from below."""
+    import cadquery as cq
+    _, m, _ = built
+    y = m.c["frame"]["y_lon"]
+    drv = cq.Solid.makeCylinder(2.5, 90, cq.Vector(-m.x_tab, y, -5.9), cq.Vector(0, 0, -1))
+    assert not [n for n, p in m.parts.items() if not n.startswith(("J12", "lid", "J06")) and p.solid.val().intersect(drv).Volume() > .01]
+    assert "J12_1_insert" in m.parts and "J12_1_nut" not in m.parts
+
+
+def test_root_plate_closes_the_wing_and_goes_in_from_the_root(built):
+    _, m, _ = built
+    root, panel = m.parts["wing_root_R"].solid.val(), m.parts["wing_R_inner"].solid.val()
+    assert 0.05 < root.distance(panel) < 0.15                       # glue gap between the skins
+    for k in (1, 5, 20):
+        assert not [h for h in _hits(m, ["wing_root_R"], (0, -k, 0), ()) if "wing_R_inner" in str(h)], k
 
 
 def test_spar_bore_is_loose_with_tight_ends(built):
@@ -342,7 +360,7 @@ def test_spar_bore_is_loose_with_tight_ends(built):
         rod = cq.Solid.makeCylinder(d / 2, y1 - y0, cq.Vector(-m.x_spar, y0, w["z_spar"]), cq.Vector(0, 1, 0))
         return sum(m.parts[f"wing_R_{s}"].solid.val().intersect(rod).Volume() for s in ("inner", "outer"))
     assert rub(50, 500, 8.19) < 0.01
-    assert rub(70, 484, 8.39) < 0.01 < rub(486, 500, 8.39)
+    assert rub(72, 484, 8.39) < 0.01 < rub(486, 500, 8.39)
 
 
 def test_camera_tilts_from_forward_to_down_without_contact(built):

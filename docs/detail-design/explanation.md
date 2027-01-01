@@ -27,8 +27,8 @@ sides, which wrinkle later than long strips do
 ([ADR-0031](../../adr/0031-geodetic-wing-ribs.md) has the comparison).
 
 The spar alone is sized for the full load. If the skin wrinkles, the wing
-loses shape, not strength. One leaning rib at the root carries the retention
-tab. A straight slot through all ribs takes the servo lead to the fuselage.
+loses shape, not strength. A hard plastic plate closes the root and
+carries the retention tab ([ADR-0034](../../adr/0034-wing-root-plate.md)). A straight slot through all ribs takes the servo lead to the fuselage.
 The tip would be a ceiling, so it is a separate cap.
 
 The spar bore is loose except for 15 mm at each end. The ends hold the wing

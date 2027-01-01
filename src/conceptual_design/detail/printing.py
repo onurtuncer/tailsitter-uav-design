@@ -28,7 +28,7 @@ SAYS = {RIGHT: "lever side down", NOSE: "nose end down", AFT: "aft end down", BE
 DOWN["tilt_lever"] = RIGHT
 WING: Dict[str, Tuple[int, int, int]] = {       # panels stand on their joint face, caps lie on the outside
     "wing_R_inner": RIGHT, "wing_R_outer": LEFT, "wing_L_inner": LEFT, "wing_L_outer": RIGHT,
-    "wing_tip_R": RIGHT, "wing_tip_L": LEFT, "aileron_R": LEFT, "aileron_L": RIGHT,
+    "wing_tip_R": RIGHT, "wing_tip_L": LEFT, "wing_root_R": RIGHT, "wing_root_L": LEFT, "aileron_R": LEFT, "aileron_L": RIGHT,
     **{f"{n}_{s}": d for s in "RL" for n, d in (("aileron_hinge", NOSE), ("aileron_coupler", NOSE), ("servo_cover", BELLY))},
 }
 DOWN.update(WING)
@@ -37,7 +37,7 @@ DOWN.update(WING)
 def says(name: str) -> str:
     if name in WING:
         return next(t for k, t in (
-            ("wing_tip", "flat side down"), ("aileron_hinge", "forward face down"), ("aileron_coupler", "arm slot down"),
+            ("wing_tip", "flat side down"), ("wing_root", "tab up"), ("aileron_hinge", "forward face down"), ("aileron_coupler", "arm slot down"),
             ("servo_cover", "outside down"), ("aileron", "inboard end down"), ("wing", "joint face down")) if name.startswith(k))
     return SAYS[DOWN[name]]
 

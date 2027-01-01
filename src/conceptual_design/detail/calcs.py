@@ -202,10 +202,10 @@ def run_checks(m: DetailModel, tab) -> Dict[str, object]:
     I_sk = 2 * w["chord"] * w["t_skin"] * 7.5 ** 2
     add("Member", "Wing skin outboard of spar", "LC1 2.5 g", "skin bending, spanwise = interlayer",
         wy * (b2 - y1) ** 2 / 2 * 10.6 / I_sk, LW["s_layer"], "MPa", U)
-    add("Member", "Rear pin d4 CFRP", "LC1 + LC6", "bending over 8 mm saddle-to-rib gap",
-        F_pin * 8 * 2 / tube_I(4, 0), CF["s_comp"], "MPa", U)
-    add("Member", "Pin sleeve in wing root", "LC1 + LC6", "bearing over 36 mm",
-        F_pin / (4 * 36), LW["bearing"], "MPa", U)
+    add("Member", "Rear pin d4 CFRP", "LC1 + LC6", "bending over 3 mm saddle-to-plate gap",
+        F_pin * 3 * 2 / tube_I(4, 0), CF["s_comp"], "MPa", U)
+    add("Member", "Pin sleeve in wing root", "LC1 + LC6", "bearing over 34 mm",
+        F_pin / (4 * 34), LW["bearing"], "MPa", U)
 
     # longerons: inertia of everything ahead of the spar, free body about the spar station
     Mfwd = sum(v[0] / 1000 * L["g"] * n * (m.x_spar - v[1][0]) for k, v in tab.items()
@@ -315,11 +315,14 @@ def run_checks(m: DetailModel, tab) -> Dict[str, object]:
     add("Joint", "Battery aft stop", "LC5 10 g battery", "2.5 mm wall bending over 6 mm",
         0.45 * L["g"] * g10 * 6 * 6 / (72 * 2.5 ** 2), PE["s_plane"], "MPa", J)
     bolt("J12 wing retention", "Handling 40 N pull", V=40.0,
-         bearing=(("longeron wall", P_al, 1),))
-    add("Joint", "J12 wing retention", "Handling 40 N pull", "tab shear-out, foamed ASA",
-        40.0 / (2 * 9 * 5), LW["s_layer"], "MPa", U)
-    add("Joint", "J12 wing retention", "Handling 40 N pull", "tab punching through the sloped root rib",
-        40.0 / (2 * (12 + 8.85 * math.sqrt(2)) * w["t_rib_root"]), LW["s_layer"], "MPa", U)
+         bearing=(("longeron wall", P_al, 1),), insert=True)
+    add("Joint", "J12 wing retention", "Handling 40 N pull", "tab shear-out behind the insert",
+        40.0 / (2 * 8.85 * 2.2), PE["s_layer"], "MPa", J)
+    add("Joint", "J12 wing retention", "Handling 40 N pull", "glue shear round the root plate, foamed ASA governs",
+        40.0 / (2 * 160 * w["root_plate"][1]), LW["s_layer"] / 2, "MPa", U)
+    # the tab sits 0.15 mm under the longeron and the spar has 0.2 mm of play: the tab may take the whole root load
+    add("Joint", "J12 wing retention", "LC1 2.5 g", "tab bending if it meets the longeron before the spar seats",
+        lift / 2 * 9.5 * 6 / (12 * 8.85 ** 2), PE["s_layer"], "MPa", J)
     R_sp = lift / 2
     bolt("J13 spar saddle", "Inverted -1.25 g", T=R_sp / 2 / 2)
     add("Joint", "J13 spar saddle", "LC1 2.5 g", "spar bearing on saddle, 10 mm",

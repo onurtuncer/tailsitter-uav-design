@@ -35,7 +35,7 @@ TITLES = {
     "camera_strap": "Camera servo strap", "tilt_lever": "Camera tilt lever", "pitot_mast": "Pitot mast", "pitot_block": "Pitot mast inner block",
     "esc_cold_plate": "ESC cold plate", "fc_tray": "Flight controller tray",
     "gps_bridge": "GPS bridge", "avionics_shelf": "Avionics shelf", "battery_tray": "Battery tray",
-    "wing_inner": "Wing panel, inner", "wing_outer": "Wing panel, outer", "wing_tip": "Wing tip cap", "aileron": "Aileron",
+    "wing_inner": "Wing panel, inner", "wing_outer": "Wing panel, outer", "wing_tip": "Wing tip cap", "wing_root": "Wing root plate", "aileron": "Aileron",
     "servo_cover": "Aileron servo cover", "aileron_coupler": "Aileron coupler", "aileron_shaft": "Aileron drive shaft", "aileron_liner": "Aileron slot liner",
     "aileron_hinge": "Aileron hinge beam", "hinge_pin": "Aileron hinge pin", "wing_joint_rod": "Wing joint rod", "spar": "Wing spar",
     "wing_pin": "Wing rear pin", "saddle_spar": "Spar saddle", "saddle_pin": "Rear pin saddle", "tailcone": "Tailcone",
@@ -89,6 +89,8 @@ def notes_for(fam, part, cfg):
         "wing_inner": ["L panel is the mirror image. Bond to the outer panel on spar and joint rod with 30-min epoxy.",
                        "Geodetic ribs 0.5 thick cross at 90 deg; a 9 x 4.5 slot takes the servo lead. Do not ream the spar bore, only its tight end."],
         "wing_outer": ["L panel is the mirror image. Glue the hinge beam between the skins with the aileron fitted."],
+        "wing_root": ["L is the mirror image. Set the M3 insert from the longeron side. 100 % full.",
+                      "Glue between the skins with the spar and the rear pin in place, tab square to the spar."],
         "wing_tip": ["L is the mirror image. Glue last, after the servo lead is in."],
         "vane": ["1.5 CFRP sheet, 0/90. Elliptical nose over 3, tail tapered to 0.5 over the last 10."],
         "centerbody": ["One print, forward face down, no support. Set the four M2 inserts from the forward face, 11.7 and 1.5 deep."],
@@ -185,7 +187,7 @@ def main():
         if p.kind in ("print", "cut"):
             cq.exporters.export(p.solid, str(out / f"step/{num[f]}_{f}.step"))
         if p.kind == "print":
-            for x in names if f in ("wing_inner", "wing_outer", "wing_tip", "aileron", "aileron_hinge", "servo_cover", "saddle_spar", "saddle_pin") else names[:1]:
+            for x in names if f in ("wing_inner", "wing_outer", "wing_tip", "wing_root", "aileron", "aileron_hinge", "servo_cover", "saddle_spar", "saddle_pin") else names[:1]:
                 s_ = m.parts[x].solid
                 if x in DOWN:                      # checked parts come out standing on the bed, ready to slice
                     s_ = cq.Workplane(obj=stand(m, x))

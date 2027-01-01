@@ -723,16 +723,13 @@ class DetailModel:
                 add, cut = [], []                       # joined in one step, then cut in one step
                 # inner parts end half-way into the skin: coincident faces are slow and fragile to join
                 room = partial(self._prism, self._section(w["t_skin"] / 2, 0.009, 0.935))
-                if seg == "inner":                      # leaning root rib carries the retention tab
-                    yr_, h_ = w["y_rib_root"] - zs, w["t_rib_root"] * .7071
-                    add.append(slab([(yr_ - 40 - h_, -40), (yr_ - 40 + h_, -40), (yr_ + 60 + h_, 60), (yr_ + 60 - h_, 60)],
-                                     self.x_le - 5, self.x_le + ch + 5).intersect(room(y0, y1)))
+                yr = w["root_plate"][0] + w["root_plate"][1] + .1 if seg == "inner" else y0      # inner parts start behind the root plate
                 # spar sleeve on a full-depth web, rear-pin sleeves
                 ye_ = min(y1, w["y_spar_end"] + 6)
-                web = room(y0, y1 if seg == "inner" else y1 - 2.2).intersect(
+                web = room(yr, y1 if seg == "inner" else y1 - 2.2).intersect(
                     box(xs - .5, xs + .5, y0, y1, -40, 60))
-                add += [web, cyl((xs, y0, zs), (0, 1, 0), ye_ - y0, 8 + 2 * w["spar_fit"][0] + 2.4)]
-                for ya_, yb_ in (((y0, 92.0), (yj - 22, yj)) if seg == "inner" else ((yj, yj + 22),)):
+                add += [web, cyl((xs, yr, zs), (0, 1, 0), ye_ - yr, 8 + 2 * w["spar_fit"][0] + 2.4)]
+                for ya_, yb_ in (((yr, 92.0), (yj - 22, yj)) if seg == "inner" else ((yj, yj + 22),)):
                     add.append(cyl((xp, ya_, zp), (0, 1, 0), yb_ - ya_, 6.8))
                     gable = 30.0 if yb_ == 92.0 else 0.0       # starts in mid-air: grows in from both skins
                     add.append(room(ya_, yb_ + gable).intersect(slab(
@@ -747,17 +744,23 @@ class DetailModel:
                 rb = 4 + w["spar_fit"][1]
                 cut.append(cq.Workplane(obj=cq.Solid.makeCone(rb, .2, rb - .2, cq.Vector(-xs, w["y_spar_end"] + .5, zs),
                                                              cq.Vector(0, 1, 0))))      # pointed end prints without support
-                ylo = 53.0 + w["spar_land"] if seg == "inner" else y0 - 1
+                ylo = yr + w["spar_land"] if seg == "inner" else y0 - 1
                 yhi = y1 + 1 if seg == "inner" else w["y_spar_end"] - w["spar_land"]
                 cut.append(cyl((xs, ylo, zs), (0, 1, 0), yhi - ylo, 8 + 2 * w["spar_fit"][0]))
                 pin_end = 90.0
                 if seg == "inner":
                     cut.append(cyl((xp, y0 - 1, zp), (0, 1, 0), pin_end + .5 - y0 + 1, 4 + 2 * FIT))
                     cut.append(cyl((xp, yj - 20.5, zp), (0, 1, 0), 21, 4 + 2 * FIT))
-                    # retention tab under the longeron, grows out of the root rib
-                    yr_ = w["y_rib_root"] - zs
-                    tab = (slab([(39.8, 4.15), (yr_ + 4.15, 4.15), (yr_ + 13, 13), (39.8, 13)],
-                                     self.x_tab - 6, self.x_tab + 6))
+                    # PETG root plate: closes the wing, carries spar and pin, and the retention tab under the longeron
+                    plate = self._prism(self._section(w["t_skin"] + .12, .024, .92), yr - .1 - w["root_plate"][1], yr - .1)
+                    hole = self._prism(self._section(4.0, .07, .84), yr - 5, yr + 5)
+                    for c_, half_ in ((xs, 10), (self.x_tab - 5, 15), (xp, 7), (self.x_le + .76 * ch, 2)):
+                        hole = hole.cut(box(c_ - half_, c_ + half_, 40, 70, -40, 60))
+                    plate = plate.cut(hole).union(box(self.x_tab - 6, self.x_tab + 6, 39.8, yr - .1, 4.15, 13))
+                    plate = plate.cut(cyl((xs, 40, zs), (0, 1, 0), 30, 8 + 2 * FIT)).cut(
+                        cyl((xp, 40, zp), (0, 1, 0), 30, 4 + 2 * FIT)).cut(box(*wire[:2], 40, 70, *wire[2:]))
+                    for side_, q in (("R", plate), ("L", plate.mirror("XZ"))):
+                        self.add(f"wing_root_{side_}", q, "PETG", "print", 1.0)
                     cut.append(box(*wire[:2], y0 - 1, y1 + 1, *wire[2:]))
                 else:
                     cut.append(cyl((xp, yj - 1, zp), (0, 1, 0), 21.5, 4 + 2 * FIT))
@@ -786,20 +789,18 @@ class DetailModel:
                     self.add(f"wing_tip_{nm}", cap, "LW-ASA", "print")
                 # geodetic ribs, short of the tip cap rim
                 half = w["t_face"] / 2
-                span = room(lo_, hi_ + half) if seg == "inner" else room(lo_ - half, y1 - 2.3)
+                span = room(yr, hi_ + half) if seg == "inner" else room(lo_ - half, y1 - 2.3)
                 beam = box(xh - 9.4, xh + 40, ya - .2, yt, -40, 60)          # room for the hinge beam
                 add += [k.intersect(span).cut(beam) for k in self._geodetic_ribs(y0, y1)]
                 q = p.val().fuse(*(x for k in add for x in k.vals())).cut(*(x for k in cut for x in k.vals()))
-                if seg == "inner":
-                    q = q.fuse(tab.val())
                 q = cq.Workplane(obj=q)
                 self.add(f"wing_{nm}_{seg}", q, "LW-ASA", "print")
             self._aileron_drive(nm, sg, self._aileron_frame(xh, ya), xh, ya, yt)
             y0, y1 = sorted((sg * (yj - 20), sg * (yj + 20)))
             self.add(f"wing_joint_rod_{nm}", cyl((xp, y0, zp), (0, 1, 0), 40, 4), "CFRP", "cut")
             side = nm
-            self.fix("J12 wing retention", "M3", 25, (self.x_tab, sg * self.c["frame"]["y_lon"], -4),
-                     (0, 0, 1), [f"longeron_{side}", f"wing_{nm}_inner"], "nut", grip=17)
+            self.fix("J12 wing retention", "M3", 16, (self.x_tab, sg * self.c["frame"]["y_lon"], -4),
+                     (0, 0, 1), [f"longeron_{side}"], "insert", f"wing_root_{nm}", grip=8.15)
         ye = w["y_spar_end"]
         self.add("spar", cyl((xs, -ye, zs), (0, 1, 0), 2 * ye, 8, 6), "CFRP", "cut")
         self.add("wing_pin", cyl((xp, -90, zp), (0, 1, 0), 180, 4), "CFRP", "cut")

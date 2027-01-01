@@ -137,9 +137,9 @@ def label(fn, notes, focus, direction, up, scale, title="", band=0):
 
 def wing_exploded(m, fn):
     """Right wing pulled apart along the span, seen upside down because the servo goes in from below."""
-    root, joint, tip = 100, 250, 330                     # how far each group slides out
+    root, plate, joint, tip = 100, 45, 250, 330                     # how far each group slides out
     up = 60
-    st = {"J12_1_screw": (0, root, -45), "J12_1_nut": (0, root, 28), "longeron_R": (0, 0, 0), "spar": (0, 0, 0), "wing_pin": (0, 0, 0),
+    st = {"J12_1_screw": (0, plate, -45), "J12_1_insert": (0, plate, 0), "wing_root_R": (0, plate, 0), "longeron_R": (0, 0, 0), "spar": (0, 0, 0), "wing_pin": (0, 0, 0),
           "saddle_spar_R": (0, 0, 38), "saddle_pin_R": (0, 0, 38), "wing_R_inner": (0, root, 0),
           "wing_joint_rod_R": (0, (root + joint) / 2, 0), "wing_R_outer": (0, joint, 0), "wing_tip_R": (0, tip, 0),
           "servo_aileron_R": (0, joint, up), "servo_arm_aileron_R": (0, joint, up), "servo_arm_screw_R": (0, joint, up),
@@ -182,10 +182,36 @@ def wing_exploded(m, fn):
         ("8  Cover, 4 x M2x6", (640, 110), at("servo_cover_R", 0, -8, 0)),
         ("9  Spar, one 1 m carbon\n    tube for both halves", (1130, 230), (P["spar"][0], 470, P["spar"][2])),
         ("9  Rear pin, 4 mm", (2110, 1070), at("wing_pin", 0, -45, 0)),
-        ("10  Retention tab", (1310, 1070), (-m.x_tab, 44.5 + root, 8)),
-        ("10  Retention screw\n      M3x25 and nut, through\n      tab and longeron", (1640, 1110), at("J12_1_screw")),
+        ("2  Root plate with\n    retention tab, glued", (1290, 1070), (-m.x_tab - 30, 55 + plate, 8)),
+        ("10  Retention screw M3x16,\n      through the longeron\n      into the tab", (1640, 1110), at("J12_1_screw")),
         ("Longeron (fuselage)", (2130, 540), at("longeron_R", 72, 0, 0)),
     ], **view, title="Right wing, exploded and upside down. Numbers are the steps in the assembly guide.", band=130)
+
+
+def wing_root(m, fn):
+    """Root plate and retention tab: from the fuselage side, and in place on the longeron."""
+    names = [n for n in m.parts if n.startswith(("wing_R_inner", "wing_root_R", "J12_1_insert"))]
+    fuse = [n for n in m.parts if n.startswith(("longeron_R", "spar", "wing_pin", "saddle_spar_R", "saddle_pin_R", "J12_1", "J13", "J14", "crossbeam_4"))]
+    fuse = [n for n in fuse if m.parts[n].solid.val().Center().y > -1]
+    keep = box(m.x_le - 5, m.x_le + 190, -20, 130, -40, 60)
+    below = box(m.x_le - 5, m.x_le + 190, 40, 140, 13.2, 60)
+    ims = []
+    for group, cut, d, up, c, sc in ((names, None, (.25, -.75, .5), (0, 0, 1), (-m.x_le - 95, 60, 9), 62),
+                                     (names + fuse, below, (-.5, -.15, .85), (0, 0, 1), (-m.x_le - 92, 50, 6), 50)):
+        acts = []
+        for n in dict.fromkeys(group):
+            s = m.parts[n].solid.intersect(keep)
+            if cut is not None and n.startswith("wing_R"):
+                s = s.cut(cut)
+            acts.append(actor(s.val(), color_of(n, m.parts[n].kind)))
+        shot(acts, fn, c, d, up, sc, (1200, 900))
+        ims.append(Image.open(fn).convert("RGB"))
+    out = Image.new("RGB", (2400, 1000), "white")
+    pen = ImageDraw.Draw(out)
+    for i, (im, t) in enumerate(zip(ims, ("Right wing root from the fuselage, upside down", "On the longeron, seen from below, lower skin cut"))):
+        out.paste(im, (1200 * i, 100))
+        pen.text((1200 * i + 30, 25), t, font=ImageFont.load_default(36), fill="black")
+    out.save(fn)
 
 
 def _drive(m):
@@ -313,7 +339,7 @@ def main():
     face = box(m.x_le - 5, m.x_le + 200, 38, 540, 10.3, 10.5)
     acts = []
     for n, p in m.parts.items():
-        if n.startswith(("wing_R", "wing_tip_R", "aileron_R", "aileron_hinge_R")):
+        if n.startswith(("wing_R", "wing_root_R", "wing_tip_R", "aileron_R", "aileron_hinge_R")):
             acts += [actor(p.solid.cut(below).val(), color_of(n, p.kind)), actor(p.solid.intersect(face).val(), (.9, .4, .05))]
         elif n.startswith(("spar", "wing_pin", "wing_joint_rod_R", "servo_aileron_R", "servo_arm_aileron_R", "aileron_shaft_R", "aileron_coupler_R")):
             acts.append(actor(p.solid.val(), color_of(n, p.kind)))
@@ -327,6 +353,7 @@ def main():
     aileron_drive(m, out / "aileron-drive.png")
     aileron_motion(m, out / "aileron-motion.png")
     aileron_hinge(m, out / "aileron-hinge.png")
+    wing_root(m, out / "wing-root.png")
 
 
 if __name__ == "__main__":

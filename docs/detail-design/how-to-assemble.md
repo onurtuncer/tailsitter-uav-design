@@ -145,6 +145,10 @@ support is in the open servo pocket. Remove it from below.
    lightly at the root and the far end. Ream only those two 15 mm ends.
 2. Bond the inner and outer panels on the spar and joint rod. Protect the
    spar with release film so it still slides. Keep glue out of the wire slot.
+   Set the M3 insert in the tab of the root plate. Push the spar and the rear
+   pin through the plate into the wing and glue the plate between the skins,
+   tab square to the spar. Take the spar and the pin out before the glue is
+   hard.
 3. Tape the aileron extension lead to a 1.5 mm rod and push it from the servo
    pocket through the slot until it leaves the wing root. Leave
    150 mm at the root and tape the servo plug to it in the pocket.
@@ -173,7 +177,9 @@ support is in the open servo pocket. Remove it from below.
    through the tab opening first. Lay its flat lead round the end of the
    fourth crossbeam and in underneath it. Then slide both halves on until the
    tabs sit under the longerons, and check that no lead is pinched.
-10. Fit one M3x25 per side from above, washer and nyloc below (J12).
+10. Take the lid off and fit one M3x16 per side from above, through the
+    longeron into the insert of the tab (J12, 0.06 N·m, threadlocker). This is
+    the only screw to undo when you take a wing off.
 
 To change a servo, take off the cover, the hinge pin and the aileron. Loosen
 J36, pull the shaft out to the rear and lift the servo out.
