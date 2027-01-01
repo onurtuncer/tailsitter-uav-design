@@ -11,12 +11,12 @@ Every number comes from `config/detail_design.yaml`, section `rig:`, and the sol
 | Solids in the stand | 131 |
 | Interferences over 0.5 mm³, aircraft tail mounted | 0 |
 | Contacts other than the two load cells, arm ±1.5°, shaft 4 mm aft | 0 |
-| Carried by the shaft with duct and tail | 844 g, centre at station 613 |
-| Shaft sag at that point | 0.35 mm |
-| Largest thrust and torque | 38.6 N, 0.66 N·m |
-| Largest force on the torque cell | 5.5 N |
+| Carried by the shaft with duct and tail | 857 g, centre at station 614 |
+| Shaft sag at that point | 0.36 mm |
+| Largest thrust and torque | 38.6 N, 0.70 N·m |
+| Largest force on the torque cell | 5.8 N |
 | Shaft shaking speeds, bare propeller | 3233 and 18112 rpm |
-| Shaft shaking speeds, duct and tail | 1333 and 5782 rpm |
+| Shaft shaking speeds, duct and tail | 1309 and 5674 rpm |
 | Lowest speed to hold, bare and with duct | 5000, 9000 rpm |
 
 ## Checks
@@ -26,23 +26,23 @@ Margin = allowable / (factor x applied) - 1.
 | Item | Case | Method | Applied | Allowable | Unit | Factor | Margin |
 |---|---|---|---:|---:|---|---:|---:|
 | Thrust cell | Full battery, throttle capped | force on the 10 kg bar | 38.56 | 98.07 | N | 1.50 | +0.70 |
-| Torque cell | Full thrust, or hover with the vanes adding | 0.66 N·m on a 120 mm arm | 5.48 | 9.81 | N | 1.50 | +0.19 |
-| Shaft | Duct and tail mounted | bending at the bearing next to the drum | 21.86 | 450 | MPa | 2.00 | +9.29 |
-| Linear bearing next to the drum | Duct and tail mounted | static load | 15.15 | 392 | N | 2.00 | +11.94 |
+| Torque cell | Full thrust, or hover with the vanes adding | 0.70 N·m on a 120 mm arm | 5.82 | 9.81 | N | 1.50 | +0.12 |
+| Shaft | Duct and tail mounted | bending at the bearing next to the drum | 22.39 | 450 | MPa | 2.00 | +9.05 |
+| Linear bearing next to the drum | Duct and tail mounted | static load | 15.43 | 392 | N | 2.00 | +11.70 |
 | Shaft holder on the drum | Full thrust | axial slip of the clamp, friction 0.15 | 38.56 | 750 | N | 2.00 | +8.72 |
-| Shaft holder on the arm | Largest torque | turning slip of the clamp, friction 0.15 | 657 | 3000 | N·mm | 2.00 | +1.28 |
-| Drum foot, PETG | Largest torque | bending of four 7 mm feet across the layers | 0.16 | 16.00 | MPa | 1.72 | +58.41 |
-| Torque arm, PETG | Largest torque | bending at the shaft | 0.68 | 30.00 | MPa | 1.72 | +24.69 |
+| Shaft holder on the arm | Largest torque | turning slip of the clamp, friction 0.15 | 699 | 3000 | N·mm | 2.00 | +1.15 |
+| Drum foot, PETG | Largest torque | bending of four 7 mm feet across the layers | 0.17 | 16.00 | MPa | 1.72 | +54.86 |
+| Torque arm, PETG | Largest torque | bending at the shaft | 0.72 | 30.00 | MPa | 1.72 | +23.16 |
 | Thrust bracket, PETG | Full thrust | pad root, tension across the layers | 0.40 | 16.00 | MPa | 1.72 | +22.27 |
 | Thrust bracket, sideways | Full thrust | pull at the axis, pad 62 mm beside it | 0.46 | 30.00 | MPa | 1.72 | +36.82 |
-| Torque bracket, PETG | Largest torque | shelf root, tension across the layers | 0.40 | 16.00 | MPa | 1.72 | +22.01 |
+| Torque bracket, PETG | Largest torque | shelf root, tension across the layers | 0.43 | 16.00 | MPa | 1.72 | +20.64 |
 | Post | Full thrust | bending | 0.62 | 150 | MPa | 1.50 | +160.35 |
 | Corner bracket | Full thrust | sliding of one M6 T-nut, friction 0.15 | 108 | 750 | N | 1.50 | +3.61 |
 | Bench clamps, each of two | Full thrust | holds the board down at its rear edge, weight not counted | 10.85 | 500 | N | 2.00 | +22.05 |
 | Shaking speed, bare propeller | Lowest speed to hold | highest shaft mode below the working range | 3233 | 5000 | rpm | 1.20 | +0.29 |
-| Shaking speed, duct and tail | Lowest speed to hold | highest shaft mode below the working range | 5782 | 9000 | rpm | 1.20 | +0.30 |
-| Torque lost in the bearings | Duct and tail mounted | balls dragged sideways, before vibration frees them | 0.009 | 0.020 | N·m | 1.00 | +1.27 |
-| Thrust lost in the bearings | First step, 5 N | rolling friction and grease, seals taken out; 10 % allowed | 0.31 | 0.50 | N | 1.00 | +0.61 |
+| Shaking speed, duct and tail | Lowest speed to hold | highest shaft mode below the working range | 5674 | 9000 | rpm | 1.20 | +0.32 |
+| Torque lost in the bearings | Duct and tail mounted | balls dragged sideways, before vibration frees them | 0.009 | 0.020 | N·m | 1.00 | +1.23 |
+| Thrust lost in the bearings | First step, 5 N | rolling friction and grease, seals taken out; 10 % allowed | 0.31 | 0.50 | N | 1.00 | +0.60 |
 
 ## Printing
 

@@ -183,7 +183,7 @@ The camera is light, so the battery balances the tail. It sits as far forward
 as the camera computer allows, and the hull was made 39 mm longer for it
 ([ADR-0029](../../adr/0029-forward-battery-layout.md)).
 
-It hangs between the longerons, not on top of beams. A 720 g pack that sits
+It hangs between the longerons, not on top of beams. An 827 g pack that sits
 high would pull the CG off the thrust line, and the vanes would spend travel
 in hover just to hold the nose straight. The cradle also ties the longerons
 together at the front, and the small electronics tape to its underside.

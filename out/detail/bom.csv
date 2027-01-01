@@ -1,6 +1,6 @@
 number,item,qty,kind,spec,unit_g,total_g
 TS-P01,"Lower shell, forward",1,print,"3D print, PETG",48.0,48.0
-TS-P02,"Lower shell, aft",1,print,"3D print, PETG",41.26,41.3
+TS-P02,"Lower shell, aft",1,print,"3D print, PETG",41.53,41.5
 TS-P03,"Lid, forward",1,print,"3D print, PETG",41.91,41.9
 TS-P04,"Lid, aft",1,print,"3D print, PETG",40.21,40.2
 TS-P05,Longeron,2,cut,"cut stock, AL6060",27.12,54.2
@@ -25,8 +25,8 @@ TS-C11,isolator fc,4,cots,"M3 FF bobbin 8x8, 40-55 ShA",1.0,4.0
 TS-P13,GPS bridge,1,print,"3D print, PETG",7.77,7.8
 TS-C12,gps,1,cots,Holybro M9N,32.0,32.0
 TS-C13,strap battery,2,cots,Hook-and-loop strap 20 x 250 mm,4.0,8.0
-TS-P14,Battery cradle,1,print,"3D print, PETG",41.53,41.5
-TS-C14,battery,1,cots,"Masterflight 6S 5000 mAh 40C LiPo, XT60",720.0,720.0
+TS-P14,Battery cradle,1,print,"3D print, PETG",42.43,42.4
+TS-C14,battery,1,cots,"Profuse 6S 6200 mAh 45C LiPo, XT60",827.0,827.0
 TS-C15,radio,1,cots,SiK 100 mW,22.0,22.0
 TS-C16,tape radio,1,cots,"VHB foam tape 1 mm, cut to the box",0.3,0.3
 TS-C17,pm,1,cots,Holybro PM02,20.0,20.0
@@ -35,7 +35,7 @@ TS-C19,ubec,1,cots,"Hobbywing UBEC 5A, 2-8S, set to 5 V",21.0,21.0
 TS-C20,tape ubec,1,cots,"VHB foam tape 1 mm, cut to the box",0.3,0.3
 TS-C21,airspeed,1,cots,Digital airspeed sensor board,5.0,5.0
 TS-C22,tape airspeed,1,cots,"VHB foam tape 1 mm, cut to the box",0.3,0.3
-TS-C23,rx,1,cots,RadioMaster RP1 V2 ELRS receiver,5.0,5.0
+TS-C23,rx,1,cots,RadioMaster RP3 V2 ELRS receiver,5.0,5.0
 TS-C24,tape rx,1,cots,"VHB foam tape 1 mm, cut to the box",0.3,0.3
 TS-C25,tape flight controller,2,cots,"VHB foam tape 1 mm, cut to the box",0.2,0.4
 TS-C26,nose dome,1,cots,"Clear acrylic hemisphere, OD 80, 2 mm, no flange",22.75,22.7
@@ -44,7 +44,7 @@ TS-P16,Pitot mast,1,print,"3D print, PETG",3.86,3.9
 TS-P17,Pitot mast inner block,1,print,"3D print, PETG",3.44,3.4
 TS-C27,pitot tube,1,cots,Pitot-static tube from the airspeed kit,5.0,5.0
 TS-P18,Wing root plate,2,print,"3D print, PETG",5.09,10.2
-TS-P19,"Wing panel, inner",2,print,"3D print, LW-ASA",48.91,97.8
+TS-P19,"Wing panel, inner",2,print,"3D print, LW-ASA",48.89,97.8
 TS-P20,Wing tip cap,2,print,"3D print, LW-ASA",1.62,3.2
 TS-P21,"Wing panel, outer",2,print,"3D print, LW-ASA",58.41,116.8
 TS-C28,servo aileron,2,cots,EMAX ES3352,12.4,24.8
@@ -57,12 +57,12 @@ TS-P25,Aileron slot liner,2,cut,"cut stock, BRASS",0.11,0.2
 TS-P26,Aileron,2,print,"3D print, PETG",5.07,10.1
 TS-P27,Aileron hinge pin,2,cut,"cut stock, STEEL",1.2,2.4
 TS-P28,Aileron servo cover,2,print,"3D print, PETG",2.29,4.6
-TS-P29,Wing joint rod,2,cut,"cut stock, CFRP",0.8,1.6
+TS-P29,Wing joint rod,2,cut,"cut stock, STEEL",3.95,7.9
 TS-P30,Wing spar,1,cut,"cut stock, CFRP",35.19,35.2
-TS-P31,Wing rear pin,1,cut,"cut stock, CFRP",3.62,3.6
+TS-P31,Wing rear pin,1,cut,"cut stock, STEEL",17.76,17.8
 TS-P32,Spar saddle,2,print,"3D print, PETG",4.75,9.5
-TS-P33,Rear pin saddle,2,print,"3D print, PETG",3.37,6.7
-TS-P34,Tailcone,1,print,"3D print, PETG",95.82,95.8
+TS-P33,Rear pin saddle,2,print,"3D print, PETG",3.5,7.0
+TS-P34,Tailcone,1,print,"3D print, PETG",96.88,96.9
 TS-P35,Duct strut,2,cut,"cut stock, CFRP",31.42,62.8
 TS-P36,Motor plate,1,cut,"cut stock, AL6061",17.66,17.7
 TS-C31,motor,1,cots,"SunnySky X2826 1080KV, 20 mOhm",171.0,171.0
@@ -84,7 +84,7 @@ TS-C38,vane keeper T2,1,cots,nylon snap keeper for 1.5 mm wire,0.1,0.1
 TS-C39,vane pushrod,4,cots,"1.5 mm spring wire, 90 deg ends",0.8,3.2
 TS-C40,bearing,8,cots,684ZZ 4x9x4,1.0,8.0
 TS-P45,Vane shaft,4,cut,"cut stock, STEEL",3.36,13.4
-TS-P46,Jet vane,4,cut,"cut stock, CFRP",4.51,18.0
+TS-P46,Jet vane,4,cut,"cut stock, AL6061",7.61,30.4
 TS-P47,"Vane root clamp, screw-head half",4,print,"3D print, PETG",1.04,4.2
 TS-P48,"Vane root clamp, nut half",4,print,"3D print, PETG",1.04,4.2
 TS-C41,vane keeper R1,1,cots,nylon snap keeper for 1.5 mm wire,0.1,0.1

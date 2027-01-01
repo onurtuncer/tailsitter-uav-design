@@ -21,6 +21,8 @@ is tagged.
 - SunnySky X2826 1080 KV motor, sold in Turkey: tail 27 mm longer, motor speed
   capped, thrust-to-weight 1.38 at landing. Motor heat in hover is a new failed
   check, to be settled on the thrust stand (ADR-0039).
+- Parts that can be ordered now: 6S 6200 mAh battery, RP3 receiver, steel wing
+  pins, aluminium vanes and thicker tailcone tongues (ADR-0040).
 - Thrust stand as a full design: printed drum and brackets, bought shaft,
   bearings and load cells, 18 checks, drawings and a build guide (ADR-0037).
 - Thrust-stand test plan, and `scripts/thrust_stand.py`, which prints the

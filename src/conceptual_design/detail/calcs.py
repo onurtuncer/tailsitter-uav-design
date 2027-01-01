@@ -164,8 +164,8 @@ def run_checks(m: DetailModel, tab) -> Dict[str, object]:
     I_sk = 2 * w["chord"] * w["t_skin"] * 7.5 ** 2
     add("Member", "Wing skin outboard of spar", "LC1 2.5 g", "skin bending, spanwise = interlayer",
         wy * (b2 - y1) ** 2 / 2 * 10.6 / I_sk, LW["s_layer"], "MPa", U)
-    add("Member", "Rear pin d4 CFRP", "LC1 + LC6", "bending over 3 mm saddle-to-plate gap",
-        F_pin * 3 * 2 / tube_I(4, 0), CF["s_comp"], "MPa", U)
+    add("Member", "Rear pin d4 steel", "LC1 + LC6", "bending over 3 mm saddle-to-plate gap",
+        F_pin * 3 * 2 / tube_I(4, 0), mat["STEEL"]["s_y"], "MPa", U)
     add("Member", "Pin sleeve in wing root", "LC1 + LC6", "bearing over 34 mm",
         F_pin / (4 * 34), LW["bearing"], "MPa", U)
 
@@ -236,7 +236,7 @@ def run_checks(m: DetailModel, tab) -> Dict[str, object]:
     side = 0.3 * land["F"] * (q["leg_foot"][1] - m.hull.dx - 402)
     V4 = math.hypot(Ffwd / 4 + side / (2 * 2 * yl) , side / (2 * 18) * 0.25)
     bolt("J04 tailcone-longeron", "LC3 + 30 % side", V=V4,
-         bearing=(("PETG tongue", P_pe, 5), ("longeron wall", P_al, 2)))
+         bearing=(("PETG tongue", P_pe, c["frame"]["t_tongue"]), ("longeron wall", P_al, 2)))
     p_lid = 0.6 * qd * 107 * 260
     bolt("J06 lid-longeron", "LC6 suction on lid", T=p_lid / 6, note=" (6 retention points)")
     bolt("J07 cold plate", "LC5 10 g ESC", V=0.045 * L["g"] * g10 / 4, bearing=(("PETG shell", P_pe, 1.5),))
@@ -335,7 +335,7 @@ def run_checks(m: DetailModel, tab) -> Dict[str, object]:
     add("Joint", "Servo in its pocket", "LC5 10 g toward the axis", "0.13 mm transfer tape on two 23 x 9 mm sides, shear",
         sv["mass"] / 1000 * L["g"] * g10 / (2 * 23 * 9), 0.05, "MPa", 2.5)
     bolt("J22 servo strap", "LC5 10 g + horn load", T=sv["mass"] / 1000 * L["g"] * g10 / 2 + hm / 10 / 2, insert=True)
-    bolt("J23 vane root", "LC4 vane stalled", V=F_v * lev / 5.0 / 2, bearing=(("vane laminate", CF["bearing"], 2),))
+    bolt("J23 vane root", "LC4 vane stalled", V=F_v * lev / 5.0 / 2, bearing=(("vane sheet", mat["AL6061"]["bearing"], 1.5),))
     bolt("J24 servo cover", "LC5 10 g", T=(sv["mass"] + 5) / 1000 * L["g"] * g10 / 4, insert=True)
 
     # ------------------------------------------------ control surfaces

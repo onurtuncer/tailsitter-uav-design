@@ -20,11 +20,11 @@ PALETTE = [  # first matching prefix wins
     (("aileron_coupler",), (0.98, 0.62, 0.22)),                         # servo-to-shaft coupler: orange
     (("aileron_liner",), (0.90, 0.72, 0.15)),                           # brass slot liner
     (("aileron_hinge",), (0.70, 0.60, 0.86)),                           # hinge beam: lilac
-    (("aileron_shaft", "servo_arm", "vane_push", "bearing", "hinge"), (0.66, 0.69, 0.73)),  # linkage: grey metal
+    (("aileron_shaft", "wing_pin", "wing_joint", "servo_arm", "vane_push", "bearing", "hinge"), (0.66, 0.69, 0.73)),  # linkage: grey metal
     (("lid",), (0.97, 0.73, 0.26)),                                     # access lid: amber
     (("shell",), (0.95, 0.93, 0.86)),                                   # lower shell: ivory
     (("aileron", "vane_T", "vane_B", "vane_L", "vane_R"), (0.86, 0.22, 0.18)),  # control surfaces: red
-    (("wing_joint", "wing_pin", "spar", "strut", "stator", "leg"), (0.13, 0.14, 0.17)),  # carbon: black
+    (("spar", "strut", "stator", "leg"), (0.13, 0.14, 0.17)),  # carbon: black
     (("wing_root",), (0.70, 0.60, 0.86)),                               # PETG root plate: lilac
     (("wing",), (0.27, 0.56, 0.83)),                                    # wing: blue
     (("tailcone", "centerbody", "tail_fairing"), (0.16, 0.60, 0.56)),   # tail bodies: teal

@@ -342,7 +342,7 @@ class DetailModel:
                 grip = abs(y0) - (yl - s / 2)
                 if x == self.x_side[-1]:
                     self.fix("J04 tailcone-longeron", "M3", 20, (x, y0, 0), (0, -sg, 0),
-                             clear + ["tailcone"], "nut", grip=grip + 5)
+                             clear + ["tailcone"], "nut", grip=grip + f["t_tongue"])
                 else:
                     # nut block inside the tube: no nut or screw tip on the battery side
                     self.fix("J01 shell-longeron", "M3", 8, (x, y0, 0), (0, -sg, 0),
@@ -820,13 +820,13 @@ class DetailModel:
                 self.add(f"wing_{nm}_{seg}", q, "LW-ASA", "print")
             self._aileron_drive(nm, sg, self._aileron_frame(xh, ya), xh, ya, yt)
             y0, y1 = sorted((sg * (yj - 20), sg * (yj + 20)))
-            self.add(f"wing_joint_rod_{nm}", cyl((xp, y0, zp), (0, 1, 0), 40, 4), "CFRP", "cut")
+            self.add(f"wing_joint_rod_{nm}", cyl((xp, y0, zp), (0, 1, 0), 40, 4), "STEEL", "cut")
             side = nm
             self.fix("J12 wing retention", "M3", 16, (self.x_tab, sg * self.c["frame"]["y_lon"], -4),
                      (0, 0, 1), [f"longeron_{side}"], "insert", f"wing_root_{nm}", grip=8.15)
         ye = w["y_spar_end"]
         self.add("spar", cyl((xs, -ye, zs), (0, 1, 0), 2 * ye, 8, 6), "CFRP", "cut")
-        self.add("wing_pin", cyl((xp, -90, zp), (0, 1, 0), 180, 4), "CFRP", "cut")
+        self.add("wing_pin", cyl((xp, -90, zp), (0, 1, 0), 180, 4), "STEEL", "cut")
 
         # saddles hang under the longerons and carry spar and pin
         yl = self.c["frame"]["y_lon"]
@@ -1014,13 +1014,13 @@ class DetailModel:
         tc = tc.union(lip)
         yi = f["y_lon"] - f["side"] / 2
         for sg in (-1, 1):
-            tongue = box(398 + o, 430 + o, sg * (yi - 5), sg * yi, -9, 3.9)
-            web = box(424.3 + o, 430 + o, sg * (yi - 5), sg * 60, -9, 3.9).intersect(H.body(400 + o, 440 + o, -0.8))
+            tongue = box(398 + o, 430 + o, sg * (yi - f["t_tongue"]), sg * yi, -9, 3.9)
+            web = box(424.3 + o, 430 + o, sg * (yi - f["t_tongue"]), sg * 60, -9, 3.9).intersect(H.body(400 + o, 440 + o, -0.8))
             pad = box(400.3 + o, 417 + o, sg * (yi + 8.05), sg * 60, -4, 4).intersect(H.body(400.25 + o, 440 + o, -0.6))
             tc = tc.union(tongue).union(web).union(pad)
             side = "L" if sg < 0 else "R"
             self.fix("J04 tailcone-longeron", "M3", 20, (411.0 + o, sg * (yi + 9.5), 0), (0, -sg, 0),
-                     ["tailcone", f"longeron_{side}"], "nut", grip=14.5)
+                     ["tailcone", f"longeron_{side}"], "nut", grip=9.5 + f["t_tongue"])
         tc = tc.union(cyl(polar(392.5 + o, 45, 180), radial(180), 6.0, 8))      # lid aft screw boss
         self.fix("J06 lid-longeron", "M3", 8, polar(392.5 + o, H.R, 180), radial(0),
                  ["lid_aft"], "insert", "tailcone", grip=1.3, light=True)
@@ -1348,7 +1348,7 @@ class DetailModel:
                     .cut(box(xv + 2, xr + 1, -tv / 2, tv / 2, rr + 5.3, zt + 1))   # the 0.2 split gap gives the squeeze
                     .cut(box(xv - 10, xr + 1, -.1, .1, rr - 1, zt + 1))
                     .cut(grip_))
-            self.add(f"vane_{nm}", rot(vane, az), "CFRP", "cut", note="1.5 mm CFRP sheet")
+            self.add(f"vane_{nm}", rot(vane, az), "AL6061", "cut", note="1.5 mm aluminium sheet")
             for k, (y0, y1) in (("a", (-9, 0)), ("b", (0, 9))):
                 self.add(f"vane_root_{k}_{nm}", rot(root.intersect(box(xv - 20, xv + 30, y0, y1, rr - 5, zt + 5)), az),
                          q["vane_root_mat"], "print", 1.0, note="printed flat on the split face, 100 % full")
