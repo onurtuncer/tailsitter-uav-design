@@ -26,6 +26,7 @@ def uncapped(c: dict) -> Dict[str, float]:
     """Full throttle on a full pack if nothing held the current: what the throttle cap is there to prevent."""
     k = copy.deepcopy(c)
     k["power"]["motor"]["I_esc"] = 1e3
+    k["power"]["motor"].pop("rpm_max", None)
     d = Drive(k)
     o = d.full(1.0)
     return dict(I_motor=d.motor(o["rpm"])[0], share=d.motor(Drive(c).full(1.0)["rpm"])[1] / Drive(c).full(1.0)["V"])

@@ -119,6 +119,10 @@ same thrust. The larger motor wastes less voltage and has more metal to soak up
 heat. A LiPo pack is heavier than lithium-ion cells but sags much less.
 [ADR-0035](../../adr/0035-power-chain-solved-together.md) compares the options.
 
+The motor is the strongest one in stock in Turkey. It is made for four cells and
+runs on six, so the throttle is capped to keep its speed within the maker's
+limit ([ADR-0039](../../adr/0039-sunnysky-x2826-motor.md)).
+
 ## Why the wing points up and its tail curls up
 
 An ordinary wing section pitches the nose down. Most aircraft hold that with a
@@ -135,7 +139,7 @@ hull, and the hull and duct fly nearly level.
 - **Roll in hover.** They hold about half of the propeller reaction (ADR-0023).
 - **Crosswind in hover.** They hold 2 to 3 m/s against a target of 5 m/s.
 
-Both checks fail on purpose in the [reference](reference.md#checks), until a
+Both checks, and the motor heat check below, fail on purpose in the [reference](reference.md#checks), until a
 test or a design change settles them.
 
 ## What is not proven
@@ -144,18 +148,21 @@ test or a design change settles them.
 - The servo's shaft position and the motor's thread depth are not published.
   Measure them on the received parts.
 - Landing load comes from a linear spring model of the tubes.
-- Flutter and fatigue have not been analysed. Motor temperature is judged from
-  a similar motor.
+- Flutter and fatigue have not been analysed.
+- The motor may get too hot. The maker vouches for about 41 s at the hover
+  current; a climb with transition takes 80 s. This check fails until the
+  thrust stand shows the temperature.
+- The motor's hole pattern and its propeller adapter are not published.
+  Measure them before you drill the plate or print the duct.
 - Trim leaves out the propeller inflow and the legs. Maximum lift of the wing
   section comes from a trained model, not a test.
 - Pack resistance, servo stall current and cruise drag are estimates. The
   [thrust-stand test](how-to-test-thrust.md) replaces the first two.
-- Full throttle on a full battery would overload the speed controller: about
-  92 A against 80 A. The flight controller must cap the throttle at 89 % there.
+- Full throttle on a full battery would overspeed the motor and draw about
+  83 A through an 80 A speed controller. The flight controller must cap the
+  throttle at 88 % there.
 - The speed controller does not report rpm or current. Current comes from the
   power module.
-- The motor in the design is not sold in Turkey. The choice is open
-  ([ADR-0038](../../adr/0038-buy-everything-in-turkey.md)).
 - The ESC cold plate keeps the shortfall reported in ADR-0009. Its area here
   is 36 cm² against the 246 cm² that model asks for. Measure the ESC loss on
   the thrust stand before closing the skin.

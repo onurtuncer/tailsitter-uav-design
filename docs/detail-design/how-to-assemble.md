@@ -71,8 +71,14 @@ the battery disconnected whenever the propeller is fitted.**
 
 1. Set four inserts in the motor ring and one in the lid boss.
 2. Slide the tongues inside the longerons and fit J04.
-3. Screw the motor to its plate (J15) with medium threadlocker.
-4. Feed the leads forward and screw the plate to the ring from aft (J16).
+3. Mark the motor shaft 7 mm from the fixed end. Cover the bearing and the
+   windings with tape, then cut the shaft there with a thin grinding disc.
+   Clean off every chip: the magnets hold steel dust.
+4. Bolt the propeller adapter to the spinning end with its own screws and
+   medium threadlocker.
+5. Screw the fixed end of the motor to its plate (J15) with medium threadlocker.
+   Check that no screw touches a winding.
+6. Feed the leads forward and screw the plate to the ring from aft (J16).
 
 ## 5. Duct
 
@@ -118,8 +124,9 @@ lever set screw once the cartridge is in.
 
 ## 7. Propeller and centerbody
 
-1. Fit the propeller with its lettered face forward, toward the motor. Add
-   the washer and a **new** nyloc nut. Tighten to 2.5 N·m.
+1. Open the propeller bore to 6 mm with a reamer, on a drill press. Check the
+   balance. Fit the propeller with its lettered face forward, toward the motor. Add
+   the washer and a **new** M6 nyloc nut, not the spinner nut. Tighten to 2.5 N·m.
 2. Turn it by hand. Every tip must clear the duct by 2 mm or more.
 3. Set four M3 inserts in the centerbody from aft and four M2 inserts from the
    forward face, 1.5 and 11.7 mm deep. Slide it into the duct,

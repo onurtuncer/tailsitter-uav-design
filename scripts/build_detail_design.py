@@ -83,7 +83,7 @@ def notes_for(fam, part, cfg):
         "tailcone": [f"Wall {h['t_tail']}. Print nose end down with 12 mm of support under the front lip. Strut bores {q['d_strut'][0] + .2:.1f}, drilled through in one pass."],
         "duct": [f"Bore dia {2 * q['r_duct_in']:.1f} +0.4/0: prop dia 204 leaves 2.5 radial clearance. Runout to motor axis 0.5 max.",
                  "Print inlet lip down, axis vertical, so the leg sockets need no support. Blocks: 5 perimeters."],
-        "motor_plate": ["4x 3.3 on PCD 19 and 4x 3.3 on PCD 68. Flatness 0.05. PCD 19 true position 0.1 to the outside diameter."],
+        "motor_plate": ["2x 3.3 on PCD 19, 2x 3.3 on PCD 25 and 4x 3.3 on PCD 68. Flatness 0.05. Motor holes true position 0.1 to the outside diameter."],
         "longeron": ["8 x 8 x 1 EN AW-6060 tube. L and R are mirror images. Two 3.3 holes in the top face, one wall only, with nut blocks behind.",
                      "Bond the nut blocks in with epoxy, pulled up by a greased screw, before any cross screw is fitted."],
         "battery_tray": ["100 % full. Low support under the lugs only. The avionics tape to the underside of the floor."],
@@ -299,7 +299,7 @@ def write_reference(cfg, m, tab, r, rows, hw, extra, clash, motion, prints):
         o.append(f"| {k} | {j['n']} | {j['size']}x{ln} | {'Al 7075' if j['light'] else ('12.9' if k.startswith('J15') else 'A2')} | "
                  f"{'nyloc nut' if j['anchor'] == 'nut' else j['anchor']}{into} | "
                  f"{', '.join(sorted(x.replace('_', ' ') for x in j['clear']))} | {j['T']:.2f} | {j['F']:.0f} |")
-    o += ["| J25 prop nut | 1 | M5 | A2 | nyloc nut on motor shaft | propeller | 2.50 | 2500 |", "",
+    o += ["| J25 prop nut | 1 | M6 | A2 | nyloc nut on the propeller adapter | propeller | 2.50 | 2500 |", "",
           "## Vibration and stability", "", "| Quantity | Value |", "|---|---|",
           f"| 1/rev at hover, at maximum | {V['f_1rev']:.0f} Hz, {V['f_1rev_max']:.0f} Hz |",
           f"| Centerbody on stator tubes, pinned to fixed ends | {V['f_centerbody'][0]:.0f} to {V['f_centerbody'][1]:.0f} Hz |",

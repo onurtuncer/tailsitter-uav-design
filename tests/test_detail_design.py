@@ -42,7 +42,7 @@ def test_vanes_cannot_hold_the_propeller_reaction(built):
     """Open finding of ADR-0023, pinned: change it on purpose, not by accident."""
     h = built[2]["hover"]
     assert h["vane_roll"] == pytest.approx(0.23, abs=0.02)
-    assert h["Q"] == pytest.approx(0.425, abs=0.01)
+    assert h["Q"] == pytest.approx(0.427, abs=0.01)
 
 
 def test_cartridge_bosses_grow_out_of_the_shell(built):
@@ -406,9 +406,9 @@ def test_battery_lifts_out_with_only_the_lid_off(built):
 
 
 def test_wing_and_vanes_keep_their_distance(built):
-    """The hull grew ahead of the wing only: the vane lever arm in hover stays above 300 mm."""
+    """The vane lever arm in hover stays above 300 mm; the long motor moved the vanes aft (ADR-0039)."""
     cfg, m, r = built
-    assert 305 < cfg["tail"]["x_vane_hinge"] - r["cg"] < 325
+    assert 320 < cfg["tail"]["x_vane_hinge"] - r["cg"] < 340
 
 
 def test_electronics_sit_on_tape_and_tape_on_a_shelf(built):
@@ -474,7 +474,7 @@ def test_propeller_pushes_forward_when_turning_as_adr_0017_says(built):
 
 
 def test_only_the_known_control_check_fails(built):
-    assert [c.item for c in built[2]["checks"] if not c.ok] == ["Propeller reaction in hover", "Crosswind in hover"]
+    assert [c.item for c in built[2]["checks"] if not c.ok] == ["Propeller reaction in hover", "Motor heat, time", "Crosswind in hover"]
 
 
 def test_every_joint_is_checked(built):
@@ -514,9 +514,9 @@ def test_modes_clear_the_shaft_speed(built):
 
 def test_regression_pins(built):
     _, m, r = built
-    assert r["M"] == pytest.approx(2.766, abs=0.03)
-    assert r["cg"] == pytest.approx(346.6, abs=3.0)
-    assert r["prop"]["TW_land"] == pytest.approx(1.41, abs=0.03)
+    assert r["M"] == pytest.approx(2.806, abs=0.03)
+    assert r["cg"] == pytest.approx(355.7, abs=3.0)
+    assert r["prop"]["TW_land"] == pytest.approx(1.38, abs=0.03)
     assert abs(r["trim"]["M"]) == pytest.approx(0.107, abs=0.03)
 
 

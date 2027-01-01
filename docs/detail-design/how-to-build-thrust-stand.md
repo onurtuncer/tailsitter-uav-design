@@ -75,7 +75,9 @@ screw of the shaft holder 2 N·m.
 
 ![Order of the parts on the shaft](img/stand-exploded.png)
 
-1. Screw the motor to the motor plate with four M3x8 from the front.
+1. Cut the motor shaft and fit the propeller adapter as in
+   [how to assemble](how-to-assemble.md#4-tailcone). Screw the motor to the
+   motor plate with four M3x8 from the front.
 2. Screw the plate to the four feet of the drum with M3x10. Lead the motor wires
    out between the feet.
 3. Fix the speed controller on its cold plate to the board, not to the drum.

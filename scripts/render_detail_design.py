@@ -78,10 +78,10 @@ def module(m, A, out):
     cart = ("vane", "servo_vane", "servo_strap", "servo_horn", "bearing", "J22", "J23", "J26")
     group = cart + ("centerbody", "tail_fairing", "J21")
     is_in = lambda n: n.startswith(group)  # noqa: E731
-    shot(A(is_in), out / "vane-module.png", (-651, 0, 0), (-1, .62, -.55), (0, 0, -1), 112, (1300, 1100))
+    shot(A(is_in), out / "vane-module.png", (-678, 0, 0), (-1, .62, -.55), (0, 0, -1), 112, (1300, 1100))
     quarter = box(539, 739, 0, 200, -200, 0)
     shot(A(is_in, {"centerbody", "tail_fairing", "vane_cartridge"}, None, quarter), out / "vane-module-cut.png",
-         (-647, 12, -22), (-.35, 1, -.62), (0, 0, -1), 62, (1400, 1100))
+         (-674, 12, -22), (-.35, 1, -.62), (0, 0, -1), 62, (1400, 1100))
 
     def offs(n):
         if n.startswith("tail_fairing"):
@@ -109,7 +109,7 @@ def module(m, A, out):
                     dy = 16 if n.endswith("nut") == (m.parts[n].solid.val().Center().y > 0) else 0
                 return 0, dy, v
         return 0, 0, 0
-    shot(A(one, (), pull), out / "vane-drive.png", (-654, 0, -88), (-.35, 1, -.25), (0, 0, -1), 88, (1000, 1300))
+    shot(A(one, (), pull), out / "vane-drive.png", (-681, 0, -88), (-.35, 1, -.25), (0, 0, -1), 88, (1000, 1300))
 
 
 def label(fn, notes, focus, direction, up, scale, title="", band=0):
@@ -308,7 +308,7 @@ def main():
     shot(A(lambda n: not n.startswith(("lid", "J06"))), out / "interior.png", (-310, 0, 0), (0, .35, -1), (0, -1, 0), 165, (1600, 760))
     shot(A(lambda n: not n.startswith(wingish + ("lid", "shell"))
            and -m.parts[n].solid.val().Center().x > 440, shells, None, right),
-         out / "tail-section.png", (-614, 0, 0), (.12, 1, -.22), (0, 0, -1), 130, (1500, 1000))
+         out / "tail-section.png", (-630, 0, 0), (.12, 1, -.22), (0, 0, -1), 130, (1500, 1000))
 
     def offs(n):
         x = z = 0

@@ -141,7 +141,7 @@ procurement. `design_summary` (NB16, last) is
 a pure reader: design point, margins table, frozen hardware, and every
 standing finding collected programmatically from the handoffs.
 
-## Detail mechanical design (ADR-0020..0038)
+## Detail mechanical design (ADR-0020..0039)
 
 `src/conceptual_design/detail/` is a downstream consumer: it reads
 `config/detail_design.yaml` (millimetres, unlike the other configs) and

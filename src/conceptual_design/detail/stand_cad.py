@@ -16,7 +16,7 @@ MOVING = ("shaft", "drum", "holder", "arm", "S01", "S02", "S03", "S08", "motor",
 TAIL = ("motor", "prop", "duct", "strut_tube", "stator_tube", "centerbody", "vane", "servo_vane", "servo_horn", "servo_strap", "bearing_T", "bearing_B",
         "bearing_L", "bearing_R", "tail_fairing", "J15", "J17", "J19", "J20", "J21", "J22", "J23", "J26")
 DOWN = {"drum": (1, 0, 0), "bearing_base": (0, 0, 1), "bearing_cap": (0, 0, -1), "thrust_bracket": (0, 0, 1), "torque_bracket": (0, 1, 0), "arm": (1, 0, 0)}
-DRIVE = ("motor", "motor_plate", "propeller", "prop_washer", "prop_nut", "J15")      # all that the bare test needs
+DRIVE = ("motor", "motor_plate", "prop_adapter", "propeller", "prop_washer", "prop_nut", "J15")      # all that the bare test needs
 
 
 def is_moving(name: str) -> bool:

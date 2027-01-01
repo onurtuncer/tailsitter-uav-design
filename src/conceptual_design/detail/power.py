@@ -27,6 +27,7 @@ class Drive:
         self.KV, self.I0, self.R = mo["KV"], mo["I0"], mo["R"] * self.loss_ratio
         self.cells, self.Rb = b["cells"], b["cells"] * b["R_cell"] + b["R_leads"]
         self.I_max = mo["I_esc"]
+        self.n_max = mo.get("rpm_max", float("inf"))
 
     def motor(self, n: float, KV=None, I0=None, R=None) -> Tuple[float, float]:
         """(current, voltage) at the motor for propeller speed n."""
@@ -53,8 +54,8 @@ class Drive:
         return dict(rpm=n, P=i * v, I=ib, V=vb, Q=self.kQ * n * n, heat=ib * ib * self.Rb if vb else float("inf"))
 
     def full(self, soc: float) -> Dict[str, float]:
-        """Largest thrust at a state of charge: voltage, or the current limit of the speed controller."""
-        lo, hi = 1000.0, 40000.0
+        """Largest thrust at a state of charge: voltage, the current limit of the speed controller, or the speed cap of the motor."""
+        lo, hi = 1000.0, min(40000.0, self.n_max)
         for _ in range(60):
             n = .5 * (lo + hi)
             i, v = self.motor(n)
@@ -82,7 +83,7 @@ def mission(c: dict, M: float) -> Dict[str, float]:
             soc -= (P + q) * t / n / E_nom
             E += (P + q) * t / n
     hov, last = d.at_thrust(g, soc), d.full(soc)
-    return dict(rpm_hover=hov["rpm"], P_hover=hov["P"], I_hover=hov["I"], V_hover=hov["V"], Q_hover=hov["Q"],
+    return dict(rpm_hover=hov["rpm"], P_hover=hov["P"], I_hover=hov["I"], V_hover=hov["V"], Q_hover=hov["Q"], I_motor=d.motor(hov["rpm"])[0],
                 T_max=first["T"] / 1000 * L["g"], TW=first["T"] / g, rpm_max=first["rpm"], Q_max=first["Q"] * 1000, I_max=first["I"],
                 P_max=first["P"], T_land=last["T"] / 1000 * L["g"], TW_land=last["T"] / g, soc_land=soc, E_used=E / 3600, E_nom=E_nom / 3600,
                 T_batt=T, P_cruise=P_cr, loss_ratio=d.loss_ratio, CT=d.kT * L["g"] / 1000 * 3600 / (L["rho"] * .2032 ** 4),

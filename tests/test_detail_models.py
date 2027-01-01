@@ -93,10 +93,12 @@ def test_stand_results_rebuild_the_drive_they_came_from():
 
 
 def test_full_throttle_on_a_full_pack_needs_a_cap():
-    """The motor current limit, not the voltage, sets the thrust of a full pack; at landing it is the voltage."""
+    """The speed cap of the 4-cell motor sets the thrust of a full pack; at landing it is the voltage."""
     d = Drive(CFG)
     top, low = d.full(1.0), d.full(CFG["stand"]["soc_low"])
-    assert d.motor(top["rpm"])[0] == pytest.approx(d.I_max, rel=.01)
+    mo, rat = CFG["power"]["motor"], CFG["power"]["motor_rating"]
+    assert top["rpm"] == pytest.approx(mo["rpm_max"], rel=1e-3)
+    assert mo["rpm_max"] <= rat["cells"] * 4.2 * mo["KV"]
     assert d.motor(low["rpm"])[1] == pytest.approx(low["V"], rel=.01)
     assert uncapped(CFG)["I_motor"] > d.I_max
 

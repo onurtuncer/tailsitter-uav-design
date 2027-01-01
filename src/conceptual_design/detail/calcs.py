@@ -311,12 +311,12 @@ def run_checks(m: DetailModel, tab) -> Dict[str, object]:
     bolt("J16 plate-tailcone", "LC4 torque + imbalance", V=Qm / (4 * q["r_plate_bolt"]) + F_im / 2,
          T=F_im * 28 / (2 * 34), insert=True)
     # prop nut
-    s5 = S["M5"]
-    F5 = s5["T_thru"] * 1000 / (S["K_nut"] * 5)
-    add("Joint", "J25 prop nut M5", "LC4 max torque", "friction drive, 2 faces, mu 0.2, r 5; 50 % preload loss",
+    ad = c["cots"]["adapter"]
+    F5 = ad["T_nut"] * 1000 / (S["K_nut"] * ad["d_thread"])
+    add("Joint", "J25 prop nut M6", "LC4 max torque", "friction drive, 2 faces, mu 0.2, r 5; 50 % preload loss",
         Qm, 0.5 * F5 * 0.2 * 5.0 * 2, "N.mm", U)
-    add("Joint", "J25 prop nut M5", "Assembly", "hub compression, glass-nylon",
-        F5 / (math.pi / 4 * (12 ** 2 - 5.2 ** 2)), 60.0, "MPa", 1.5)
+    add("Joint", "J25 prop nut M6", "Assembly", "hub compression, glass-nylon",
+        F5 / (math.pi / 4 * (12 ** 2 - 6.4 ** 2)), 60.0, "MPa", 1.5)
     bolt("J17 strut clamp", "LC3 landing", T=0.0)
     bolt("J18 leg pin", "Handling 60 N pull", V=30.0, bearing=(("CFRP tube wall", CF["bearing"], 1),))
     aft = sum(v[0] for k, v in tab.items() if k.startswith(("centerbody", "servo_vane", "servo_strap", "tail_fair",
@@ -436,8 +436,12 @@ def run_checks(m: DetailModel, tab) -> Dict[str, object]:
         prop["E_used"], (1 - p["battery"]["soc_min"]) * prop["E_nom"], "Wh", 1.0)
     add("System", "Battery temperature", "Mission, 40 °C day", "pack heated by its own resistance; rise against allowed rise",
         prop["T_batt"] - p["battery"]["T_amb"], p["battery"]["T_max"] - p["battery"]["T_amb"], "K", 1.0)
-    add("System", "Motor heat, power", "Hover", "against a 3115 motor its maker runs for 127 s", prop["P_hover"], p["motor_rating"]["P"], "W", 1.0)
-    add("System", "Motor heat, time", "Hover", "same; one climb or landing with transition", cr["t_leg"], p["motor_rating"]["t"], "s", 1.0)
+    rat = p["motor_rating"]
+    add("System", "Motor heat, power", "Hover", "against the maker's continuous rating", prop["P_hover"], rat["P"], "W", 1.0)
+    add("System", "Motor heat, time", "Hover", f"{prop['I_motor']:.0f} A in the motor; the maker's {rat['I']:.0f} A for {rat['t']:.0f} s holds the same heat",
+        cr["t_leg"], rat["t"] * (rat["I"] / prop["I_motor"]) ** 2, "s", 1.0)
+    add("System", "Motor speed", "Full battery, throttle capped", f"against no-load speed on the {rat['cells']} cells the maker allows",
+        prop["rpm_max"], rat["cells"] * 4.2 * p["motor"]["KV"], "rpm", 1.0)
     add("System", "Speed controller current", f"Full battery, throttle capped at {uncapped(c)['share']*100:.0f} %", "battery side", prop["I_max"], p["motor"]["I_esc"], "A", 1.0)
     add("System", "5 V servo supply", "All seven servos stalled", "servo stall current 1.2 A assumed, plus camera computer",
         7 * e["I_servo"] + e["I_computer"], e["I_peak"], "A", 1.0)

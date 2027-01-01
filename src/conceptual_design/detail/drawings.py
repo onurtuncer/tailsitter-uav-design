@@ -252,7 +252,7 @@ def propeller_sheet(pdf, m, number, sheet, rev):
                  f"Diameter, bore, hub thickness {p['t_hub']} and 20 maximum chord are vendor data; the rest is estimated.",
                  f"Geometric pitch {p['pitch']} beyond radius 22; blade angle held at {p['beta_max_deg']:g} deg inboard.",
                  "Turns clockwise seen from aft and pushes the aircraft forward. Lettered face toward the motor.",
-                 f"Hub forward face at station {x0:.1f}. M5 washer and nyloc nut, 2.5 N.m."])
+                 f"Hub forward face at station {x0:.1f}. M6 washer and nyloc nut, 2.5 N.m."])
     pdf.savefig(fig)
     plt.close(fig)
 
@@ -301,7 +301,7 @@ def vane_module_sheet(pdf, m, sheet, rev):
     ax.set_axis_off()
     k = 2.0
     W, H = 0.50 * A3[0] * 25.4 / k, 0.77 * A3[1] * 25.4 / k
-    o = m.hull.dx
+    o = m.c["tail"]["x_servo"][0] - 583.8
     x_l = 571.0 + o
     ax.set_xlim(x_l, x_l + W)
     ax.set_ylim(-3, -3 + H)

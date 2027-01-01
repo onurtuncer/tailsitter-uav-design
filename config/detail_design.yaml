@@ -115,40 +115,41 @@ tail:
   t_plate: 2.0
   d_plate: 76.0
   r_plate_bolt: 34.0
-  x_duct: [542.0, 695.0]    # encloses the vanes (trailing edge 689.4) and the tail fairing
-  x_pod_end: 646.0          # strut/stator rails stop here, plain skin aft of it
+  x_duct: [542.0, 722.0]    # encloses the vanes (trailing edge 716.4) and the tail fairing
+  x_pod_end: 673.0          # strut/stator rails stop here, plain skin aft of it
   r_duct_in: 104.5          # 2.5 mm tip clearance on the 204 mm prop
   t_duct: 1.0
-  x_stator: [629.3, 639.5]
+  x_stator: [656.3, 666.5]
   d_strut: [10.0, 0.0]      # solid rod: the duct must not shake at full throttle; 10x6 tube is not sold in Turkey (ADR-0038)
   d_stator: [10.0, 8.0]    # keeps the centerbody mode above 1/rev; bore carries servo wires
   L_strut: 250.0
   r_stator_in: 24.2         # four short tubes: inner end at the socket mouth, outer end in the duct pod
   r_stator_out: 113.0
-  x_cb: [618.0, 669.0]      # stationary centerbody
+  x_cb: [645.0, 696.0]      # stationary centerbody
   L_cone: 18.0
   t_cb: 1.4
-  x_vane_hinge: 659.4
+  x_vane_hinge: 686.4
   boss_turn: 14.0           # deg, J21 bosses off the diagonals, clear of the J20 screwdriver
   vane_root_mat: PETG       # printed clam shell; PA-CF is a drop-in upgrade (ADR-0026)
   lever_w: 5.0              # width of the vane lever arm
   vane_stop_deg: 25.0       # printed hard stops; the controller limits at 20
   vane_shaft_d: 4.0         # 3 mm put the vane bending mode on 1/rev
   vane_bearing: [4.0, 9.0, 4.0]   # bore, OD, width: 684ZZ
-  hover_T: 27.1             # N, hover thrust for the vane control check
-  hover_Q: 0.425            # N m, propeller torque there (power.py; a test keeps both in step)
-  x_servo: [622.8, 646.0]
+  hover_T: 27.5             # N, hover thrust for the vane control check
+  hover_Q: 0.427            # N m, propeller torque there (power.py; a test keeps both in step)
+  x_servo: [649.8, 673.0]
   r_servo_top: 29.0
   vane_chord: 40.0
   vane_tip_r: 101.5
   vane_t: 1.5
   leg_root: [117.0, 576.0]  # radius, station
-  leg_foot: [232.0, 776.0]  # keeps 87 mm from duct outlet to ground
+  leg_foot: [232.0, 803.0]  # keeps 87 mm from duct outlet to ground
 
 cots:   # mass g, envelope mm.  source tag
-  # 150 g without leads, 37 x 45.3 mm over all [V]; split of the length, leads 15 g [E].  Mount 19 x 19, M5 shaft: class standard [M]
-  motor:   {pn: "3115 1200KV, 24 mOhm (E-power X3115)", mass: 165.0, d: 37.0, L_body: 29.0, L_shaft: 16.3, d_shaft: 5.0, pcd: 19.0}
-  prop:    {pn: "HQProp Cine8 8x4.5x3, reinforced nylon (5 mm bore)", mass: 15.5, d: 203.2, t_hub: 9.0, d_hub: 18.0,        # [V]
+  # SunnySky table: 171 g with leads, 35 x 48 mm, 5 mm shaft 18 mm out of the fixed end [V].  Holes 19 and 25 mm apart as on the X2820 [M]
+  motor:   {pn: "SunnySky X2826 1080KV, 20 mOhm", mass: 171.0, d: 35.0, L_body: 48.0, L_stub: 7.0, d_shaft: 5.0, pcd: 19.0, pcd2: 25.0}   # shaft cut from 18 to 7 mm
+  adapter: {pn: "Bolt-on propeller adapter, supplied with the motor", mass: 6.0, d: 20.0, h: 8.0, d_thread: 6.0, L_thread: 18.0, T_nut: 2.5}       # [M] every dimension
+  prop:    {pn: "HQProp Cine8 8x4.5x3, reinforced nylon (bore opened from 5 to 6 mm)", mass: 15.5, d: 203.2, t_hub: 9.0, d_hub: 18.0, bore: 6.1,        # [V]
             pitch: 114.3, beta_max_deg: 40.0,
             # radius, chord, t/c [E]
             planform: [[5.0, 8.0, 0.32], [16.0, 9.0, 0.24], [30.0, 16.0, 0.15], [44.0, 20.0, 0.115], [60.0, 18.8, 0.095],
@@ -172,9 +173,9 @@ power:       # solved together in detail/power.py (ADR-0035)
   # Hobbywing bench table, XRotor 2812 1100KV with HQ 8x4.5x3 at 24 V, no duct: thrust g, power W, rpm  [V]
   prop_test: [[839, 159, 8581], [1270, 282, 10422], [1725, 442, 12043], [2211, 644, 13563], [2741, 904, 15041], [3286, 1226, 16340], [3722, 1538, 17186]]
   test_motor: {KV: 1100, R: 0.0466, I0: 1.88, V: 24.0}        # [V]
-  motor: {KV: 1200, R: 0.024, I0: 3.0, I_esc: 80.0}           # [V]; I0 raised from 2.4 A at 10 V [E]
-  # a 3115 motor is run at 1003 W for 127 s by Hobbywing (XRotor 3115 900KV data sheet) [V]; ours is taken to cool as well [E]
-  motor_rating: {P: 1003.0, t: 127.0}
+  motor: {KV: 1080, R: 0.020, I0: 2.75, I_esc: 80.0, rpm_max: 18100.0}   # [V]; I0 raised from 2.2 A at 10 V [E]
+  # rpm_max: the maker allows 4 cells and we use 6, so the motor is never turned faster than a full 4-cell pack could (ADR-0039)
+  motor_rating: {P: 950.0, I: 60.0, t: 30.0, cells: 4}        # maker's table: 950 W, 60 A for 30 s [V]
   TW_min: 1.3                 # at landing, duct gain not counted
   battery:
     cells: 6

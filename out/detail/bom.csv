@@ -1,6 +1,6 @@
 number,item,qty,kind,spec,unit_g,total_g
 TS-P01,"Lower shell, forward",1,print,"3D print, PETG",48.0,48.0
-TS-P02,"Lower shell, aft",1,print,"3D print, PETG",41.54,41.5
+TS-P02,"Lower shell, aft",1,print,"3D print, PETG",41.26,41.3
 TS-P03,"Lid, forward",1,print,"3D print, PETG",41.91,41.9
 TS-P04,"Lid, aft",1,print,"3D print, PETG",40.21,40.2
 TS-P05,Longeron,2,cut,"cut stock, AL6060",27.12,54.2
@@ -44,7 +44,7 @@ TS-P16,Pitot mast,1,print,"3D print, PETG",3.86,3.9
 TS-P17,Pitot mast inner block,1,print,"3D print, PETG",3.44,3.4
 TS-C27,pitot tube,1,cots,Pitot-static tube from the airspeed kit,5.0,5.0
 TS-P18,Wing root plate,2,print,"3D print, PETG",5.09,10.2
-TS-P19,"Wing panel, inner",2,print,"3D print, LW-ASA",48.87,97.7
+TS-P19,"Wing panel, inner",2,print,"3D print, LW-ASA",48.91,97.8
 TS-P20,Wing tip cap,2,print,"3D print, LW-ASA",1.62,3.2
 TS-P21,"Wing panel, outer",2,print,"3D print, LW-ASA",58.41,116.8
 TS-C28,servo aileron,2,cots,EMAX ES3352,12.4,24.8
@@ -61,37 +61,38 @@ TS-P29,Wing joint rod,2,cut,"cut stock, CFRP",0.8,1.6
 TS-P30,Wing spar,1,cut,"cut stock, CFRP",35.19,35.2
 TS-P31,Wing rear pin,1,cut,"cut stock, CFRP",3.62,3.6
 TS-P32,Spar saddle,2,print,"3D print, PETG",4.75,9.5
-TS-P33,Rear pin saddle,2,print,"3D print, PETG",3.5,7.0
-TS-P34,Tailcone,1,print,"3D print, PETG",96.0,96.0
+TS-P33,Rear pin saddle,2,print,"3D print, PETG",3.37,6.7
+TS-P34,Tailcone,1,print,"3D print, PETG",95.82,95.8
 TS-P35,Duct strut,2,cut,"cut stock, CFRP",31.42,62.8
 TS-P36,Motor plate,1,cut,"cut stock, AL6061",17.66,17.7
-TS-C31,motor,1,cots,"3115 1200KV, 24 mOhm (E-power X3115)",165.0,165.0
-TS-C32,propeller,1,cots,"HQProp Cine8 8x4.5x3, reinforced nylon (5 mm bore)",15.5,15.5
-TS-P37,Leg tube,4,cut,"cut stock, CFRP",8.09,32.4
-TS-C33,foot,4,cots,8 mm rubber tube cap,2.0,8.0
+TS-C31,motor,1,cots,"SunnySky X2826 1080KV, 20 mOhm",171.0,171.0
+TS-C32,prop adapter,1,cots,"Bolt-on propeller adapter, supplied with the motor, with its screws",6.0,6.0
+TS-C33,propeller,1,cots,"HQProp Cine8 8x4.5x3, reinforced nylon (bore opened from 5 to 6 mm)",15.5,15.5
+TS-P37,Leg tube,4,cut,"cut stock, CFRP",8.93,35.7
+TS-C34,foot,4,cots,8 mm rubber tube cap,2.0,8.0
 TS-P38,Stator tube,4,cut,"cut stock, CFRP",3.99,16.0
-TS-P39,Duct with strut and leg blocks,1,print,"3D print, PETG",179.3,179.3
+TS-P39,Duct with strut and leg blocks,1,print,"3D print, PETG",202.48,202.5
 TS-P40,Centerbody,1,print,"3D print, PETG",41.18,41.2
 TS-P41,Vane drive cartridge,1,print,"3D print, PETG",26.06,26.1
 TS-P42,Tail fairing,1,print,"3D print, PETG",14.31,14.3
-TS-C34,servo vane,4,cots,EMAX ES3352,12.4,49.6
+TS-C35,servo vane,4,cots,EMAX ES3352,12.4,49.6
 TS-P43,Vane servo strap,4,print,"3D print, PETG",0.69,2.8
-TS-C35,servo horn,4,cots,"arm supplied with servo, hole at 10 mm",0.4,1.6
+TS-C36,servo horn,4,cots,"arm supplied with servo, hole at 10 mm",0.4,1.6
 TS-P44,Vane lever,4,cut,"cut stock, AL6061",1.85,7.4
-TS-C36,vane keeper T1,1,cots,nylon snap keeper for 1.5 mm wire,0.1,0.1
-TS-C37,vane keeper T2,1,cots,nylon snap keeper for 1.5 mm wire,0.1,0.1
-TS-C38,vane pushrod,4,cots,"1.5 mm spring wire, 90 deg ends",0.8,3.2
-TS-C39,bearing,8,cots,684ZZ 4x9x4,1.0,8.0
+TS-C37,vane keeper T1,1,cots,nylon snap keeper for 1.5 mm wire,0.1,0.1
+TS-C38,vane keeper T2,1,cots,nylon snap keeper for 1.5 mm wire,0.1,0.1
+TS-C39,vane pushrod,4,cots,"1.5 mm spring wire, 90 deg ends",0.8,3.2
+TS-C40,bearing,8,cots,684ZZ 4x9x4,1.0,8.0
 TS-P45,Vane shaft,4,cut,"cut stock, STEEL",3.36,13.4
 TS-P46,Jet vane,4,cut,"cut stock, CFRP",4.51,18.0
 TS-P47,"Vane root clamp, screw-head half",4,print,"3D print, PETG",1.04,4.2
 TS-P48,"Vane root clamp, nut half",4,print,"3D print, PETG",1.04,4.2
-TS-C40,vane keeper R1,1,cots,nylon snap keeper for 1.5 mm wire,0.1,0.1
-TS-C41,vane keeper R2,1,cots,nylon snap keeper for 1.5 mm wire,0.1,0.1
-TS-C42,vane keeper B1,1,cots,nylon snap keeper for 1.5 mm wire,0.1,0.1
-TS-C43,vane keeper B2,1,cots,nylon snap keeper for 1.5 mm wire,0.1,0.1
-TS-C44,vane keeper L1,1,cots,nylon snap keeper for 1.5 mm wire,0.1,0.1
-TS-C45,vane keeper L2,1,cots,nylon snap keeper for 1.5 mm wire,0.1,0.1
+TS-C41,vane keeper R1,1,cots,nylon snap keeper for 1.5 mm wire,0.1,0.1
+TS-C42,vane keeper R2,1,cots,nylon snap keeper for 1.5 mm wire,0.1,0.1
+TS-C43,vane keeper B1,1,cots,nylon snap keeper for 1.5 mm wire,0.1,0.1
+TS-C44,vane keeper B2,1,cots,nylon snap keeper for 1.5 mm wire,0.1,0.1
+TS-C45,vane keeper L1,1,cots,nylon snap keeper for 1.5 mm wire,0.1,0.1
+TS-C46,vane keeper L2,1,cots,nylon snap keeper for 1.5 mm wire,0.1,0.1
 TS-F01,"M2 heat-set insert, brass, 4 mm",42,fastener,"M2 heat-set insert, brass, 4 mm",0.15,6.5
 TS-F02,M2 nyloc DIN 985 A2,22,fastener,M2 nyloc DIN 985 A2,0.24,5.2
 TS-F03,"M2 round spacer, OD 4, 2 mm, Al",1,fastener,"M2 round spacer, OD 4, 2 mm, Al",0.05,0.0
@@ -122,8 +123,8 @@ TS-F27,M3x3 set screw DIN 913 A2,4,fastener,M3x3 set screw DIN 913 A2,0.17,0.7
 TS-F28,M3x6 ISO 7380-1 Al 7075,4,fastener,M3x6 ISO 7380-1 Al 7075,0.23,0.9
 TS-F29,M3x8 ISO 4762 12.9,4,fastener,M3x8 ISO 4762 12.9,0.77,3.1
 TS-F30,M3x8 ISO 7380-1 Al 7075,15,fastener,M3x8 ISO 7380-1 Al 7075,0.27,4.0
-TS-F31,M5 nyloc DIN 985 A2,1,fastener,M5 nyloc DIN 985 A2,1.4,1.4
-TS-F32,M5 washer DIN 125 A2,1,fastener,M5 washer DIN 125 A2,0.72,0.7
+TS-F31,"M6 nyloc DIN 985 A2, replaces the supplied spinner nut",1,fastener,"M6 nyloc DIN 985 A2, replaces the supplied spinner nut",2.75,2.7
+TS-F32,M6 washer DIN 125 A2,1,fastener,M6 washer DIN 125 A2,1.02,1.0
 TS-F33,"Nut block 5.7 x 8 x 4, Al 6061, tapped M3 (cut from bar)",14,fastener,"Nut block 5.7 x 8 x 4, Al 6061, tapped M3 (cut from bar)",0.42,5.8
 TS-F34,M3 washer DIN 125 A2 (under every nut on aluminium or foam),26,hardware,M3 washer DIN 125 A2 (under every nut on aluminium or foam),0.12,3.1
 TS-F35,"Bearing retaining compound, medium strength",1,hardware,"Bearing retaining compound, medium strength",0.0,0.0

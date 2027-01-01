@@ -266,7 +266,8 @@ class DetailModel:
         h, f, H = self.c["hull"], self.c["frame"], self.hull
         # wing-dependent crossbeams: ahead of the spar, behind it, aft of the pin
         self.x_tab = self.x_spar + 34.0
-        self.x_cross = [*f["x_cross"], self.x_spar + 22.5, self.x_pin + 24.4]    # last one aft of the J04 screws
+        x_j04 = self.x_pin + 12.05, 411.0 + H.dx                       # both pairs of tailcone screws
+        self.x_cross = [*f["x_cross"], self.x_spar + 22.5, min(self.x_pin + 24.4, sum(x_j04) / 2)]    # last one between them
         s, t = f["side"], f["wall"]
         yl, a, b = f["y_lon"], *f["x_lon"]
         fill = self.c["print_fill"]["default"]
@@ -277,7 +278,7 @@ class DetailModel:
         lid = shell.intersect(box(-1, h["x_lid_aft"], -BIG, BIG, -BIG, h["z_split"] - 0.2))
 
         # longeron landing pads: flat 0.65 mm fill so screws do not pull the skin in
-        self.x_side = [*f["x_shell_screw"], self.x_spar, self.x_pin + 12.05]   # last one: between J14 and J03
+        self.x_side = [*f["x_shell_screw"], self.x_spar, x_j04[0]]   # last one: between J14 and J03
         y_seat = yl + s / 2 + 1.5            # recessed head seat, flush with the skin
         solid = H.body(0, h["x_tail"], -0.45)      # pads fuse into mid-skin
         for x in self.x_side:
@@ -1060,19 +1061,25 @@ class DetailModel:
         self.add("motor_plate", pl, "AL6061", "cut")
         m = c["motor"]
         xm = xp + tp
-        mot = (cyl((xm, 0, 0), (1, 0, 0), 5, 27).union(
+        ad = c["adapter"]
+        # fixed end on the plate with the cut shaft pointing forward; the propeller adapter is bolted to the spinning end
+        mot = (cyl((xm, 0, 0), (1, 0, 0), 5, 30).union(
                cyl((xm + 5, 0, 0), (1, 0, 0), m["L_body"] - 5, m["d"])).union(
-               cyl((xm + m["L_body"], 0, 0), (1, 0, 0), m["L_shaft"], m["d_shaft"])))
+               cyl((xm - m["L_stub"], 0, 0), (1, 0, 0), m["L_stub"], m["d_shaft"])))
         self.add("motor", mot, "COTS", "cots", mass=m["mass"], note=m["pn"])
-        xh = xm + m["L_body"]
+        xa = xm + m["L_body"]
+        xh = xa + ad["h"]
+        self.add("prop_adapter", cyl((xa, 0, 0), (1, 0, 0), ad["h"], ad["d"]).union(
+                 cyl((xh, 0, 0), (1, 0, 0), ad["L_thread"], ad["d_thread"])), "COTS", "cots", mass=ad["mass"],
+                 note=ad["pn"] + ", with its screws")
+        xe = xh + c["prop"]["t_hub"]
         self.x_prop = xh + c["prop"]["t_hub"] / 2
         self.add("propeller", self._prop(xh), "COTS", "cots", mass=c["prop"]["mass"], note=c["prop"]["pn"])
-        self.add("prop_washer", cyl((xh + c["prop"]["t_hub"], 0, 0), (1, 0, 0), 1.0, 12, 5.2), "STEEL", "fastener",
-                 note="M5 washer DIN 125 A2")
-        self.add("prop_nut", self._hex((xh + c["prop"]["t_hub"] + 1, 0, 0), (1, 0, 0), 8, 5, 5.0), "STEEL", "fastener",
-                 note="M5 nyloc DIN 985 A2")
+        self.add("prop_washer", cyl((xe, 0, 0), (1, 0, 0), 1.6, 12, 6.4), "STEEL", "fastener", note="M6 washer DIN 125 A2")
+        self.add("prop_nut", self._hex((xe + 1.6, 0, 0), (1, 0, 0), 10, 6, 6.0), "STEEL", "fastener",
+                 note="M6 nyloc DIN 985 A2, replaces the supplied spinner nut")
         for az in (0, 90, 180, 270):
-            self.fix("J15 motor-plate", "M3", 8, polar(xp - .5, m["pcd"] / 2, az), (1, 0, 0),
+            self.fix("J15 motor-plate", "M3", 8, polar(xp - .5, m["pcd" if az % 180 == 0 else "pcd2"] / 2, az), (1, 0, 0),
                      ["motor_plate"], "tapped", "motor", grip=tp + .5, std="ISO 4762 12.9")
             self.fix("J16 plate-tailcone", "M3", 10, polar(xp + tp, q["r_plate_bolt"], az), (-1, 0, 0),
                      ["motor_plate"], "insert", "tailcone", grip=tp)
@@ -1181,11 +1188,12 @@ class DetailModel:
                     .union(cyl((x0 + p["t_hub"], 0, 0), (1, 0, 0), 20, 13)))
         for k in range(3):
             hub = hub.union(rot(blade, 120 * k + 60).cut(keep_out))
-        return hub.cut(cyl((x0 - 1, 0, 0), (1, 0, 0), 30, 5.0))
+        return hub.cut(cyl((x0 - 1, 0, 0), (1, 0, 0), 30, p["bore"]))
 
     def _centerbody(self):
         q, c = self.c["tail"], self.c["cots"]
         a, b = q["x_cb"]
+        dxs = q["x_servo"][0] - 583.8                       # everything around the servos moves with them
         R, t = self.c["hull"]["r_end"], q["t_cb"]
         cb = revolve([(a, 13), (a, R - 3), (a + 3, R), (b, R), (b, R - t), (a + 4.2, R - t),
                       (a + 2, R - 4.5), (a + 2, 13)])
@@ -1221,10 +1229,10 @@ class DetailModel:
                       .cut(box(sx0 - .1, sx1 + .1, -W / 2 - .15, W / 2 + .15, 0, 40)))
             # side ears carry the servo strap screws
             for sg in (-1, 1):
-                cradle = cradle.union(box(588 + self.hull.dx, 596 + self.hull.dx, sg * (W / 2 + .15), sg * (W / 2 + 6.3), rt - 11.5, rt - 3.5))
+                cradle = cradle.union(box(588 + dxs, 596 + dxs, sg * (W / 2 + .15), sg * (W / 2 + 6.3), rt - 11.5, rt - 3.5))
                 cradle = cradle.union(cq.Workplane("XY", origin=(0, 0, rt - 11.5)).polyline(
-                    [(-595.9 - self.hull.dx, sg * (W / 2 + 1)), (-595.9 - self.hull.dx, sg * (W / 2 + 6.3)), (-596 - self.hull.dx, sg * (W / 2 + 6.3)),
-                     (-601.3 - self.hull.dx, sg * (W / 2 + 1))]).close().extrude(8))          # print ramp under the ear
+                    [(-595.9 - dxs, sg * (W / 2 + 1)), (-595.9 - dxs, sg * (W / 2 + 6.3)), (-596 - dxs, sg * (W / 2 + 6.3)),
+                     (-601.3 - dxs, sg * (W / 2 + 1))]).close().extrude(8))          # print ramp under the ear
             # print ramp under the cradle, down to the tie
             xc = sx1 + 1.7
             cradle = cradle.union(cq.Workplane("XZ", origin=(0, W / 2 + 1.8, 0)).polyline(
@@ -1278,14 +1286,14 @@ class DetailModel:
             xsft = sx1 - 5.5
             body = body.union(cyl((xsft, 0, rt), (0, 0, 1), 3.6, sv["d_shaft"]))
             self.add(f"servo_vane_{nm}", rot(body, az), "COTS", "cots", mass=sv["mass"], note=sv["pn"])
-            strap = (box(588 + self.hull.dx, 596 + self.hull.dx, -W / 2 - 6.3, W / 2 + 6.3, rt + .05, rt + 1.55)
-                     .union(box(588 + self.hull.dx, 596 + self.hull.dx, W / 2 + .3, W / 2 + 6.3, rt - 3.4, rt + .1))
-                     .union(box(588 + self.hull.dx, 596 + self.hull.dx, -W / 2 - 6.3, -W / 2 - .3, rt - 3.4, rt + .1)))
+            strap = (box(588 + dxs, 596 + dxs, -W / 2 - 6.3, W / 2 + 6.3, rt + .05, rt + 1.55)
+                     .union(box(588 + dxs, 596 + dxs, W / 2 + .3, W / 2 + 6.3, rt - 3.4, rt + .1))
+                     .union(box(588 + dxs, 596 + dxs, -W / 2 - 6.3, -W / 2 - .3, rt - 3.4, rt + .1)))
             self.add(f"servo_strap_{nm}", rot(strap, az), "PETG", "print")
             u = radial(az)
             tg = radial(az + 90)
             for sg in (-1, 1):
-                p = tuple(m_ + sg * (W / 2 + 3.3) * t_ for m_, t_ in zip(polar(592 + self.hull.dx, rt + 1.55, az), tg))
+                p = tuple(m_ + sg * (W / 2 + 3.3) * t_ for m_, t_ in zip(polar(592 + dxs, rt + 1.55, az), tg))
                 self.fix("J22 servo strap", "M2", 10, p, tuple(-x for x in u),
                          [f"servo_strap_{nm}"], "insert", "vane_cartridge", grip=5.05)
             # horn, lever, pushrod

@@ -36,8 +36,8 @@ controller, averaged over 3 s, and three temperatures: motor can, motor plate, s
 
 | Step | Do | Expect | Put it in |
 |---|---|---|---|
-| 1 | Weigh motor, propeller, speed controller and battery. Measure the motor bolt circle and thread depth. | 165, 13, 30 and 720 g | `cots:` |
-| 2 | Run the motor at full throttle for 5 s. Note rpm, volts and amps. | rpm near 1200 × volts, 3 A | `power.motor` |
+| 1 | Weigh motor, propeller, speed controller and battery. Measure the motor bolt circle and thread depth. | 171, 15.5, 72 and 720 g | `cots:` |
+| 2 | Run the motor at **half** throttle for 5 s. Never use full throttle without a propeller: the motor would overspeed. Note rpm, amps and the throttle share of the battery voltage. | rpm near 1080 × that voltage, 3 A | `power.motor` |
 | 3 | Hold one servo arm still at full command for 1 s. Note amps at 5 V. | 1.2 A, a guess | `power.ubec.I_servo` |
 | 4 | Read the battery's cell resistances on the charger, at 20 to 25 °C. | 4 mΩ per cell, a guess | `power.battery.R_cell` |
 
@@ -46,9 +46,10 @@ blows backwards.
 
 ## 3. Thrust steps, no duct
 
-**Cap the throttle at 89 % while the battery is full.** At full throttle a full
-battery would push about 92 A through the motor, and the speed controller is
-rated for 80 A. Set the same cap in the flight controller.
+**Cap the throttle at 88 % while the battery is full.** At full throttle a full
+battery would push about 83 A through the motor, against 80 A for the speed
+controller, and turn it faster than its maker allows. Never pass 18100 rpm.
+Set the same cap in the flight controller.
 
 Start with a full battery. Go up through the numbered steps, then repeat going
 down. Return to zero for 30 s after each step, and note the resting battery
@@ -57,27 +58,27 @@ voltage before the next one. Do the capped top step once.
 <!-- predicted: scripts/thrust_stand.py, checked by tests/test_detail_models.py -->
 | Step | Thrust N | rpm | Torque N·m | Battery V | Battery A | Power W | Hold s |
 |---|---|---|---|---|---|---|---|
-| 1 | 5.0 | 6517 | 0.08 | 24.3 | 3 | 80 | 10 |
-| 2 | 10.0 | 9217 | 0.16 | 24.1 | 9 | 207 | 10 |
-| 3 | 15.0 | 11288 | 0.23 | 23.9 | 16 | 374 | 10 |
-| 4 | 20.0 | 13035 | 0.31 | 23.7 | 24 | 576 | 10 |
-| 5 (hover) | 27.1 | 15181 | 0.42 | 23.3 | 39 | 918 | 10 |
-| 6 | 30.0 | 15964 | 0.47 | 23.1 | 47 | 1074 | 5 |
-| 7 | 35.0 | 17243 | 0.54 | 22.7 | 60 | 1367 | 5 |
-| top, full battery, throttle capped | 39.5 | 18307 | 0.61 | 23.2 | 71 | 1651 | 5 |
-| full throttle, landing charge | 38.5 | 18088 | 0.60 | 20.3 | 78 | 1590 | 5 |
+| 1 | 5.0 | 6517 | 0.08 | 24.3 | 3 | 77 | 10 |
+| 2 | 10.0 | 9217 | 0.16 | 24.1 | 8 | 197 | 10 |
+| 3 | 15.0 | 11288 | 0.23 | 23.9 | 15 | 352 | 10 |
+| 4 | 20.0 | 13035 | 0.31 | 23.7 | 23 | 538 | 10 |
+| 5 (hover) | 27.5 | 15289 | 0.43 | 23.3 | 37 | 870 | 10 |
+| 6 | 30.0 | 15964 | 0.47 | 23.2 | 43 | 992 | 5 |
+| 7 | 35.0 | 17243 | 0.54 | 22.8 | 55 | 1257 | 5 |
+| top, full battery, throttle capped | 38.6 | 18100 | 0.60 | 23.5 | 62 | 1460 | 5 |
+| full throttle, landing charge | 38.1 | 17995 | 0.59 | 20.6 | 70 | 1434 | 5 |
 
 Stop at once if:
 
 - the motor can passes 90 °C, the motor plate 60 °C (the printed parts behind it
   soften near 70 °C), the speed controller 90 °C or the battery 60 °C,
-- the battery current passes 78 A or the battery falls below 19.8 V,
+- the battery current passes 70 A or the battery falls below 19.8 V,
 - you hear a new noise, or the stand shakes.
 
 Then discharge the battery until it rests at 3.75 V per cell, which is the state
 at landing. Go up slowly to full throttle, watching the current, and hold for 5 s.
 
-**Pass: at least 35.3 N at the landing charge.** That is 1.3 times the weight.
+**Pass: at least 35.8 N at the landing charge.** That is 1.3 times the weight.
 
 ## 4. Same steps with the duct and the tail
 
@@ -91,10 +92,10 @@ and look for a rubbing tip or a blocked inlet.
 
 ## 5. Torque the vanes can cancel
 
-Hold the hover thrust, 27.1 N. Move all four vanes together to 0°, 5°, 10°, 15° and
+Hold the hover thrust, 27.5 N. Move all four vanes together to 0°, 5°, 10°, 15° and
 20°, first one way, then the other.
 
-The stand now measures what is **left over**. The model says 0.42 N·m at 0° and
+The stand now measures what is **left over**. The model says 0.43 N·m at 0° and
 0.18 N·m at 20°. This is the open fault of the design: with 0.18 N·m left, the
 aircraft turns in hover. If less than 0.05 N·m is left at 15°, the fault does
 not exist and no change is needed. Otherwise the tail needs fixed blades or
@@ -103,15 +104,15 @@ larger vanes.
 ## 6. One mission
 
 1. Full battery, duct on. Hover thrust for 80 s.
-2. 15 minutes at about 165 W, the cruise power.
+2. 15 minutes at about 167 W, the cruise power.
 3. Hover thrust for 80 s again. Note the temperatures at the end.
 
 | Pass if | Limit | Model |
 |---|---|---|
-| Hover power | at most 994 W | 918 W |
-| Charge left | at least 20 % | 23 % |
-| Battery | at most 60 °C on a 40 °C day | 51 °C |
-| Motor can and speed controller | at most 90 °C | not modelled |
+| Hover power | at most 983 W | 870 W |
+| Charge left | at least 20 % | 25 % |
+| Battery | at most 60 °C on a 40 °C day | 50 °C |
+| Motor can and speed controller | at most 90 °C | the maker's rating covers only about 41 s of this |
 | Motor plate | at most 60 °C | not modelled |
 
 If the room is cooler than 40 °C, add the difference to every temperature before

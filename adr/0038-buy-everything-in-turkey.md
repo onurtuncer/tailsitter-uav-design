@@ -1,6 +1,6 @@
 # 38. Buy everything from sellers in Turkey
 
-Status: Proposed. The motor is still open.
+Status: Accepted. The motor was settled in [ADR-0039](0039-sunnysky-x2826-motor.md).
 
 ## Context
 
