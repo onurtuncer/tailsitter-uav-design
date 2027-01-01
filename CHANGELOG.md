@@ -9,6 +9,96 @@ is tagged.
 
 ## [Unreleased]
 
+### Added
+
+- **Detail mechanical design** (ADR-0020 to 0022, proposed): 450-plus-solid
+  CAD model including every screw, nut and insert, hand-calculated strength
+  checks, torque table, BOM and A3 part drawings. Build it with
+  `scripts/build_detail_design.py`; docs are in `docs/detail-design/`.
+
+- Parts sold in Turkey: solid 10 mm struts, SkyWalker 80 A speed controller with a
+  longer cold plate, HQProp Cine8 and RadioMaster RP1. (ADR-0038).
+- SunnySky X2826 1080 KV motor, sold in Turkey: tail 27 mm longer, motor speed
+  capped, thrust-to-weight 1.38 at landing. Motor heat in hover is a new failed
+  check, to be settled on the thrust stand (ADR-0039).
+- Parts that can be ordered now: 6S 6200 mAh battery, RP3 receiver, steel wing
+  pins, aluminium vanes and thicker tailcone tongues (ADR-0040).
+- Thrust stand as a full design: printed drum and brackets, bought shaft,
+  bearings and load cells, 18 checks, drawings and a build guide (ADR-0037).
+- Thrust-stand test plan, and `scripts/thrust_stand.py`, which prints the
+  expected readings and turns the results into configuration values. It also
+  shows that a full battery needs a throttle cap of 89 %.
+- Battery, motor and propeller solved together over the mission: 6S 5 Ah LiPo,
+  3115 1200 KV motor, 8x4.5 propeller. Thrust-to-weight 1.46 at landing, mass
+  2.70 kg (ADR-0035).
+- Cruise trim: reflex NACA 33112 wing set 4° nose up, with a vortex-lattice
+  trim check (ADR-0036).
+- Checks of the whole aircraft: thrust at landing, energy, pack and motor heat,
+  trim, static margin, stall, CG offset and crosswind.
+- Battery cradle, 5 V servo supply and an arming plug in the belly (ADR-0035).
+- Wing root plate in PETG with the retention tab. One screw from above holds
+  each wing, with no loose nut inside the fuselage (ADR-0034).
+- Closed aileron hinge: a round full-length nose turns in a seat with flush
+  lips, and the slot for the drive shaft is lined with brass (ADR-0033).
+- Aileron drive inside the wing: a bent steel shaft instead of an outside
+  push-rod, one continuous hinge pin, and a screwed servo coupler (ADR-0032).
+- Geodetic wing ribs: two crossing families at 45°. The skin wrinkles later and
+  the wing twists less than with parallel ribs (ADR-0031).
+- Wing panels that print without inner support, with a slot for the servo lead
+  and an easier spar fit (ADR-0030).
+- New fuselage layout: battery behind the nose, no payload bay, hull 39 mm
+  longer (ADR-0029).
+- Nose camera on a servo-driven tilt mount, with its computer (ADR-0028).
+- Clear nose dome for a camera that looks forward and down, pitot tube mount,
+  and a layer-by-layer print check of every fuselage part (ADR-0027).
+- Larger vanes and a removable vane-drive cartridge (ADR-0023).
+
+### Changed
+
+- Vane clamps are printed in two halves that lock on shaft flats, and the
+  payload plate is a ribbed print with a universal M3 slot pattern (ADR-0026).
+- The duct runs to station 656 and encloses the vanes; longer legs, 10 x 6 strut
+  tubes, corrected duct mass (ADR-0025).
+- Servos are EMAX ES3352, which Turkish shops stock, instead of KST X08. Four
+  short stator tubes replace the two that crossed the hub (ADR-0024).
+
+### Fixed
+
+- Cruise trim was never checked: the vanes could not have held the nose-down
+  moment of the NACA 4412 wing (ADR-0036).
+- Thrust-to-weight was computed for a nearly full battery only (ADR-0035).
+- Rivet nuts were drawn 6.5 mm long. Real ones are 9 mm and do not fit in the
+  longerons; nut blocks replace them (ADR-0035).
+- The round nose of the aileron started in mid-air above each hinge lug. The
+  print checker missed it on one side.
+- The upper wing surface had a ripple of about 0.1 mm near the trailing edge.
+  From 5 % chord back, the section now follows the exact shape to 0.05 mm.
+- Two corners of the aileron coupler rubbed the wing by 0.06 mm. Moving drive
+  parts now keep at least 0.2 mm from fixed ones, and a test checks it.
+- Fuselage: the lid could not be fitted, the battery could reach screw heads,
+  the payload could not be swapped, avionics had no mount, and strap slots were
+  too narrow (ADR-0027).
+- Centerbody: cartridge bosses now have a full-width web and a print ramp, and
+  no longer block the screwdriver path to the J20 screws.
+- Pushrods have plain 90 degree ends held by snap keepers, so they drop in after
+  the servo arms are screwed on. Vane neutral is set at the lever set screw.
+- Servo pockets are lined with transfer tape; nothing held a servo inward.
+- Vane drive: the lever can now be fitted between the stop columns, the stator
+  tubes have servo wire holes, and captive inserts replace the J20 nuts that
+  could spin and sat open toward the propeller. Overhangs got print ramps.
+
+### Findings
+
+- The vanes cannot cancel the propeller reaction in hover, and the vane
+  model overstates jet pressure and swaps pitch and yaw (ADR-0023).
+
+- The frozen X4120 KV465 motor is too slow to hover the vehicle on 6S with
+  an 8x6 propeller (ADR-0022). No conceptual output has been changed.
+- The exported rotor (`prop_rotor.step`) is the opposite hand to the
+  ADR-0017 rotation axis (ADR-0022).
+- The conceptual CAD leaves the vane group without a stationary load path
+  behind the rotor (ADR-0020).
+
 ## [0.5.5] — 2026-10-08
 
 Documentation and metadata release with no design change. This is the

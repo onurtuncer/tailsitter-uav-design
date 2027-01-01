@@ -141,6 +141,27 @@ procurement. `design_summary` (NB16, last) is
 a pure reader: design point, margins table, frozen hardware, and every
 standing finding collected programmatically from the handoffs.
 
+## Detail mechanical design (ADR-0020..0040)
+
+`src/conceptual_design/detail/` is a downstream consumer: it reads
+`config/detail_design.yaml` (millimetres, unlike the other configs) and
+writes `out/detail/` and `docs/detail-design/reference.md`. Run
+`python scripts/build_detail_design.py` in a CadQuery environment after any
+change; it exits 1 on a failed check or an interference. It needs
+no notebook output. `power.py` solves battery, motor and propeller over the
+mission (ADR-0035) and `trim.py` the cruise trim (ADR-0036); both have
+known-answer tests without CadQuery. The detail design uses its own wing
+section (NACA 33112) and battery, unlike the conceptual study. All
+parts must be sold in Turkey (ADR-0038) and orderable now (ADR-0040). Screws are
+declared once with `DetailModel.fix(...)`; holes, joint checks, torque table
+and BOM all derive from that list. Never edit `reference.md` by hand. CAD
+exports under `out/detail/{step,stl}` are not committed.
+
+The thrust stand (ADR-0037) is `rig:` in the same config, `stand_cad.py`,
+`stand_calcs.py` and `scripts/build_thrust_stand.py`. It reuses the aircraft's
+tail parts, so run it after any change to the tail. It writes `out/stand/`,
+`reference-thrust-stand.md` and the `stand-*.png` pictures.
+
 ## Hard rules
 
 - **No magic numbers in Python.** Every physical parameter lives in

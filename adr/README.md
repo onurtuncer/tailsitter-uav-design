@@ -30,3 +30,20 @@ Format: one file per decision, `NNNN-kebab-title.md`, each with
 | [0017](0017-prop-blade-clark-y-section-and-rotation-sense.md) | Propeller blade section (Clark Y) and rotation sense | Accepted |
 | [0018](0018-aeolion-handoff-own-notebook.md) | Aeolion handoff as its own pipeline notebook stage | Accepted |
 | [0019](0019-body-drag-area-and-wing-comparison.md) | Fixed body drag area in NB2 + candidate-wing comparison | Accepted |
+| [0020](0020-detail-design-tail-load-path.md) | Detail design: the vane group hangs on the duct | Proposed |
+| [0021](0021-detail-strength-criteria.md) | Strength criteria for the detail design | Proposed |
+| [0022](0022-motor-and-propeller-match.md) | The frozen motor cannot hover the vehicle | Proposed |
+| [0023](0023-larger-vanes-and-drive-cartridge.md) | Larger vanes, vane drives in a removable cartridge | Proposed |
+| [0024](0024-servos-sold-in-turkey.md) | Servos sold in Turkey: EMAX ES3352, on four short stator tubes | Proposed |
+| [0025](0025-duct-encloses-the-vanes.md) | Duct encloses the vanes | Proposed |
+| [0026](0026-printed-vane-clamp.md) | Printed vane clamp and payload plate | Proposed |
+| [0027](0027-clear-nose-and-printable-fuselage.md) | Clear nose, serviceable and printable fuselage | Proposed |
+| [0028](0028-servo-tilted-nose-camera.md) | Servo-tilted nose camera | Proposed |
+| [0029](0029-forward-battery-layout.md) | Battery behind the nose, no payload bay | Proposed |
+| [0030](0030-printable-wing-panels.md) | Wing panels with leaning ribs and a wire slot | Proposed |
+| [0031](0031-geodetic-wing-ribs.md) | Geodetic wing ribs | Proposed |
+| [0032](0032-hidden-aileron-drive.md) | Aileron drive inside the wing | Proposed |
+| [0033](0033-closed-aileron-hinge.md) | Closed aileron hinge and lined slot | Proposed |
+| [0034](0034-wing-root-plate.md) | Wing root plate with retention tab | Proposed |
+| [0035](0035-power-chain-solved-together.md) | Battery, motor and propeller chosen together | Proposed |
+| [0036](0036-reflex-wing-and-incidence.md) | Reflex wing section, set 4 degrees nose up | Proposed |
