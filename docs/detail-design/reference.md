@@ -12,10 +12,10 @@ Every number below comes from `config/detail_design.yaml` and the solid model.
 | CG station | 360.7 mm |
 | Wing leading edge station | 325.2 mm |
 | Inertia Ixx, Iyy, Izz | 0.0472, 0.0948, 0.1362 kg m² |
-| Solids in the model | 451 |
+| Solids in the model | 453 |
 | Interferences over 0.5 mm³ | 0 |
 | Contacts while surfaces sweep ±20° and the vane cartridge is withdrawn | 0 |
-| Strength checks, failed | 114, 1 |
+| Strength checks, failed | 116, 1 |
 
 ## Propulsion check
 
@@ -24,8 +24,8 @@ From the vendor static test of the EMAX 2812 (930 KV) with an 8060 three-blade p
 | Quantity | Value |
 |---|---|
 | Thrust coefficient | 0.153 |
-| Speed to hover | 15876 rpm |
-| Electrical power to hover | 828 W |
+| Speed to hover | 15877 rpm |
+| Electrical power to hover | 829 W |
 | Maximum thrust at the 60 A battery limit | 28.4 N |
 | Thrust-to-weight | 1.27 |
 | Previous 465 KV motor, no-load speed on 6S | 10044 rpm |
@@ -69,13 +69,13 @@ Margin = allowable / (factor x applied) - 1.
 | Wing spar 8x6 CFRP | LC1 2.5 g | tip deflection, spar alone, limit 12 % semi-span | 27.00 | 63.78 | mm | 1.00 | +1.36 |
 | Wing skin, foamed ASA | LC6 35 m/s | Bredt shear flow, single cell | 0.44 | 2.00 | MPa | 1.50 | +2.00 |
 | Wing skin, foamed ASA | LC6 35 m/s | shear wrinkling of a 35 mm diamond | 0.44 | 1.23 | MPa | 1.50 | +0.84 |
-| Wing skin outboard of spar | LC1 2.5 g | skin bending, spanwise = interlayer | 0.03 | 4.00 | MPa | 1.50 | +94.72 |
-| Rear pin d4 CFRP | LC1 + LC6 | bending over 8 mm saddle-to-rib gap | 33.42 | 600 | MPa | 1.50 | +10.97 |
-| Pin sleeve in wing root | LC1 + LC6 | bearing over 36 mm | 0.18 | 6.00 | MPa | 1.50 | +20.95 |
+| Wing skin outboard of spar | LC1 2.5 g | skin bending, spanwise = interlayer | 0.03 | 4.00 | MPa | 1.50 | +94.71 |
+| Rear pin d4 CFRP | LC1 + LC6 | bending over 3 mm saddle-to-plate gap | 12.53 | 600 | MPa | 1.50 | +30.92 |
+| Pin sleeve in wing root | LC1 + LC6 | bearing over 34 mm | 0.19 | 6.00 | MPa | 1.50 | +19.73 |
 | Longerons 8x8x1, net section | LC1 2.5 g | two rails carry all bending, shell ignored | 69.95 | 150 | MPa | 1.50 | +0.43 |
 | Strut tube 10x6 CFRP | LC3 landing | bending at tailcone wall, P = 106 N per leg | 238 | 600 | MPa | 1.50 | +0.68 |
 | Leg tube 8x6 CFRP | LC3 landing | bending at socket mouth | 317 | 600 | MPa | 1.50 | +0.26 |
-| Pod, strut socket | LC3 landing | couple bearing 6M/(d L^2) | 16.02 | 30.00 | MPa | 1.50 | +0.25 |
+| Pod, strut socket | LC3 landing | couple bearing 6M/(d L^2) | 16.03 | 30.00 | MPa | 1.50 | +0.25 |
 | Pod, leg socket | LC3 landing | couple bearing 6M/(d L^2), L = 26 | 12.10 | 30.00 | MPa | 1.50 | +0.65 |
 | Strut/leg block, station 572 | LC3 landing | bending across layers, Z = 1502 mm3 (from CAD) | 8.22 | 16.00 | MPa | 1.50 | +0.30 |
 | Tailcone strut bosses | LC3 landing | bearing 2P over 12 mm boss | 0.88 | 30.00 | MPa | 1.50 | +21.74 |
@@ -92,7 +92,7 @@ Margin = allowable / (factor x applied) - 1.
 | J03 longeron-crossbeam | LC5 10 g battery | bearing in longeron wall, t = 2 mm | 1.96 | 250 | MPa | 1.72 | +72.89 |
 | J04 tailcone-longeron | LC3 + 30 % side | screw: preload 339 N + V 213.3 N, T 0.0 N per screw | 701 | 2264 | N | 1.00 | +2.23 |
 | J04 tailcone-longeron | LC3 + 30 % side | bearing in PETG tongue, t = 5 mm | 14.22 | 30.00 | MPa | 1.72 | +0.22 |
-| J04 tailcone-longeron | LC3 + 30 % side | bearing in longeron wall, t = 2 mm | 35.54 | 250 | MPa | 1.72 | +3.08 |
+| J04 tailcone-longeron | LC3 + 30 % side | bearing in longeron wall, t = 2 mm | 35.55 | 250 | MPa | 1.72 | +3.08 |
 | J06 lid-longeron | LC6 suction on lid | screw: preload 339 N + V 0.0 N, T 2.1 N per screw (6 retention points) | 343 | 1509 | N | 1.00 | +3.40 |
 | J07 cold plate | LC5 10 g ESC | screw: preload 339 N + V 1.1 N, T 0.0 N per screw | 339 | 1509 | N | 1.00 | +3.45 |
 | J07 cold plate | LC5 10 g ESC | bearing in PETG shell, t = 1.5 mm | 0.25 | 30.00 | MPa | 1.72 | +69.94 |
@@ -124,10 +124,12 @@ Margin = allowable / (factor x applied) - 1.
 | J28 pitot mast | 20 N knock on the tube | insert pull-out: preload + factored tension | 383 | 600 | N | 1.25 | +0.25 |
 | Battery forward stop | LC5 10 g battery | 2.5 mm wall bending over 6 mm | 3.63 | 30.00 | MPa | 1.72 | +3.79 |
 | Battery aft stop | LC5 10 g battery | 2.5 mm wall bending over 6 mm | 3.53 | 30.00 | MPa | 1.72 | +3.93 |
-| J12 wing retention | Handling 40 N pull | screw: preload 102 N + V 40.0 N, T 0.0 N per screw | 154 | 2264 | N | 1.00 | +13.74 |
+| J12 wing retention | Handling 40 N pull | screw: preload 105 N + V 40.0 N, T 0.0 N per screw | 156 | 2264 | N | 1.00 | +13.54 |
 | J12 wing retention | Handling 40 N pull | bearing in longeron wall, t = 1 mm | 13.33 | 250 | MPa | 1.72 | +9.87 |
-| J12 wing retention | Handling 40 N pull | tab shear-out, foamed ASA | 0.44 | 4.00 | MPa | 1.50 | +5.00 |
-| J12 wing retention | Handling 40 N pull | tab punching through the sloped root rib | 0.68 | 4.00 | MPa | 1.50 | +2.92 |
+| J12 wing retention | Handling 40 N pull | insert pull-out: preload + factored tension | 105 | 210 | N | 1.25 | +0.60 |
+| J12 wing retention | Handling 40 N pull | tab shear-out behind the insert | 1.03 | 16.00 | MPa | 1.72 | +8.03 |
+| J12 wing retention | Handling 40 N pull | glue shear round the root plate, foamed ASA governs | 0.08 | 2.00 | MPa | 1.50 | +16.07 |
+| J12 wing retention | LC1 2.5 g | tab bending if it meets the longeron before the spar seats | 1.70 | 16.00 | MPa | 1.72 | +4.45 |
 | J13 spar saddle | Inverted -1.25 g | screw: preload 339 N + V 0.0 N, T 7.0 N per screw | 351 | 2264 | N | 1.00 | +5.44 |
 | J13 spar saddle | LC1 2.5 g | spar bearing on saddle, 10 mm | 0.35 | 30.00 | MPa | 1.72 | +48.60 |
 | J13 spar saddle | Inverted -1.25 g | 3 mm strap bending between screws, 24 mm | 5.61 | 30.00 | MPa | 1.72 | +2.10 |
@@ -142,7 +144,7 @@ Margin = allowable / (factor x applied) - 1.
 | J18 leg pin | Handling 60 N pull | bearing in CFRP tube wall, t = 1 mm | 10.00 | 200 | MPa | 1.72 | +10.59 |
 | J19 stator pin | LC3 landing | screw: preload 116 N + V 5.4 N, T 0.0 N per screw | 117 | 931 | N | 1.00 | +6.93 |
 | J19 stator pin | LC3 landing | bearing in CFRP tube wall, t = 1 mm | 2.69 | 200 | MPa | 1.72 | +42.16 |
-| Stator tube socket | LC3 landing | couple bearing 6M/(d L^2), tube fixed both ends | 0.38 | 30.00 | MPa | 1.72 | +44.41 |
+| Stator tube socket | LC3 landing | couple bearing 6M/(d L^2), tube fixed both ends | 0.38 | 30.00 | MPa | 1.72 | +44.42 |
 | J20 centerbody-stator | LC4 four vanes | screw: preload 116 N + V 3.8 N, T 0.0 N per screw | 117 | 931 | N | 1.00 | +6.97 |
 | J20 centerbody-stator | LC4 four vanes | bearing in PETG boss, t = 5 mm | 0.38 | 30.00 | MPa | 1.72 | +44.94 |
 | J20 centerbody-stator | LC4 four vanes | insert pull-out: preload + factored tension | 116 | 180 | N | 1.25 | +0.24 |
@@ -194,7 +196,7 @@ Torque is the lowest of the screw, insert and head-bearing limits. K = 0.20, dry
 | J09 FC isolator | 8 | M3x6/12 | Al 7075 | tapped in isolator fc | crossbeam, fc tray | 0.20 | 339 |
 | J10 GPS bridge | 4 | M3x8 | Al 7075 | insert in gps bridge | fc tray | 0.20 | 339 |
 | J11 tray-crossbeam-shelf | 4 | M3x16 | Al 7075 | nyloc nut | avionics shelf, battery tray, crossbeam | 0.20 | 339 |
-| J12 wing retention | 2 | M3x25 | A2 | nyloc nut | longeron, wing inner | 0.06 | 102 |
+| J12 wing retention | 2 | M3x16 | A2 | insert in wing root | longeron | 0.06 | 105 |
 | J13 spar saddle | 4 | M3x25 | A2 | nyloc nut | longeron, saddle spar | 0.20 | 339 |
 | J14 pin saddle | 4 | M3x25 | A2 | nyloc nut | longeron, saddle pin | 0.20 | 339 |
 | J15 motor-plate | 4 | M3x8 | 12.9 | tapped in motor | motor plate | 0.50 | 833 |
@@ -258,12 +260,14 @@ A ledge is held on one side, a bridge on both. Low support stands on the bed onl
 | saddle pin L | nose end down | 11 x 12 x 19 | 0.0 | 3.0 | 0 |
 | tailcone | nose end down | 107 x 107 x 172 | 2.0 | 11.0 | 12 |
 | tilt lever | lever side down | 12 x 12 x 6 | 0.0 | 0.0 | 0 |
-| wing R inner | joint face down | 177 x 23 x 246 | 2.0 | 0.0 | 0 |
+| wing R inner | joint face down | 177 x 23 x 240 | 2.0 | 0.0 | 0 |
 | wing R outer | joint face down | 177 x 23 x 245 | 2.1 | 2.5 | 0 |
-| wing L inner | joint face down | 177 x 23 x 246 | 2.1 | 0.0 | 0 |
+| wing L inner | joint face down | 177 x 23 x 240 | 2.1 | 0.0 | 0 |
 | wing L outer | joint face down | 177 x 23 x 245 | 2.0 | 2.5 | 0 |
 | wing tip R | flat side down | 152 x 23 x 3 | 0.0 | 0.0 | 0 |
 | wing tip L | flat side down | 152 x 23 x 3 | 0.0 | 0.0 | 0 |
+| wing root R | tab up | 157 x 21 x 16 | 0.0 | 0.0 | 0 |
+| wing root L | tab up | 157 x 21 x 16 | 0.0 | 0.0 | 0 |
 | aileron R | inboard end down | 24 x 6 x 64 | 1.2 | 6.5 | 0 |
 | aileron L | inboard end down | 24 x 6 x 64 | 1.2 | 6.5 | 0 |
 | aileron hinge R | forward face down | 7 x 64 x 11 | 0.9 | 0.0 | 0 |
@@ -318,48 +322,49 @@ A ledge is held on one side, a bridge on both. Low support stands on the bed onl
 | TS-P17 | Pitot mast | 1 | 3D print, PETG | 3.86 | 3.9 |
 | TS-P18 | Pitot mast inner block | 1 | 3D print, PETG | 3.44 | 3.4 |
 | TS-C23 | pitot tube | 1 | Pitot-static tube from the airspeed kit | 5.0 | 5.0 |
-| TS-P19 | Wing panel, inner | 2 | 3D print, LW-ASA | 52.82 | 105.6 |
-| TS-P20 | Wing tip cap | 2 | 3D print, LW-ASA | 1.61 | 3.2 |
-| TS-P21 | Wing panel, outer | 2 | 3D print, LW-ASA | 56.8 | 113.6 |
+| TS-P19 | Wing root plate | 2 | 3D print, PETG | 5.1 | 10.2 |
+| TS-P20 | Wing panel, inner | 2 | 3D print, LW-ASA | 48.54 | 97.1 |
+| TS-P21 | Wing tip cap | 2 | 3D print, LW-ASA | 1.61 | 3.2 |
+| TS-P22 | Wing panel, outer | 2 | 3D print, LW-ASA | 56.8 | 113.6 |
 | TS-C24 | servo aileron | 2 | EMAX ES3352 | 12.4 | 24.8 |
 | TS-C25 | servo arm aileron | 2 | two-sided arm supplied with servo, trimmed to 15.4 mm | 0.5 | 1.0 |
 | TS-C26 | servo arm screw | 2 | arm centre screw supplied with servo (head shown) | 0.2 | 0.4 |
-| TS-P22 | Aileron coupler | 2 | 3D print, PETG | 0.93 | 1.9 |
-| TS-P23 | Aileron drive shaft | 2 | cut stock, STEEL | 1.74 | 3.5 |
-| TS-P24 | Aileron hinge beam | 2 | 3D print, PETG | 3.83 | 7.7 |
-| TS-P25 | Aileron slot liner | 2 | cut stock, BRASS | 0.11 | 0.2 |
-| TS-P26 | Aileron | 2 | 3D print, PETG | 5.46 | 10.9 |
-| TS-P27 | Aileron hinge pin | 2 | cut stock, STEEL | 1.2 | 2.4 |
-| TS-P28 | Aileron servo cover | 2 | 3D print, PETG | 2.42 | 4.8 |
-| TS-P29 | Wing joint rod | 2 | cut stock, CFRP | 0.8 | 1.6 |
-| TS-P30 | Wing spar | 1 | cut stock, CFRP | 35.19 | 35.2 |
-| TS-P31 | Wing rear pin | 1 | cut stock, CFRP | 3.62 | 3.6 |
-| TS-P32 | Spar saddle | 2 | 3D print, PETG | 4.75 | 9.5 |
-| TS-P33 | Rear pin saddle | 2 | 3D print, PETG | 2.54 | 5.1 |
-| TS-P34 | Tailcone | 1 | 3D print, PETG | 95.26 | 95.3 |
-| TS-P35 | Duct strut tube | 2 | cut stock, CFRP | 20.11 | 40.2 |
-| TS-P36 | Motor plate | 1 | cut stock, AL6061 | 17.66 | 17.7 |
+| TS-P23 | Aileron coupler | 2 | 3D print, PETG | 0.93 | 1.9 |
+| TS-P24 | Aileron drive shaft | 2 | cut stock, STEEL | 1.74 | 3.5 |
+| TS-P25 | Aileron hinge beam | 2 | 3D print, PETG | 3.83 | 7.7 |
+| TS-P26 | Aileron slot liner | 2 | cut stock, BRASS | 0.11 | 0.2 |
+| TS-P27 | Aileron | 2 | 3D print, PETG | 5.46 | 10.9 |
+| TS-P28 | Aileron hinge pin | 2 | cut stock, STEEL | 1.2 | 2.4 |
+| TS-P29 | Aileron servo cover | 2 | 3D print, PETG | 2.42 | 4.8 |
+| TS-P30 | Wing joint rod | 2 | cut stock, CFRP | 0.8 | 1.6 |
+| TS-P31 | Wing spar | 1 | cut stock, CFRP | 35.19 | 35.2 |
+| TS-P32 | Wing rear pin | 1 | cut stock, CFRP | 3.62 | 3.6 |
+| TS-P33 | Spar saddle | 2 | 3D print, PETG | 4.75 | 9.5 |
+| TS-P34 | Rear pin saddle | 2 | 3D print, PETG | 2.54 | 5.1 |
+| TS-P35 | Tailcone | 1 | 3D print, PETG | 95.26 | 95.3 |
+| TS-P36 | Duct strut tube | 2 | cut stock, CFRP | 20.11 | 40.2 |
+| TS-P37 | Motor plate | 1 | cut stock, AL6061 | 17.66 | 17.7 |
 | TS-C27 | motor | 1 | EMAX Pro 2812 1100KV | 80.0 | 80.0 |
 | TS-C28 | propeller | 1 | Gemfan 8060-3 (5 mm bore) | 11.9 | 11.9 |
-| TS-P37 | Leg tube | 4 | cut stock, CFRP | 8.09 | 32.4 |
+| TS-P38 | Leg tube | 4 | cut stock, CFRP | 8.09 | 32.4 |
 | TS-C29 | foot | 4 | 8 mm rubber tube cap | 2.0 | 8.0 |
-| TS-P38 | Stator tube | 4 | cut stock, CFRP | 3.99 | 16.0 |
-| TS-P39 | Duct with strut and leg blocks | 1 | 3D print, PETG | 179.3 | 179.3 |
-| TS-P40 | Centerbody | 1 | 3D print, PETG | 41.18 | 41.2 |
-| TS-P41 | Vane drive cartridge | 1 | 3D print, PETG | 26.06 | 26.1 |
-| TS-P42 | Tail fairing | 1 | 3D print, PETG | 14.31 | 14.3 |
+| TS-P39 | Stator tube | 4 | cut stock, CFRP | 3.99 | 16.0 |
+| TS-P40 | Duct with strut and leg blocks | 1 | 3D print, PETG | 179.3 | 179.3 |
+| TS-P41 | Centerbody | 1 | 3D print, PETG | 41.18 | 41.2 |
+| TS-P42 | Vane drive cartridge | 1 | 3D print, PETG | 26.06 | 26.1 |
+| TS-P43 | Tail fairing | 1 | 3D print, PETG | 14.31 | 14.3 |
 | TS-C30 | servo vane | 4 | EMAX ES3352 | 12.4 | 49.6 |
-| TS-P43 | Vane servo strap | 4 | 3D print, PETG | 0.69 | 2.8 |
+| TS-P44 | Vane servo strap | 4 | 3D print, PETG | 0.69 | 2.8 |
 | TS-C31 | servo horn | 4 | arm supplied with servo, hole at 10 mm | 0.4 | 1.6 |
-| TS-P44 | Vane lever | 4 | cut stock, AL6061 | 1.85 | 7.4 |
+| TS-P45 | Vane lever | 4 | cut stock, AL6061 | 1.85 | 7.4 |
 | TS-C32 | vane keeper T1 | 1 | nylon snap keeper for 1.5 mm wire | 0.1 | 0.1 |
 | TS-C33 | vane keeper T2 | 1 | nylon snap keeper for 1.5 mm wire | 0.1 | 0.1 |
 | TS-C34 | vane pushrod | 4 | 1.5 mm spring wire, 90 deg ends | 0.8 | 3.2 |
 | TS-C35 | bearing | 8 | 684ZZ 4x9x4 | 1.0 | 8.0 |
-| TS-P45 | Vane shaft | 4 | cut stock, STEEL | 3.36 | 13.4 |
-| TS-P46 | Jet vane | 4 | cut stock, CFRP | 4.51 | 18.0 |
-| TS-P47 | Vane root clamp, screw-head half | 4 | 3D print, PETG | 1.04 | 4.2 |
-| TS-P48 | Vane root clamp, nut half | 4 | 3D print, PETG | 1.04 | 4.2 |
+| TS-P46 | Vane shaft | 4 | cut stock, STEEL | 3.36 | 13.4 |
+| TS-P47 | Jet vane | 4 | cut stock, CFRP | 4.51 | 18.0 |
+| TS-P48 | Vane root clamp, screw-head half | 4 | 3D print, PETG | 1.04 | 4.2 |
+| TS-P49 | Vane root clamp, nut half | 4 | 3D print, PETG | 1.04 | 4.2 |
 | TS-C36 | vane keeper R1 | 1 | nylon snap keeper for 1.5 mm wire | 0.1 | 0.1 |
 | TS-C37 | vane keeper R2 | 1 | nylon snap keeper for 1.5 mm wire | 0.1 | 0.1 |
 | TS-C38 | vane keeper B1 | 1 | nylon snap keeper for 1.5 mm wire | 0.1 | 0.1 |
@@ -385,17 +390,18 @@ A ledge is held on one side, a bridge on both. Low support stands on the bed onl
 | M2x6 ISO 7380-1 A2 | 9 | 2.2 |
 | M2x6 ISO 7380-1 Al 7075 | 8 | 0.7 |
 | M2x8 ISO 7380-1 A2 | 7 | 2.1 |
-| M3 heat-set insert, brass, 5.7 mm | 15 | 6.4 |
-| M3 nyloc DIN 985 A2 | 18 | 10.8 |
+| M3 heat-set insert, brass, 5.7 mm | 17 | 7.3 |
+| M3 nyloc DIN 985 A2 | 16 | 9.6 |
 | M3 nyloc DIN 985 Al | 22 | 4.5 |
 | M3 rivet nut, reduced head, Al | 14 | 3.1 |
 | M3x10 ISO 7380-1 A2 | 4 | 3.5 |
 | M3x10 ISO 7380-1 Al 7075 | 6 | 1.8 |
 | M3x12 ISO 7380-1 A2 | 4 | 4.0 |
 | M3x12 ISO 7380-1 Al 7075 | 8 | 2.7 |
+| M3x16 ISO 7380-1 A2 | 2 | 2.4 |
 | M3x16 ISO 7380-1 Al 7075 | 4 | 1.7 |
 | M3x20 ISO 7380-1 A2 | 4 | 5.8 |
-| M3x25 ISO 7380-1 A2 | 14 | 24.0 |
+| M3x25 ISO 7380-1 A2 | 12 | 20.6 |
 | M3x25 ISO 7380-1 Al 7075 | 14 | 8.3 |
 | M3x3 set screw DIN 913 A2 | 4 | 0.7 |
 | M3x6 ISO 7380-1 Al 7075 | 4 | 0.9 |
