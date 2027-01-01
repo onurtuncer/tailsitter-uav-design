@@ -6,11 +6,9 @@ the battery disconnected whenever the propeller is fitted.**
 
 ## Before you start
 
-1. Run the motor, propeller and duct on a thrust stand. Stop if thrust is
-   below 1.3 times the all-up weight.
-2. Measure the resistance of the battery on a charger, and the stall current of
-   one servo. Correct `power:` in `config/detail_design.yaml`. Hover the
-   drive on the stand for 80 s and measure the motor temperature.
+1. [Test the drive on a thrust stand](how-to-test-thrust.md). Stop if thrust at
+   the landing charge is below 1.3 times the all-up weight.
+2. Correct `power:` in `config/detail_design.yaml` with the results.
 3. Measure the servo shaft position and the motor thread depth. An M3x8
    through the 2 mm plate enters the motor 5.5 mm and must not touch the
    windings.

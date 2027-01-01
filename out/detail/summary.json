@@ -149,7 +149,7 @@
   [
    0.12,
    "Speed controller current",
-   "Full throttle, full battery",
+   "Full battery, throttle capped at 89 %",
    "battery side"
   ],
   [

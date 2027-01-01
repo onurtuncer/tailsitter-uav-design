@@ -48,4 +48,10 @@ and ignored the voltage lost in the motor.
 - These values are assumed and must be measured: pack resistance, motor voltage
   loss, servo stall current and motor temperature. A thrust stand run comes
   before any flight.
+- On a full battery the speed controller sets the limit, not the voltage. Full
+  throttle would push about 92 A through the motor against a rating of 80 A. The
+  flight controller must cap the throttle at 89 % until the pack drops. The
+  thrust figures above already respect the limit.
+- The Hobbywing XRotor 3115 1050 KV was checked as an easier motor to buy. Its
+  lower speed leaves 1.24 times the weight at landing, below the target of 1.3.
 - The propeller reaction and the crosswind target in hover stay open.

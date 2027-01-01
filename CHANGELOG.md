@@ -16,6 +16,9 @@ is tagged.
   checks, torque table, BOM and A3 part drawings. Build it with
   `scripts/build_detail_design.py`; docs are in `docs/detail-design/`.
 
+- Thrust-stand test plan, and `scripts/thrust_stand.py`, which prints the
+  expected readings and turns the results into configuration values. It also
+  shows that a full battery needs a throttle cap of 89 %.
 - Battery, motor and propeller solved together over the mission: 6S 5 Ah LiPo,
   3115 1200 KV motor, 8x4.5 propeller. Thrust-to-weight 1.46 at landing, mass
   2.70 kg (ADR-0035).

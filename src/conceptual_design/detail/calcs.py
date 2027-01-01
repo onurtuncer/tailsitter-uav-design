@@ -14,6 +14,7 @@ from typing import Dict, List
 from .analysis import cg, inertia
 from .cad import DetailModel, box, rot
 from .power import mission
+from .stand import uncapped
 from .trim import cruise_trim
 from .vanes import cruise_exit, vane_moment
 
@@ -457,7 +458,7 @@ def run_checks(m: DetailModel, tab) -> Dict[str, object]:
         prop["T_batt"] - p["battery"]["T_amb"], p["battery"]["T_max"] - p["battery"]["T_amb"], "K", 1.0)
     add("System", "Motor heat, power", "Hover", "against a 3115 motor its maker runs for 127 s", prop["P_hover"], p["motor_rating"]["P"], "W", 1.0)
     add("System", "Motor heat, time", "Hover", "same; one climb or landing with transition", cr["t_leg"], p["motor_rating"]["t"], "s", 1.0)
-    add("System", "Speed controller current", "Full throttle, full battery", "battery side", prop["I_max"], p["motor"]["I_esc"], "A", 1.0)
+    add("System", "Speed controller current", f"Full battery, throttle capped at {uncapped(c)['share']*100:.0f} %", "battery side", prop["I_max"], p["motor"]["I_esc"], "A", 1.0)
     add("System", "5 V servo supply", "All seven servos stalled", "servo stall current 1.2 A assumed, plus camera computer",
         7 * e["I_servo"] + e["I_computer"], e["I_peak"], "A", 1.0)
     V_s = math.sqrt(2 * W_g / (L["rho"] * S_w * w["CL_max"]))

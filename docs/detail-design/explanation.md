@@ -148,7 +148,10 @@ test or a design change settles them.
   a similar motor.
 - Trim leaves out the propeller inflow and the legs. Maximum lift of the wing
   section comes from a trained model, not a test.
-- Pack resistance, servo stall current and cruise drag are estimates.
+- Pack resistance, servo stall current and cruise drag are estimates. The
+  [thrust-stand test](how-to-test-thrust.md) replaces the first two.
+- Full throttle on a full battery would overload the speed controller: about
+  92 A against 80 A. The flight controller must cap the throttle at 89 % there.
 - The ESC cold plate keeps the shortfall reported in ADR-0009. Its area here
   is 29 cm² against the 246 cm² that model asks for. Measure the ESC loss on
   the thrust stand before closing the skin.

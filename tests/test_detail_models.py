@@ -1,4 +1,6 @@
 """Known-answer tests for the trim, power and section models (ADR-0035, ADR-0036).  No CadQuery needed."""
+import copy
+import json
 import math
 from pathlib import Path
 
@@ -8,9 +10,11 @@ import yaml
 
 from conceptual_design.detail.power import Drive, mission
 from conceptual_design.detail.section import camber, coordinates
+from conceptual_design.detail.stand import limits, predicted, table, torque_gap, uncapped, updated
 from conceptual_design.detail.trim import loads, ring_grid, wing_grid
 
-CFG = yaml.safe_load((Path(__file__).resolve().parents[1] / "config/detail_design.yaml").read_text())
+ROOT = Path(__file__).resolve().parents[1]
+CFG = yaml.safe_load((ROOT / "config/detail_design.yaml").read_text())
 Q = .5 * 1.225 * 400
 
 
@@ -63,3 +67,41 @@ def test_old_battery_would_fail_at_landing():
     c["cots"]["battery"]["mass"] = 450.0
     r = mission(c, 2.42)
     assert r["TW_land"] < 1.3 and r["T_batt"] > 70
+
+
+M_STAND = json.loads((ROOT / "out/detail/summary.json").read_text())["M"]
+
+
+def test_stand_results_rebuild_the_drive_they_came_from():
+    """Readings made with a known motor and pack must come back as that motor and pack."""
+    true = copy.deepcopy(CFG)
+    true["power"]["motor"]["R"] *= 1.2
+    true["power"]["battery"]["R_cell"] = .006
+    rows = predicted(true, M_STAND)
+    rows.pop(-2)                        # the capped step is not full throttle
+    d = Drive(true)
+    k = updated(CFG, rows)
+    got = Drive(k)
+    assert k["power"]["battery"]["R_cell"] == pytest.approx(.006, rel=.02)
+    assert got.kT == pytest.approx(d.kT, rel=.01)
+    assert got.R == pytest.approx(d.R, rel=.03)
+    assert got.full(.3)["T"] == pytest.approx(d.full(.3)["T"], rel=.01)
+    assert torque_gap(k, rows) == pytest.approx(1, abs=.02)
+    rows[0]["Q"] *= 3
+    assert torque_gap(k, rows) > 1.1
+
+
+def test_full_throttle_on_a_full_pack_needs_a_cap():
+    """The motor current limit, not the voltage, sets the thrust of a full pack; at landing it is the voltage."""
+    d = Drive(CFG)
+    top, low = d.full(1.0), d.full(CFG["stand"]["soc_low"])
+    assert d.motor(top["rpm"])[0] == pytest.approx(d.I_max, rel=.01)
+    assert d.motor(low["rpm"])[1] == pytest.approx(low["V"], rel=.01)
+    assert uncapped(CFG)["I_motor"] > d.I_max
+
+
+def test_thrust_stand_howto_shows_the_current_predictions():
+    text = (ROOT / "docs/detail-design/how-to-test-thrust.md").read_text(encoding="utf-8")
+    lim = limits(CFG, M_STAND)
+    assert table(CFG, M_STAND) in text
+    assert f"{lim['T_land']:.1f} N at the landing charge" in text and f"at most {lim['P_hover']:.0f} W" in text

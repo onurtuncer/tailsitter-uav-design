@@ -190,6 +190,14 @@ power:       # solved together in detail/power.py (ADR-0035)
     soc_min: 0.20             # left in the pack after landing
   ubec: {I_peak: 15.0, I_servo: 1.2, I_computer: 0.8}         # [V] peak; stall current per servo [E], measure
 
+stand:       # thrust-stand plan, docs/detail-design/how-to-test-thrust.md
+  steps: [5.0, 10.0, 15.0, 20.0, 30.0, 35.0]   # N; the hover thrust and full throttle are added
+  soc: 0.9
+  soc_low: 0.26               # charge at landing, from the mission
+  T_long: 29.0                # N; above this only short holds
+  hold: 10.0                  # s
+  hold_short: 5.0
+
 cruise:
   V: 20.0                     # config/mission.yaml
   t: 900.0

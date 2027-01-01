@@ -203,7 +203,7 @@ Margin = allowable / (factor x applied) - 1.
 | Battery temperature | Mission, 40 °C day | pack heated by its own resistance; rise against allowed rise | 9.70 | 20.00 | K | 1.00 | +1.06 |
 | Motor heat, power | Hover | against a 3115 motor its maker runs for 127 s | 883 | 1003 | W | 1.00 | +0.14 |
 | Motor heat, time | Hover | same; one climb or landing with transition | 80.00 | 127 | s | 1.00 | +0.59 |
-| Speed controller current | Full throttle, full battery | battery side | 71.15 | 80.00 | A | 1.00 | +0.12 |
+| Speed controller current | Full battery, throttle capped at 89 % | battery side | 71.15 | 80.00 | A | 1.00 | +0.12 |
 | 5 V servo supply | All seven servos stalled | servo stall current 1.2 A assumed, plus camera computer | 9.20 | 15.00 | A | 1.00 | +0.63 |
 | Stall speed | Level flight | stall at 13.6 m/s; cruise is at least 1.3 times faster | 17.68 | 20.00 | m/s | 1.00 | +0.13 |
 | Cruise trim | Level flight at 20 m/s | pitching moment of wing, duct and hull against half the vane moment | 0.11 | 0.19 | N·m | 1.00 | +0.73 |
